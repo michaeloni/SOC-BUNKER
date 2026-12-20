@@ -1,6 +1,6 @@
 {
   "name": "soc-bunker",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "BUNKER: the private SONSOFCRISIS internal tools app (Cloudflare Workers + D1).",
   "type": "module",

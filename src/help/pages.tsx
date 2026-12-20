@@ -9,7 +9,7 @@ import { WHATS_NEW } from '../lib/whats-new';
 export type HelpPage = {
   slug: string; // the address after /help/
   title: string;
-  section: 'Start here' | 'Admin guide' | 'About the app';
+  section: 'Start here' | 'Deal Desk' | 'Admin guide' | 'About the app';
   summary: string;
   needs?: Capability; // who can see it (default: everyone signed in)
   body: () => Child;
@@ -191,6 +191,153 @@ export const HELP: HelpPage[] = [
           Once switched on, the app saves a full copy every night to Cloudflare storage and keeps 30 days. The Data and
           backups screen shows when the last one ran.
         </p>
+      </>
+    ),
+  },
+  {
+    slug: 'deal-desk/build-an-offer',
+    title: 'Build an offer',
+    section: 'Deal Desk',
+    summary: 'Start an event, fill in the show, tickets and deal, and send the offer letter.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <h2>Start an event</h2>
+        <p>
+          Open <b>Deal Desk</b> and press <b>New event</b>. Tax, fees and pool rules start from the shared numbers in
+          Admin → Settings, and you can change them for this event. <b>Load the practice event</b> adds the Lucy Bedroque
+          Dec 19 numbers to try things on; it’s marked Practice and can be deleted.
+        </p>
+        <h2>The Offer tab</h2>
+        <ol>
+          <li><b>Show</b> and <b>Venue</b>: the details that go on the letter.</li>
+          <li><b>Tickets</b>: one row per tier, in the order they go on sale. Mark VIP rows so break-even shows with and without VIP.</li>
+          <li><b>Deal</b>: the guarantee, the artist’s % of net (they get whichever is more), any bonus, the deposit, per-ticket fees we pay, and sales tax.</li>
+          <li><b>Costs</b>: the budget for the night. Every cost counts against net.</li>
+        </ol>
+        <p>
+          The numbers at the top update as you type: what goes into the pool at a sellout, the break-even gauge, and the
+          health checks. Nothing is saved until you press <b>Save</b>; the bar at the bottom says when there are unsaved changes.
+        </p>
+        <h2>Send and lock</h2>
+        <p>
+          <b>Offer letter</b> opens a clean page to <b>Save as PDF</b> or <b>Copy as email</b>. Press <b>Mark as sent</b>
+          once it’s gone out. When the artist agrees, press <b>Lock offer</b>: the deal terms, tickets and budgets freeze,
+          and the pool’s money in is written to the pool ledger. Owners can unlock it; the ledger gets a matching reversal.
+        </p>
+        <p>The profit-by-sell-through chart is for us only. It never appears on the letter.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'deal-desk/health-checks',
+    title: 'Health checks',
+    section: 'Deal Desk',
+    summary: 'What the green, amber and red checks on an offer mean.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>Three checks from the booking playbook, shown on every offer:</p>
+        <ul>
+          <li><b>Guarantee vs half of sellout net.</b> OK when the guarantee is no more than half of what a sellout nets. Close when it’s just over, High when it’s well over, Loss when the guarantee is more than a sellout nets.</li>
+          <li><b>Break-even.</b> OK when you break even by selling 60% of tickets or fewer (sold in tier order, cheapest first, VIP left out). Risky above 60%.</li>
+          <li><b>Sellout result.</b> OK when a sellout makes money for the pool, Loss when it doesn’t.</li>
+        </ul>
+        <p>Amber or red isn’t a ban. It’s a prompt to talk it through, or to change the guarantee, prices or costs.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'deal-desk/settle-a-night',
+    title: 'Settle a night',
+    section: 'Deal Desk',
+    summary: 'Enter what sold and what it cost, pay the artist, and lock the settlement.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <ol>
+          <li>Open the event and go to <b>Settlement</b>. The offer should be locked first.</li>
+          <li>Enter <b>tickets sold</b> per tier from the ticketing report, plus comps and guest list.</li>
+          <li>For each cost, enter what it <b>actually</b> cost, who paid it, and whether there’s a receipt. Add costs that weren’t in the budget from the Offer tab.</li>
+          <li>If the venue still owes us money, or held some back, enter it as the venue balance (use a minus for money they keep).</li>
+          <li><b>Pay the artist tonight</b> shows the amount due: what they earned, less the deposit already paid.</li>
+          <li><b>Who gets what</b> shows each backer’s payout.</li>
+          <li>Press <b>Lock settlement</b>. The numbers freeze and the pool’s payout goes into the pool ledger.</li>
+        </ol>
+        <p><b>Statements</b> gives a printable settlement for the artist and one statement per backer. Owners can reopen a settlement; the ledger gets a reversal until it’s locked again.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'deal-desk/backers',
+    title: 'Pool and backers',
+    section: 'Deal Desk',
+    summary: 'Who puts money in, the four kinds of deal, caps, minimums and who is paid back first.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>The SOC pool is always the first backer. Add anyone else who puts money in with <b>+ Add backer</b>. Each one gets their own deal:</p>
+        <ul>
+          <li><b>Share by money in</b>: profit split in line with what each person put in.</li>
+          <li><b>Agreed % of profit</b>: a set share of the night’s profit.</li>
+          <li><b>Fixed return</b>: a set % on top of their money, for example 10% on $500 is $50.</li>
+          <li><b>Flat bonus</b>: a set dollar amount on top of their money.</li>
+        </ul>
+        <p>
+          <b>Most profit</b> caps what they can make; anything over goes to the pool. <b>Minimum profit</b> tops them up
+          from the pool when there is profit. <b>Paid back first</b> means they get their money back before anyone else
+          if the night loses money; otherwise they share the loss in line with what they put in.
+        </p>
+        <p>
+          The pool rule switch decides whether the pool takes a profit share like a backer. Either way, the pool keeps
+          what’s left. <b>What each person gets back</b> shows payouts at 40%, 60%, 80% and 100% sold.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'deal-desk/pool-ledger',
+    title: 'The pool ledger',
+    section: 'Deal Desk',
+    summary: 'How the pool balance is worked out, and adding lines by hand.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>The ledger is every dollar into and out of the SOC pool. The balance is simply the sum of every line.</p>
+        <ul>
+          <li>Locking an offer adds a minus line: the pool’s money going into the event.</li>
+          <li>Locking a settlement adds a plus line: the pool’s money back plus its profit.</li>
+          <li>Unlocking or reopening adds a reversal, so the history stays complete.</li>
+        </ul>
+        <p>Owners can add lines by hand, such as the pool’s starting balance. Lines can’t be edited or deleted; fix a mistake with a correcting line.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'deal-desk/math',
+    title: 'How the math works',
+    section: 'Deal Desk',
+    summary: 'Gross, net, the artist’s pay, break-even and who gets paid in what order.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <h2>From tickets to profit</h2>
+        <ol>
+          <li><b>Gross</b> = tickets × price for every tier.</li>
+          <li>If sales tax is taken out of the price, it comes off gross. If it’s added on top, fans pay it and it doesn’t touch our numbers.</li>
+          <li><b>Net</b> = gross after tax, less every cost and the per-ticket fees we pay.</li>
+          <li><b>Artist</b> = the guarantee or their % of net, whichever is more, plus any bonus they hit.</li>
+          <li><b>Profit</b> = net less the artist. On the night, add or subtract the venue balance.</li>
+        </ol>
+        <p>The <b>versus point</b> is the gross where the artist’s % starts paying more than the guarantee.</p>
+        <h2>Who gets paid, in order</h2>
+        <ol>
+          <li>Backers get their money back. Paid-back-first backers come before everyone else. If the night lost money, the loss comes out here.</li>
+          <li>Agreed amounts are paid: agreed %, fixed returns and flat bonuses. If they add up to more than the profit, they’re scaled down evenly.</li>
+          <li>What’s left is shared by money in among share-by-money-in backers (and the pool, if the pool rule is on).</li>
+          <li>Caps and minimums move money to or from the pool. Anything left over goes to the pool.</li>
+        </ol>
+        <p>The app and these pages use one shared copy of the math, so the screen, the letter and the statements always agree.</p>
       </>
     ),
   },

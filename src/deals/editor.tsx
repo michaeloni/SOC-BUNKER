@@ -1,0 +1,823 @@
+// The Deal Desk editor: Offer, Settlement, and Pool and backers for one event.
+// The server draws every input and the starting numbers; public/js/deals.js keeps
+// the numbers live as you type, using the same math (public/js/dealmath.js).
+
+import * as M from '../../public/js/dealmath.js';
+import type { Backer, Deal } from './store';
+import { STATUS_INFO } from './store';
+import { Card } from '../views/parts';
+
+export type View = 'offer' | 'settle' | 'backers';
+
+const KINDS: [string, string][] = [
+  ['pro', 'Share by money in'],
+  ['pct', 'Agreed % of profit'],
+  ['fixed', 'Fixed return'],
+  ['flat', 'Flat bonus'],
+];
+
+/** Small (i) dot that explains a number. */
+export function Info({ text }: { text: string }) {
+  return (
+    <span class="info" tabindex={0} role="note" aria-label={text} data-tip={text}>
+      i
+    </span>
+  );
+}
+
+function Field(p: {
+  label: string;
+  name: string;
+  value: string | number;
+  money?: boolean;
+  pct?: boolean;
+  numeric?: boolean;
+  ro?: boolean;
+  placeholder?: string;
+  info?: string;
+  type?: string;
+}) {
+  const numeric = p.money || p.pct || p.numeric;
+  return (
+    <label class="f">
+      <span>
+        {p.label}
+        {p.info && <Info text={p.info} />}
+      </span>
+      <span class={`affix${p.money ? ' has-pre' : ''}${p.pct ? ' has-post' : ''}`}>
+        {p.money && <span class="pre">$</span>}
+        <input
+          class="in num"
+          name={p.name}
+          value={String(p.value ?? '')}
+          inputmode={numeric ? 'decimal' : undefined}
+          type={p.type ?? 'text'}
+          readonly={p.ro}
+          placeholder={p.placeholder}
+          data-calc={numeric ? '' : undefined}
+        />
+        {p.pct && <span class="post">%</span>}
+      </span>
+    </label>
+  );
+}
+
+function Lock({ on }: { on: boolean }) {
+  return on ? <span class="pill p-hold">Locked</span> : null;
+}
+
+export function TierRow({ t, ro }: { t: Deal['tiers'][number]; ro: boolean }) {
+  return (
+    <tr data-row="tier">
+      <td data-label="Tier">
+        <input class="in" name="tiers.name" value={t.name} readonly={ro} aria-label="Tier name" />
+      </td>
+      <td data-label="Qty">
+        <input class="in num" name="tiers.qty" value={String(t.qty)} inputmode="numeric" readonly={ro} data-calc aria-label="Quantity" />
+      </td>
+      <td data-label="Price">
+        <span class="affix has-pre">
+          <span class="pre">$</span>
+          <input class="in num" name="tiers.price" value={String(t.price)} inputmode="decimal" readonly={ro} data-calc aria-label="Price" />
+        </span>
+      </td>
+      <td data-label="Type">
+        {ro ? (
+          <>
+            <input type="hidden" name="tiers.vip" value={t.vip ? '1' : '0'} />
+            <span class="faint">{t.vip ? 'VIP' : 'GA'}</span>
+          </>
+        ) : (
+          <select class="in" name="tiers.vip" data-calc aria-label="Ticket type">
+            <option value="0" selected={!t.vip}>
+              GA
+            </option>
+            <option value="1" selected={t.vip}>
+              VIP
+            </option>
+          </select>
+        )}
+      </td>
+      <td data-label="Gross" class="r num" data-out="tierGross">
+        {M.money(t.qty * t.price)}
+      </td>
+      <td class="row-x">
+        {!ro && (
+          <button type="button" class="ibtn sm" data-remove="tier" aria-label="Remove tier">
+            ×
+          </button>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+export function SoldRow({ t, ro }: { t: Deal['tiers'][number]; ro: boolean }) {
+  return (
+    <tr data-row="sold">
+      <th scope="row" data-out="soldName">
+        {t.name}
+      </th>
+      <td data-label="Sold">
+        <input class="in num" name="tiers.sold" value={String(t.sold)} inputmode="numeric" readonly={ro} data-calc aria-label="Sold" />
+      </td>
+      <td data-label="Of" class="num faint" data-out="soldOf">
+        {t.qty}
+      </td>
+      <td data-label="Gross" class="r num" data-out="soldGross">
+        {M.money(t.sold * t.price)}
+      </td>
+    </tr>
+  );
+}
+
+export function CostRow({ c, ro, budgetRo }: { c: Deal['costs'][number]; ro: boolean; budgetRo: boolean }) {
+  return (
+    <tr data-row="cost">
+      <td data-label="Item">
+        <input class="in" name="costs.name" value={c.name} readonly={ro || budgetRo} aria-label="Cost name" placeholder="What it’s for" />
+      </td>
+      <td data-label="Budget">
+        <span class="affix has-pre">
+          <span class="pre">$</span>
+          <input class="in num" name="costs.budget" value={String(c.budget)} inputmode="decimal" readonly={ro || budgetRo} data-calc aria-label="Budget" />
+        </span>
+      </td>
+      <td class="row-x">
+        {!ro && !budgetRo && (
+          <button type="button" class="ibtn sm" data-remove="cost" aria-label="Remove cost">
+            ×
+          </button>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+export function ActualRow({ c, ro, payers }: { c: Deal['costs'][number]; ro: boolean; payers: string[] }) {
+  return (
+    <tr data-row="actual">
+      <th scope="row" data-out="actualName">
+        {c.name || 'New cost'}
+      </th>
+      <td data-label="Actual">
+        <span class="affix has-pre">
+          <span class="pre">$</span>
+          <input class="in num" name="costs.actual" value={String(c.actual)} inputmode="decimal" readonly={ro} data-calc aria-label="Actual" />
+        </span>
+      </td>
+      <td data-label="Paid by">
+        <input class="in" name="costs.paid_by" value={c.paid_by} readonly={ro} list="payers" aria-label="Paid by" placeholder="Pool" />
+      </td>
+      <td data-label="Receipt">
+        <select class="in" name="costs.receipt" aria-label="Receipt" disabled={ro}>
+          <option value="0" selected={!c.receipt}>
+            No
+          </option>
+          <option value="1" selected={c.receipt}>
+            Yes
+          </option>
+        </select>
+        {ro && <input type="hidden" name="costs.receipt" value={c.receipt ? '1' : '0'} />}
+      </td>
+    </tr>
+  );
+}
+
+export function BackerCard({ b, ro, poolShares }: { b: Backer; ro: boolean; poolShares: boolean }) {
+  return (
+    <div class="card backer" data-row="backer">
+      <input type="hidden" name="backers.pool" value={b.pool ? '1' : '0'} />
+      <div class="chead">
+        <h3 data-out="backerTitle">{b.pool ? 'SOC pool' : b.name || 'New backer'}</h3>
+        {!b.pool && !ro && (
+          <button type="button" class="ibtn sm" data-remove="backer" aria-label="Remove backer">
+            ×
+          </button>
+        )}
+      </div>
+      <p class="deal-sentence" data-out="backerSentence">
+        {M.dealSentence(b, poolShares)}
+      </p>
+      <div class="form">
+        {b.pool ? (
+          <input type="hidden" name="backers.name" value="SOC pool" />
+        ) : (
+          <Field label="Name" name="backers.name" value={b.name} ro={ro} />
+        )}
+        <Field label="Puts in" name="backers.amount" value={b.amount} money ro={ro} />
+        {b.pool ? (
+          <>
+            <input type="hidden" name="backers.kind" value="pro" />
+            <input type="hidden" name="backers.value" value="0" />
+            <input type="hidden" name="backers.max" value="0" />
+            <input type="hidden" name="backers.min" value="0" />
+            <input type="hidden" name="backers.risk" value="share" />
+            <input type="hidden" name="backers.note" value="" />
+          </>
+        ) : (
+          <>
+            <label class="f">
+              What they get
+              <select class="in" name="backers.kind" data-calc disabled={ro}>
+                {KINDS.map(([v, l]) => (
+                  <option value={v} selected={b.kind === v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+              {ro && <input type="hidden" name="backers.kind" value={b.kind} />}
+            </label>
+            <label class="f" data-show-kind="pct fixed flat">
+              <span data-out="valueLabel">{b.kind === 'flat' ? 'Bonus ($)' : b.kind === 'fixed' ? 'Return on money in (%)' : 'Their % of profit'}</span>
+              <input class="in num" name="backers.value" value={String(b.value)} inputmode="decimal" readonly={ro} data-calc />
+            </label>
+            <Field label="Most profit (0 = no cap)" name="backers.max" value={b.max} money ro={ro} />
+            <Field label="Minimum profit" name="backers.min" value={b.min} money ro={ro} />
+            <label class="f">
+              If the night loses money
+              <select class="in" name="backers.risk" data-calc disabled={ro}>
+                <option value="share" selected={b.risk === 'share'}>
+                  Shares the loss
+                </option>
+                <option value="first" selected={b.risk === 'first'}>
+                  Paid back first
+                </option>
+              </select>
+              {ro && <input type="hidden" name="backers.risk" value={b.risk} />}
+            </label>
+            <label class="f wide-field">
+              Note (shows on their statement)
+              <input class="in" name="backers.note" value={b.note} readonly={ro} placeholder="Anything special about this deal" />
+            </label>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock: boolean }) {
+  const locked = d.status === 'locked' || d.status === 'settled';
+  const settled = d.status === 'settled';
+  const sell = M.run(d);
+  const be = M.breakEven(d);
+  const beVip = M.breakEven(d, true);
+  const vs = M.versusPoint(d);
+  const s = M.settle(d);
+  const fund = M.funding(d);
+  const poolShares = !!d.pool_shares;
+  const beShare = be === null ? 1 : be / Math.max(1, sell.qty);
+  const payers = ['Pool', 'Venue', ...d.backers.filter((b) => !b.pool).map((b) => b.name)];
+  const shares = [0.4, 0.6, 0.8, 1];
+
+  const tab = (v: View, label: string) => (
+    <a class="seg-item" href={`?view=${v}`} data-view-tab={v} aria-current={view === v ? 'page' : undefined}>
+      {view === v && <span class="dot"></span>}
+      {label}
+    </a>
+  );
+
+  return (
+    <form method="post" action={`/deals/${d.id}/save`} id="deal" data-status={d.status} data-view={view}>
+      <input type="hidden" name="view" value={view} data-view-input />
+      <template data-tpl="tier">
+        <TierRow t={{ name: '', qty: 0, price: 0, vip: false, sold: 0 }} ro={false} />
+      </template>
+      <template data-tpl="sold">
+        <SoldRow t={{ name: '', qty: 0, price: 0, vip: false, sold: 0 }} ro={false} />
+      </template>
+      <template data-tpl="cost">
+        <CostRow c={{ name: '', budget: 0, actual: 0, paid_by: '', receipt: false }} ro={false} budgetRo={false} />
+      </template>
+      <template data-tpl="actual">
+        <ActualRow c={{ name: '', budget: 0, actual: 0, paid_by: '', receipt: false }} ro={false} payers={payers} />
+      </template>
+      <template data-tpl="backer">
+        <BackerCard b={{ name: '', pool: false, amount: 0, kind: 'pct', value: 10, max: 0, min: 0, risk: 'share', note: '' }} ro={false} poolShares={poolShares} />
+      </template>
+      <datalist id="payers">
+        {payers.map((p) => (
+          <option value={p} />
+        ))}
+      </datalist>
+
+      <div class="deal-head">
+        <div class="deal-meta">
+          <span class={`pill ${STATUS_INFO[d.status].pill}`}>{STATUS_INFO[d.status].label}</span>
+          {d.is_sample ? <span class="pill p-out">Practice</span> : null}
+          <span class="faint">
+            {[d.date && fmtDate(d.date), d.venue_name].filter(Boolean).join(' · ')}
+          </span>
+        </div>
+        <nav class="seg tabs-seg deal-tabs" aria-label="Deal views">
+          {tab('offer', 'Offer')}
+          {tab('settle', 'Settlement')}
+          {tab('backers', 'Pool and backers')}
+          <a class="seg-item" href={`/deals/${d.id}/letter`}>
+            Offer letter
+          </a>
+        </nav>
+      </div>
+
+      {/* ---------------- OFFER ---------------- */}
+      <section data-view-panel="offer" hidden={view !== 'offer'}>
+        <div class="bento">
+          <Card class="span-5" title="Into the pool at sellout">
+            <div class="big num" data-out="profit" data-sign={sell.profit < 0 ? 'neg' : ''}>
+              {M.money(sell.profit)}
+            </div>
+            <div class="kv-row">
+              <span>
+                Gross <b class="num" data-out="gross">{M.money(sell.gross)}</b>
+              </span>
+              <span>
+                Net <Info text="What’s left from ticket money after sales tax (if it comes out of the price) and every cost." />{' '}
+                <b class="num" data-out="net">{M.money(sell.net)}</b>
+              </span>
+              <span>
+                Artist <b class="num" data-out="artist">{M.money(sell.artist)}</b>
+              </span>
+            </div>
+            <div class="sub">
+              <span data-out="qty">{sell.qty}</span> tickets · percentage beats the guarantee from{' '}
+              <b class="num" data-out="versus">{vs === null ? '—' : M.money(vs)}</b> gross{' '}
+              <Info text="The versus point: the gross where the artist’s % of net pays more than the guarantee." />
+            </div>
+          </Card>
+
+          <Card class="span-3" title="Break-even">
+            <svg class="gauge" viewBox="0 0 200 116" aria-hidden="true">
+              <path d="M16 106a84 84 0 0 1 168 0" fill="none" stroke="var(--raised)" stroke-width="16" stroke-linecap="round" />
+              <path
+                d="M16 106a84 84 0 0 1 168 0"
+                fill="none"
+                stroke={beShare <= 0.6 ? 'var(--accent)' : 'var(--amber)'}
+                stroke-width="16"
+                stroke-linecap="round"
+                pathLength="100"
+                stroke-dasharray={`${Math.min(1, beShare) * 100} 100`}
+                data-out="gauge"
+              />
+            </svg>
+            <div class="gval">
+              <b class="num" data-out="bePct">
+                {be === null ? 'Never' : M.pct(beShare)}
+              </b>
+              <span data-out="beText">
+                {be === null ? 'A sellout doesn’t cover it' : `Ticket ${be} of ${sell.qty} · ${beVip ?? '—'} with VIP sold out`}
+              </span>
+            </div>
+          </Card>
+
+          <Card class="span-4" title="Health checks">
+            <ul class="checks" data-out="health">
+              {M.health(d).map((h) => (
+                <li>
+                  <span class={`pill ${pillFor(h.level)}`}>{h.tag}</span>
+                  <span>{h.text}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+
+        <div class="bento">
+          <Card class="span-6" title="Show">
+            <div class="form">
+              <Field label="Event name" name="name" value={d.name} />
+              <Field label="Artist" name="artist" value={d.artist} />
+              <Field label="Date" name="date" value={d.date} type="date" />
+              <Field label="Follows (main show)" name="follows" value={d.follows} placeholder="Main show and venue" />
+              <Field label="Doors" name="doors" value={d.doors} placeholder="10:00 PM" />
+              <Field label="Set time" name="set_time" value={d.set_time} placeholder="12:00 to 12:30 AM" />
+              <Field label="City" name="city" value={d.city} />
+              <Field label="Age policy" name="age_policy" value={d.age_policy} placeholder="21+" />
+              <Field label="Lineup" name="lineup" value={d.lineup} />
+            </div>
+          </Card>
+          <Card class="span-6" title="Venue">
+            <div class="form">
+              <Field label="Venue" name="venue_name" value={d.venue_name} />
+              <Field label="Address" name="venue_address" value={d.venue_address} />
+              <Field label="Ticketed capacity" name="capacity" value={d.capacity} numeric ro={locked} />
+              <Field label="Venue terms" name="venue_terms" value={d.venue_terms} placeholder="Fee, bar deal, sound, security" />
+              <Field label="Buyer" name="buyer" value={d.buyer} placeholder="Name, SONSOFCRISIS" />
+            </div>
+          </Card>
+        </div>
+
+        <div class="bento">
+          <Card class="span-8" title="Tickets" action={<Lock on={locked} />}>
+            <p class="lead-sm">In the order they go on sale. Mark VIP so break-even can be shown with and without it.</p>
+            <table class="stack-mobile edit-table">
+              <thead>
+                <tr>
+                  <th>Tier</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Type</th>
+                  <th class="r">Gross</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody data-rows="tier">
+                {d.tiers.map((t) => (
+                  <TierRow t={t} ro={locked} />
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan={4}>
+                    {!locked && (
+                      <button type="button" class="btn" data-add="tier">
+                        + Add tier
+                      </button>
+                    )}
+                  </td>
+                  <td class="r num">
+                    <b data-out="gross2">{M.money(sell.gross)}</b>
+                  </td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </Card>
+
+          <Card class="span-4" title="Deal" action={<Lock on={locked} />}>
+            <div class="form one">
+              <Field label="Guarantee" name="guarantee" value={d.guarantee} money ro={locked} />
+              <Field
+                label="Artist % of net, whichever is greater"
+                name="artist_pct"
+                value={d.artist_pct}
+                pct
+                ro={locked}
+                info="The artist gets the guarantee or this % of net, whichever is more."
+              />
+              <Field label="Bonus at tickets sold (0 = none)" name="bonus_at" value={d.bonus_at} numeric ro={locked} />
+              <Field label="Bonus" name="bonus_amount" value={d.bonus_amount} money ro={locked} />
+              <Field label="Deposit to artist" name="deposit" value={d.deposit} money ro={locked} />
+              <Field
+                label="Per-ticket costs we pay"
+                name="ticket_fee_pct"
+                value={d.ticket_fee_pct}
+                pct
+                ro={locked}
+                info="Ticketing and card fees we pay, as a % of gross. Fees the buyer pays on top don’t count."
+              />
+              <label class="f">
+                Sales tax
+                {locked ? (
+                  <>
+                    <input type="hidden" name="tax_mode" value={d.tax_mode} />
+                    <input class="in" readonly value={d.tax_mode === 'included' ? 'Taken out of the price' : 'Added on top'} />
+                  </>
+                ) : (
+                  <select class="in" name="tax_mode" data-calc>
+                    <option value="on_top" selected={d.tax_mode === 'on_top'}>
+                      Added on top
+                    </option>
+                    <option value="included" selected={d.tax_mode === 'included'}>
+                      Taken out of the price
+                    </option>
+                  </select>
+                )}
+              </label>
+              <Field label="Tax rate" name="tax_rate" value={d.tax_rate} pct ro={locked} />
+            </div>
+          </Card>
+        </div>
+
+        <div class="bento">
+          <Card class="span-6" title="Costs (budget)" action={<Lock on={locked} />}>
+            <table class="stack-mobile edit-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Budget</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody data-rows="cost">
+                {d.costs.map((c) => (
+                  <CostRow c={c} ro={settled} budgetRo={locked} />
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>
+                    {!settled && (
+                      <button type="button" class="btn" data-add="cost">
+                        + Add cost
+                      </button>
+                    )}
+                  </td>
+                  <td class="num">
+                    <b data-out="costTotal">{M.money(sell.fixedCost)}</b>
+                  </td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </Card>
+
+          <Card class="span-6" title="Our profit by sell-through" action={<span class="faint small">Internal, never sent</span>}>
+            <div class="bars" data-out="bars">
+              {shares.map((f) => {
+                const p = M.profitAtShare(d, f);
+                return <Bar p={p} max={Math.max(1, ...shares.map((x) => Math.abs(M.profitAtShare(d, x))))} top={f === 1} />;
+              })}
+            </div>
+            <div class="blabels">
+              {shares.map((f) => (
+                <span>{M.pct(f)} sold</span>
+              ))}
+            </div>
+          </Card>
+        </div>
+      </section>
+
+      {/* ---------------- SETTLEMENT ---------------- */}
+      <section data-view-panel="settle" hidden={view !== 'settle'}>
+        {d.status !== 'locked' && d.status !== 'settled' && (
+          <div class="flash flash-info">Lock the offer first, so the night is settled against what was agreed. You can still fill this in to try numbers.</div>
+        )}
+        <div class="bento">
+          <div class="span-7 stack">
+            <Card title="Tickets sold" action={<span class="faint small">From the ticketing report</span>}>
+              <table class="stack-mobile edit-table">
+                <thead>
+                  <tr>
+                    <th>Tier</th>
+                    <th>Sold</th>
+                    <th>Of</th>
+                    <th class="r">Gross</th>
+                  </tr>
+                </thead>
+                <tbody data-rows="sold">
+                  {d.tiers.map((t) => (
+                    <SoldRow t={t} ro={settled} />
+                  ))}
+                </tbody>
+              </table>
+              <div class="form two mt">
+                <Field label="Comps and guest list" name="comps" value={d.comps} numeric ro={settled} />
+                <Field
+                  label="Venue owes us (− if they hold back)"
+                  name="venue_owes"
+                  value={d.venue_owes}
+                  money
+                  ro={settled}
+                  info="Money the venue still owes us after the night. Use a minus sign for anything they keep back."
+                />
+              </div>
+            </Card>
+            <Card title="Expenses as paid" action={<span class="faint small">Budget <b data-out="costTotal2">{M.money(sell.fixedCost)}</b></span>}>
+              <table class="stack-mobile edit-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Actual</th>
+                    <th>Paid by</th>
+                    <th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody data-rows="actual">
+                  {d.costs.map((c) => (
+                    <ActualRow c={c} ro={settled} payers={payers} />
+                  ))}
+                </tbody>
+              </table>
+              <p class="hint">Add a cost that wasn’t in the budget from the Offer tab’s Costs card.</p>
+            </Card>
+          </div>
+
+          <div class="span-5 stack">
+            <Card title="Pay the artist tonight">
+              <div class="big num" data-out="due">
+                {M.money(s.due)}
+              </div>
+              <div class="rows" data-out="steps">
+                <SettleSteps d={d} />
+              </div>
+            </Card>
+            <Card title="Who gets what" action={<span class="pill p-ok" data-out="sProfitPill">{M.money(s.profit)} profit</span>}>
+              <div data-out="payouts">
+                <Payouts d={d} />
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- POOL AND BACKERS ---------------- */}
+      <section data-view-panel="backers" hidden={view !== 'backers'}>
+        <div class="bento">
+          <Card class="span-6" title="Cash needed before the night">
+            <div class="big num" data-out="fundNeeded">
+              {M.money(fund.needed)}
+            </div>
+            <div class="kv-row">
+              <span>
+                Covered <b class="num" data-out="fundCovered">{M.money(fund.covered)}</b>
+              </span>
+              <span>
+                Still missing <b class="num" data-out="fundMissing">{M.money(fund.missing)}</b>
+              </span>
+            </div>
+            <div class="sub">Artist deposit plus every budgeted cost.</div>
+          </Card>
+          <Card class="span-6" title="Pool rules for this event">
+            <label class="f">
+              Pool takes a profit share like a backer
+              <select class="in" name="pool_shares" data-calc disabled={settled}>
+                <option value="1" selected={poolShares}>
+                  Yes, share by money in
+                </option>
+                <option value="0" selected={!poolShares}>
+                  No, outside backers share all profit
+                </option>
+              </select>
+              {settled && <input type="hidden" name="pool_shares" value={poolShares ? '1' : '0'} />}
+            </label>
+            <p class="hint">
+              Either way the pool keeps whatever is left after every backer is paid. <a href="/deals/pool">Open the pool ledger</a>
+            </p>
+          </Card>
+        </div>
+
+        <div class="backers" data-rows="backer">
+          {d.backers.map((b) => (
+            <BackerCard b={b} ro={settled} poolShares={poolShares} />
+          ))}
+        </div>
+        {!settled && (
+          <div class="btns mt">
+            <button type="button" class="btn" data-add="backer">
+              + Add backer
+            </button>
+          </div>
+        )}
+
+        <Card title="What each person gets back" class="mt">
+          <p class="lead-sm">Total payout (money back plus profit) if the event sells this share of tickets.</p>
+          <table class="stack-mobile">
+            <thead>
+              <tr>
+                <th>Who</th>
+                <th class="r">Puts in</th>
+                {shares.map((f) => (
+                  <th class="r">{M.pct(f)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody data-out="whatif">
+              <WhatIf d={d} />
+            </tbody>
+          </table>
+        </Card>
+      </section>
+
+      <div class="savebar" data-savebar>
+        <span class="faint small" data-dirty-note>
+          {settled ? 'Settled and locked.' : 'All changes saved.'}
+        </span>
+        <div class="btns">
+          {!settled && (
+            <button class="btn pri" type="submit">
+              Save
+            </button>
+          )}
+          {d.status === 'draft' || d.status === 'sent' ? (
+            <button class="btn" type="submit" formaction={`/deals/${d.id}/lock`} data-confirm="Lock the offer? The deal terms freeze, and the pool’s money in is recorded in the ledger.">
+              Lock offer
+            </button>
+          ) : null}
+          {d.status === 'locked' && (
+            <>
+              <button class="btn" type="submit" formaction={`/deals/${d.id}/settle`} data-confirm="Lock the settlement? The numbers freeze and the pool’s payout goes into the ledger.">
+                Lock settlement
+              </button>
+              {canUnlock && (
+                <button class="btn ghost" type="submit" formaction={`/deals/${d.id}/unlock`} data-confirm="Unlock the offer? The ledger gets a matching reversal.">
+                  Unlock offer
+                </button>
+              )}
+            </>
+          )}
+          {settled && (
+            <>
+              <a class="btn" href={`/deals/${d.id}/statement`}>
+                Statements
+              </a>
+              {canUnlock && (
+                <button class="btn ghost" type="submit" formaction={`/deals/${d.id}/reopen`} data-confirm="Reopen the settlement? The pool payout is reversed in the ledger until you lock it again.">
+                  Reopen settlement
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </form>
+  );
+}
+
+export function pillFor(level: string) {
+  return level === 'ok' ? 'p-ok' : level === 'hold' ? 'p-hold' : 'p-bad';
+}
+
+function Bar({ p, max, top }: { p: number; max: number; top: boolean }) {
+  return (
+    <div class="bar-col">
+      <span class={`num bar-v${p < 0 ? ' neg' : ''}`}>{M.money(p)}</span>
+      <div class={`bar${p < 0 ? ' neg' : top ? ' on' : ''}`} style={`height:${(Math.abs(p) / max) * 82}%`}></div>
+    </div>
+  );
+}
+
+export function SettleSteps({ d }: { d: Deal }) {
+  const s = M.settle(d);
+  const total = d.tiers.reduce((a, t) => a + t.qty, 0);
+  const rows: [string, string, boolean?][] = [
+    ['Tickets sold', `${s.qty} of ${total}${d.comps ? ` · ${d.comps} comps` : ''}`],
+    ['Gross', M.money(s.gross)],
+    ...(s.tax ? ([['Sales tax', M.money(-s.tax)]] as [string, string][]) : []),
+    ['Expenses', M.money(-s.cost)],
+    ['Net', M.money(s.net), true],
+    [`Artist (${s.usesPct ? `${d.artist_pct}% of net` : 'guarantee'}${s.bonus ? ' + bonus' : ''})`, M.money(s.artist)],
+    ['Deposit already paid', M.money(-d.deposit)],
+    ...(s.venueOwes ? ([['Venue balance', M.money(s.venueOwes)]] as [string, string][]) : []),
+    ['Profit after the artist', M.money(s.profit), true],
+  ];
+  return (
+    <>
+      {rows.map(([l, v, b]) => (
+        <div class="row">
+          <span class="muted">{l}</span>
+          <span class={`num${b ? ' strong' : ''}`}>{v}</span>
+        </div>
+      ))}
+    </>
+  );
+}
+
+export function Payouts({ d }: { d: Deal }) {
+  const s = M.settle(d);
+  const max = Math.max(1, ...s.payouts.map((p: { total: number }) => p.total));
+  return (
+    <>
+      {d.backers.map((b, i) => (
+        <>
+          <div class="row">
+            <span class="who">
+              <span class="av">{(b.name || '?').slice(0, 2).toUpperCase()}</span>
+              <span>
+                {b.name}
+                <small>
+                  {M.dealShort(b, !!d.pool_shares)} · {M.money(b.amount)} in
+                </small>
+              </span>
+            </span>
+            <b class="num">{M.money(s.payouts[i]?.total ?? 0)}</b>
+          </div>
+          <div class="track">
+            <b style={`width:${((s.payouts[i]?.total ?? 0) / max) * 100}%;${b.pool ? '' : 'background:var(--line2)'}`}></b>
+          </div>
+        </>
+      ))}
+    </>
+  );
+}
+
+export function WhatIf({ d }: { d: Deal }) {
+  const shares = [0.4, 0.6, 0.8, 1];
+  const cols = shares.map((f) => M.waterfall(d, M.profitAtShare(d, f)));
+  return (
+    <>
+      {d.backers.map((b, i) => (
+        <tr>
+          <th scope="row">{b.name}</th>
+          <td data-label="Puts in" class="r num">
+            {M.money(b.amount)}
+          </td>
+          {shares.map((f, k) => {
+            const v = cols[k][i]?.total ?? 0;
+            return (
+              <td data-label={`${M.pct(f)} sold`} class={`r num${v < b.amount ? ' neg' : ''}`}>
+                {M.money(v)}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </>
+  );
+}
+
+export function fmtDate(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}

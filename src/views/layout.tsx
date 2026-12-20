@@ -14,6 +14,8 @@ type LayoutProps = {
   nav?: NavKey;
   /** What the ? panel says on this screen. */
   help?: { title: string; body: Child; guide?: string };
+  /** Extra page scripts (ES modules), e.g. the Deal Desk editor. */
+  scripts?: string[];
   children: Child;
 };
 
@@ -60,7 +62,7 @@ type NavItem = { key: NavKey; label: string; href: string; soon?: boolean; cap?:
 
 const NAV: NavItem[] = [
   { key: 'home', label: 'Home', href: '/' },
-  { key: 'deal-desk', label: 'Deal Desk', href: '#', soon: true, cap: 'tools' },
+  { key: 'deal-desk', label: 'Deal Desk', href: '/deals', cap: 'tools' },
   { key: 'radar', label: 'Tour radar', href: '#', soon: true, cap: 'tools' },
   { key: 'contacts', label: 'Contacts', href: '#', soon: true, cap: 'tools' },
   { key: 'promo', label: 'Promo kit', href: '#', soon: true, cap: 'tools' },
@@ -112,6 +114,9 @@ export function Layout(p: LayoutProps) {
         />
         <link rel="stylesheet" href={`/css/app.css?v=${APP_VERSION}`} />
         <script src={`/js/app.js?v=${APP_VERSION}`} defer></script>
+        {(p.scripts ?? []).map((s) => (
+          <script type="module" src={`${s}?v=${APP_VERSION}`}></script>
+        ))}
       </head>
       <body>
         <a class="skip" href="#main">

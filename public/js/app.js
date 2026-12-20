@@ -36,4 +36,34 @@
 
   // Filters that apply as soon as you pick.
   document.querySelectorAll('select[data-autosubmit]').forEach((s) => s.addEventListener('change', () => s.form.submit()));
+
+  // Buttons that ask first.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-confirm]');
+    if (b && !window.confirm(b.dataset.confirm)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  // Print (Save as PDF) and copy-to-clipboard buttons.
+  document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+  document.querySelectorAll('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const el = document.querySelector(b.dataset.copy);
+      if (!el) return;
+      const text = el.value ?? el.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        el.classList.remove('visually-hidden');
+        el.select();
+        document.execCommand('copy');
+        el.classList.add('visually-hidden');
+      }
+      const was = b.textContent;
+      b.textContent = 'Copied';
+      setTimeout(() => (b.textContent = was), 1600);
+    }),
+  );
 })();

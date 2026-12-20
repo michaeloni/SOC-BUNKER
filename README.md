@@ -6,15 +6,17 @@ It lives at `bunker.sonsofcrisis.com` and runs on Cloudflare's free plan.
 **Owners: read [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md).** It covers the accounts, costs, backups, rolling back
 a bad update, and handing the app to a developer. Nothing here depends on Claude; Claude is just one way to make changes.
 
-## What's in it today (v0.1.0)
+## What's in it today (v0.2.0)
 
 - App shell in the SOC style: logo and SONSOFCRISIS in the header, sidebar that turns into a top menu on phones, dark by
   default with a light toggle.
 - Sign-in through Cloudflare Access (Google or an emailed one-time code), plus a role check on every page and save.
 - Admin phase 1: People (owners and crew), Settings (the shared numbers), Change log, and downloads (JSON and CSV).
+- Deal Desk at `/deals`: offers with live break-even and health checks, settlements, backer deals, offer letter,
+  statements and the pool ledger. Math lives in one file, `public/js/dealmath.js`, used by server and browser.
 - Help center at `/help` and a **?** panel on every screen.
 
-Coming next: the Deal Desk, then admin phase 2 (partner, street team and backer roles, Health, undo from the log).
+Coming next: link tracking and analytics, then admin phase 2 (partner, street team and backer roles, Health, undo from the log).
 
 ## How it's built
 

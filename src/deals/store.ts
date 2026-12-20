@@ -1,0 +1,291 @@
+// Loading, saving and checking Deal Desk events.
+
+import { allSettings } from '../lib/db';
+
+export type Tier = { name: string; qty: number; price: number; vip: boolean; sold: number };
+export type Cost = { name: string; budget: number; actual: number; paid_by: string; receipt: boolean };
+export type BackerKind = 'pro' | 'pct' | 'fixed' | 'flat';
+export type Backer = {
+  name: string;
+  pool: boolean;
+  amount: number;
+  kind: BackerKind;
+  value: number;
+  max: number;
+  min: number;
+  risk: 'share' | 'first';
+  note: string;
+};
+export type Status = 'draft' | 'sent' | 'locked' | 'settled' | 'cancelled';
+
+export type EventRow = {
+  id: number;
+  name: string;
+  artist: string;
+  follows: string;
+  date: string;
+  city: string;
+  doors: string;
+  set_time: string;
+  lineup: string;
+  age_policy: string;
+  venue_name: string;
+  venue_address: string;
+  capacity: number;
+  venue_terms: string;
+  buyer: string;
+  guarantee: number;
+  artist_pct: number;
+  bonus_at: number;
+  bonus_amount: number;
+  deposit: number;
+  ticket_fee_pct: number;
+  tax_mode: 'on_top' | 'included';
+  tax_rate: number;
+  pool_shares: number;
+  tiers_json: string;
+  costs_json: string;
+  backers_json: string;
+  comps: number;
+  venue_owes: number;
+  notes: string;
+  status: Status;
+  locked_json: string | null;
+  locked_at: string | null;
+  locked_by: string | null;
+  settled_json: string | null;
+  settled_at: string | null;
+  settled_by: string | null;
+  is_sample: number;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** An event with its rows unpacked: the shape dealmath.js works on. */
+export type Deal = Omit<EventRow, 'tiers_json' | 'costs_json' | 'backers_json'> & {
+  tiers: Tier[];
+  costs: Cost[];
+  backers: Backer[];
+};
+
+export const STATUS_INFO: Record<Status, { label: string; pill: string }> = {
+  draft: { label: 'Draft', pill: 'p-out' },
+  sent: { label: 'Offer sent', pill: 'p-info' },
+  locked: { label: 'Offer locked', pill: 'p-hold' },
+  settled: { label: 'Settled', pill: 'p-ok' },
+  cancelled: { label: 'Cancelled', pill: 'p-bad' },
+};
+
+export function unpack(e: EventRow): Deal {
+  const { tiers_json, costs_json, backers_json, ...rest } = e;
+  return { ...rest, tiers: JSON.parse(tiers_json), costs: JSON.parse(costs_json), backers: JSON.parse(backers_json) };
+}
+
+export async function getDeal(db: D1Database, id: number): Promise<Deal | null> {
+  const e = await db.prepare('SELECT * FROM events WHERE id = ?').bind(id).first<EventRow>();
+  return e ? unpack(e) : null;
+}
+
+/** The offer fields that freeze when the offer is locked. */
+export const OFFER_FIELDS = [
+  'guarantee',
+  'artist_pct',
+  'bonus_at',
+  'bonus_amount',
+  'deposit',
+  'ticket_fee_pct',
+  'tax_mode',
+  'tax_rate',
+  'capacity',
+] as const;
+
+export const TEXT_FIELDS = [
+  'name',
+  'artist',
+  'follows',
+  'date',
+  'city',
+  'doors',
+  'set_time',
+  'lineup',
+  'age_policy',
+  'venue_name',
+  'venue_address',
+  'venue_terms',
+  'buyer',
+  'notes',
+] as const;
+
+type FormVal = string | File;
+const num = (v: FormVal | null | undefined, lo = 0, hi = 1e9): number => {
+  const x = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, ''));
+  if (!Number.isFinite(x)) return 0;
+  return Math.min(hi, Math.max(lo, Math.round(x * 100) / 100));
+};
+const str = (v: FormVal | null | undefined, max = 300) => String(v ?? '').trim().slice(0, max);
+
+/** Reads the editor form into a deal. Rows come as repeated fields in order, e.g. tiers.name. */
+export function readForm(f: FormData, prev: Deal): Deal {
+  const d: Deal = structuredClone(prev);
+  for (const k of TEXT_FIELDS) if (f.has(k)) (d as any)[k] = str(f.get(k), k === 'notes' ? 4000 : 300);
+  if (f.has('guarantee')) d.guarantee = num(f.get('guarantee'));
+  if (f.has('artist_pct')) d.artist_pct = num(f.get('artist_pct'), 0, 100);
+  if (f.has('bonus_at')) d.bonus_at = Math.round(num(f.get('bonus_at')));
+  if (f.has('bonus_amount')) d.bonus_amount = num(f.get('bonus_amount'));
+  if (f.has('deposit')) d.deposit = num(f.get('deposit'));
+  if (f.has('ticket_fee_pct')) d.ticket_fee_pct = num(f.get('ticket_fee_pct'), 0, 100);
+  if (f.has('tax_mode')) d.tax_mode = f.get('tax_mode') === 'included' ? 'included' : 'on_top';
+  if (f.has('tax_rate')) d.tax_rate = num(f.get('tax_rate'), 0, 100);
+  if (f.has('capacity')) d.capacity = Math.round(num(f.get('capacity')));
+  if (f.has('pool_shares')) d.pool_shares = f.get('pool_shares') === '1' ? 1 : 0;
+  if (f.has('comps')) d.comps = Math.round(num(f.get('comps')));
+  if (f.has('venue_owes')) d.venue_owes = num(f.get('venue_owes'), -1e9, 1e9);
+
+  if (f.has('tiers.name')) {
+    const names = f.getAll('tiers.name');
+    d.tiers = names.map((nm, i) => ({
+      name: str(nm, 80) || `Tier ${i + 1}`,
+      qty: Math.round(num(f.getAll('tiers.qty')[i])),
+      price: num(f.getAll('tiers.price')[i]),
+      vip: f.getAll('tiers.vip')[i] === '1',
+      sold: Math.round(num(f.getAll('tiers.sold')[i])),
+    }));
+  }
+  if (f.has('costs.name')) {
+    const names = f.getAll('costs.name');
+    d.costs = names
+      .map((nm, i) => ({
+        name: str(nm, 80),
+        budget: num(f.getAll('costs.budget')[i]),
+        actual: num(f.getAll('costs.actual')[i]),
+        paid_by: str(f.getAll('costs.paid_by')[i], 80),
+        receipt: f.getAll('costs.receipt')[i] === '1',
+      }))
+      .filter((c) => c.name || c.budget || c.actual);
+  }
+  if (f.has('backers.name')) {
+    const names = f.getAll('backers.name');
+    d.backers = names.map((nm, i) => {
+      const kind = String(f.getAll('backers.kind')[i] ?? 'pro');
+      return {
+        name: str(nm, 80) || 'Backer',
+        pool: f.getAll('backers.pool')[i] === '1',
+        amount: num(f.getAll('backers.amount')[i]),
+        kind: (['pro', 'pct', 'fixed', 'flat'].includes(kind) ? kind : 'pro') as BackerKind,
+        value: num(f.getAll('backers.value')[i]),
+        max: num(f.getAll('backers.max')[i]),
+        min: num(f.getAll('backers.min')[i]),
+        risk: f.getAll('backers.risk')[i] === 'first' ? 'first' : 'share',
+        note: str(f.getAll('backers.note')[i], 300),
+      };
+    });
+    // Exactly one pool row, always first.
+    const pool = d.backers.filter((b) => b.pool);
+    d.backers = [pool[0] ?? defaultPool(0), ...d.backers.filter((b) => !b.pool)];
+  }
+  return d;
+}
+
+export function defaultPool(amount: number): Backer {
+  return { name: 'SOC pool', pool: true, amount, kind: 'pro', value: 0, max: 0, min: 0, risk: 'share', note: '' };
+}
+
+/** Starting values for a new event, taken from Settings. */
+export async function newDealDefaults(db: D1Database) {
+  const s = Object.fromEntries((await allSettings(db)).map((x) => [x.key, x.value]));
+  const fee = Number(s['money.ticket_platform_fee'] ?? 0) + Number(s['money.card_fee'] ?? 0);
+  return {
+    tax_mode: s['money.tax_mode'] === 'included' ? 'included' : 'on_top',
+    tax_rate: Number(s['money.sales_tax_rate'] ?? 8.25),
+    pool_shares: s['pool.counts_as_backer'] === '0' ? 0 : 1,
+    ticket_fee_pct: Math.round(fee * 100) / 100,
+    backerKind: (s['pool.default_terms'] === 'fixed_return' ? 'fixed' : 'pro') as BackerKind,
+    fixedReturn: Number(s['pool.fixed_return_pct'] ?? 10),
+    capPct: Number(s['pool.return_cap_pct'] ?? 100),
+  };
+}
+
+export const DEFAULT_COSTS = ['Security', 'Door staff', 'Hospitality', 'Promo', 'Support DJs', 'Insurance', 'Wristbands', 'Photo and video', 'Contingency'];
+
+/** Turns a deal back into database columns. */
+export function columns(d: Deal) {
+  return {
+    name: d.name,
+    artist: d.artist,
+    follows: d.follows,
+    date: d.date,
+    city: d.city,
+    doors: d.doors,
+    set_time: d.set_time,
+    lineup: d.lineup,
+    age_policy: d.age_policy,
+    venue_name: d.venue_name,
+    venue_address: d.venue_address,
+    capacity: d.capacity,
+    venue_terms: d.venue_terms,
+    buyer: d.buyer,
+    guarantee: d.guarantee,
+    artist_pct: d.artist_pct,
+    bonus_at: d.bonus_at,
+    bonus_amount: d.bonus_amount,
+    deposit: d.deposit,
+    ticket_fee_pct: d.ticket_fee_pct,
+    tax_mode: d.tax_mode,
+    tax_rate: d.tax_rate,
+    pool_shares: d.pool_shares,
+    tiers_json: JSON.stringify(d.tiers),
+    costs_json: JSON.stringify(d.costs),
+    backers_json: JSON.stringify(d.backers),
+    comps: d.comps,
+    venue_owes: d.venue_owes,
+    notes: d.notes,
+  };
+}
+
+export function updateStatement(db: D1Database, id: number, d: Deal): D1PreparedStatement {
+  const cols = columns(d);
+  const keys = Object.keys(cols);
+  return db
+    .prepare(
+      `UPDATE events SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?`,
+    )
+    .bind(...Object.values(cols), id);
+}
+
+export function insertStatement(db: D1Database, d: Omit<Deal, 'id'> | Deal, createdBy: string, sample = false): D1PreparedStatement {
+  const cols = { ...columns(d as Deal), created_by: createdBy, is_sample: sample ? 1 : 0 };
+  const keys = Object.keys(cols);
+  return db
+    .prepare(`INSERT INTO events (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`)
+    .bind(...Object.values(cols));
+}
+
+/** Short list of what changed, for the change log. */
+export function diffSummary(a: Deal, b: Deal): string[] {
+  const out: string[] = [];
+  const fields: [keyof Deal, string][] = [
+    ['name', 'name'],
+    ['artist', 'artist'],
+    ['date', 'date'],
+    ['venue_name', 'venue'],
+    ['capacity', 'capacity'],
+    ['guarantee', 'guarantee'],
+    ['artist_pct', 'artist %'],
+    ['bonus_at', 'bonus trigger'],
+    ['bonus_amount', 'bonus'],
+    ['deposit', 'deposit'],
+    ['ticket_fee_pct', 'per-ticket costs'],
+    ['tax_mode', 'tax'],
+    ['tax_rate', 'tax rate'],
+    ['pool_shares', 'pool shares profit'],
+    ['comps', 'comps'],
+    ['venue_owes', 'venue balance'],
+  ];
+  for (const [k, label] of fields) if (String(a[k]) !== String(b[k])) out.push(`${label} ${a[k] || '—'} → ${b[k] || '—'}`);
+  if (JSON.stringify(a.tiers) !== JSON.stringify(b.tiers)) out.push('tickets');
+  if (JSON.stringify(a.costs) !== JSON.stringify(b.costs)) out.push('costs');
+  if (JSON.stringify(a.backers) !== JSON.stringify(b.backers)) out.push('backers');
+  if (a.notes !== b.notes) out.push('notes');
+  return out;
+}

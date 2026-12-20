@@ -13,6 +13,7 @@ import { render } from './lib/page';
 import { BarePage } from './views/layout';
 import { Card } from './views/parts';
 import admin from './admin';
+import deals from './deals';
 import { nightlyBackup } from './admin/data';
 import { HELP } from './help/pages';
 
@@ -84,7 +85,7 @@ app.get('/', (c) => {
   const user = c.get('user');
   const first = (user.name || user.email).split(/[\s@]/)[0];
   const tools = [
-    { name: 'Deal Desk', text: 'Offers and settlements for every show.' },
+    { name: 'Deal Desk', text: 'Offers and settlements for every show.', href: '/deals' },
     { name: 'Tour radar', text: 'Who is touring near Austin and when to make an offer.' },
     { name: 'Contacts', text: 'Agents, venues and collectives, and who has gone quiet.' },
     { name: 'Promo kit', text: 'Tracking links, flyers, captions and timelines.' },
@@ -111,7 +112,11 @@ app.get('/', (c) => {
       </p>
       <div class="bento">
         {tools.map((t) => (
-          <Card title={t.name} class="span-6 tool-card" action={<span class="pill p-out">Soon</span>}>
+          <Card
+            title={t.name}
+            class="span-6 tool-card"
+            action={'href' in t && t.href ? <a class="btn pri" href={t.href}>Open</a> : <span class="pill p-out">Soon</span>}
+          >
             <p>{t.text}</p>
           </Card>
         ))}
@@ -173,6 +178,7 @@ app.get('/help/:slug{.+}', (c) => {
 });
 
 app.route('/admin', admin);
+app.route('/deals', deals);
 
 app.notFound((c) => {
   const user = c.get('user');

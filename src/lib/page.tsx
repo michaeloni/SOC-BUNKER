@@ -9,7 +9,7 @@ import type { Flash } from '../views/parts';
 
 export function render(
   c: Context<AppEnv>,
-  opts: { title: string; nav?: NavKey; help?: { title: string; body: Child; guide?: string } },
+  opts: { title: string; nav?: NavKey; help?: { title: string; body: Child; guide?: string }; scripts?: string[] },
   body: Child,
 ) {
   return c.html(
@@ -17,6 +17,7 @@ export function render(
       title={opts.title}
       nav={opts.nav}
       help={opts.help}
+      scripts={opts.scripts}
       appName={c.env.APP_NAME}
       orgName={c.env.ORG_NAME}
       user={c.get('user')}
