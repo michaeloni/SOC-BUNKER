@@ -32,7 +32,9 @@ type ShowRow = Pick<EventRow, 'id' | 'name' | 'artist' | 'follows' | 'date' | 'c
 };
 
 const SHOW_SQL = `SELECT e.id, e.name, e.artist, e.follows, e.date, e.city, e.venue_name, e.status, e.is_sample,
-    (p.event_id IS NOT NULL) AS promo, p.announced, p.ticket_url, p.slug,
+    (p.event_id IS NOT NULL AND (p.ticket_url != '' OR p.announced = 1
+      OR EXISTS (SELECT 1 FROM promo_links l WHERE l.event_id = e.id)
+      OR EXISTS (SELECT 1 FROM promo_checks k WHERE k.event_id = e.id))) AS promo, p.announced, p.ticket_url, p.slug,
     (SELECT r.id FROM radar_dates r WHERE r.event_id = e.id ORDER BY r.id LIMIT 1) AS radar_id
   FROM events e LEFT JOIN promo p ON p.event_id = e.id`;
 
@@ -255,14 +257,21 @@ shows.get('/:id{[0-9]+}', async (c) => {
   const past = !!s.date && s.date < today;
 
   const dealLine = d.guarantee && d.artist_pct ? `${M.money(d.guarantee)} vs ${d.artist_pct}% of net` : d.guarantee ? `${M.money(d.guarantee)} guarantee` : d.artist_pct ? `${d.artist_pct}% of net` : 'No terms yet';
-  const tickets = d.tiers.length ? `${r.qty} tickets, ${M.money(r.gross)} gross` : 'No tickets yet';
+  const sold = M.run(d, { sold: true, costField: 'actual' });
+  const tickets =
+    s.status === 'settled'
+      ? `Sold ${sold.qty} tickets, ${M.money(sold.gross)} gross. The statements have the final split`
+      : d.tiers.length
+        ? `${r.qty} tickets, ${M.money(r.gross)} gross. Net potential ${M.money(r.net)}`
+        : 'No tickets yet';
 
   // Step captions, under the progress bar.
   const caption: Record<Stage, string> = {
     spotted: radar ? `On the radar since ${shortDate(radar.created_at.slice(0, 10))}` : 'Started in the Deal Desk',
     offer: s.status === 'draft' ? `Draft · ${dealLine}` : s.status === 'sent' ? 'Sent, waiting on the agent' : 'Agreed',
     booked: s.status === 'locked' || s.status === 'settled' ? 'Offer locked' : 'When the offer is locked',
-    promo: s.announced ? 'Announced and selling' : s.promo ? 'Kit started, not announced' : 'Links, captions, street team',
+    promo:
+      s.status === 'settled' ? (s.announced ? 'Done' : 'Skipped') : s.announced ? 'Announced and selling' : s.promo ? 'Kit started, not announced' : 'Links, captions, street team',
     settled: s.status === 'settled' ? 'Statements ready' : past ? 'The night is done: settle it' : 'After the night',
   };
   const promoEarly = at < STAGE_INDEX.promo && !!s.promo;
@@ -363,8 +372,7 @@ shows.get('/:id{[0-9]+}', async (c) => {
           </span>
           <span class="v">{dealLine}</span>
           <span class="d">
-            {tickets}
-            {d.tiers.length ? `. Net potential ${M.money(r.net)}.` : '.'}
+            {tickets}.
           </span>
           <span class="go">Open the deal →</span>
         </a>
