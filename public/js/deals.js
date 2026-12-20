@@ -88,7 +88,7 @@ function init(form) {
       el.setAttribute('stroke', beShare <= 0.6 ? 'var(--accent)' : 'var(--amber)');
     });
     out('health').forEach(
-      (el) => (el.innerHTML = M.health(d).map((h) => `<li><span class="pill ${pill(h.level)}">${esc(h.tag)}</span><span>${esc(h.text)}</span></li>`).join('')),
+      (el) => (el.innerHTML = M.health(d).map((h) => `<li><span class="tag ${pill(h.level)}">${esc(h.tag)}</span><span class="check-text"><b>${esc(h.title)}</b><span>${esc(h.text)}</span></span></li>`).join('')),
     );
     setText('costTotal', M.money(sell.fixedCost));
     setText('costTotal2', M.money(sell.fixedCost));

@@ -114,14 +114,16 @@ export function health(d) {
   const half = sell.net / 2;
   const g = n(d.guarantee);
   const out = [];
-  if (g > sell.net) out.push({ level: 'bad', tag: 'Loss', text: `Guarantee is more than sellout net (${money(sell.net)}). This is a guaranteed loss.` });
-  else if (g <= half) out.push({ level: 'ok', tag: 'OK', text: `Guarantee is under half of sellout net (${money(half)}).` });
-  else out.push({ level: g <= half * 1.05 ? 'hold' : 'bad', tag: g <= half * 1.05 ? 'Close' : 'High', text: `Guarantee is ${money(g - half)} over half of sellout net.` });
-  if (be === null) out.push({ level: 'bad', tag: 'Loss', text: 'Even a sellout doesn’t cover the artist and costs.' });
-  else if (be / total <= 0.6) out.push({ level: 'ok', tag: 'OK', text: `Break-even at ${pct(be / total)} of tickets. Playbook limit is 60%.` });
-  else out.push({ level: 'bad', tag: 'Risky', text: `Break-even needs ${pct(be / total)} of tickets. Playbook limit is 60%.` });
-  if (sell.profit > 0) out.push({ level: 'ok', tag: 'OK', text: `A sellout puts ${money(sell.profit)} into the pool.` });
-  else out.push({ level: 'bad', tag: 'Loss', text: `A sellout loses ${money(-sell.profit)}.` });
+  const t1 = 'Guarantee vs half of net';
+  if (g > sell.net) out.push({ level: 'bad', tag: 'Loss', title: t1, text: `More than a sellout nets (${money(sell.net)})` });
+  else if (g <= half) out.push({ level: 'ok', tag: 'OK', title: t1, text: `Under half of sellout net (${money(half)})` });
+  else if (g <= half * 1.05) out.push({ level: 'hold', tag: 'Close', title: t1, text: `${money(g - half)} over the playbook line` });
+  else out.push({ level: 'bad', tag: 'High', title: t1, text: `${money(g - half)} over the playbook line` });
+  if (be === null) out.push({ level: 'bad', tag: 'Loss', title: 'Break-even', text: 'A sellout doesn’t cover it' });
+  else if (be / total <= 0.6) out.push({ level: 'ok', tag: 'OK', title: 'Break-even', text: `At ${pct(be / total)} of tickets, limit is 60%` });
+  else out.push({ level: 'bad', tag: 'Risky', title: 'Break-even', text: `Needs ${pct(be / total)} of tickets, limit is 60%` });
+  if (sell.profit > 0) out.push({ level: 'ok', tag: 'OK', title: 'Sellout', text: `Puts ${money(sell.profit)} into the pool` });
+  else out.push({ level: 'bad', tag: 'Loss', title: 'Sellout', text: `Loses ${money(-sell.profit)}` });
   return out;
 }
 

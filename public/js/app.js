@@ -3,15 +3,25 @@
   const root = document.documentElement;
 
   // Colour mode: remembered in a cookie so the server draws the right mode next time.
-  const setMode = (m) => {
+  // The switch crossfades the whole page (View Transitions where the browser has them,
+  // a short colour transition otherwise). Reduced motion: instant.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const apply = (m) => {
     root.dataset.mode = m;
     document.cookie = `soc-mode=${m}; path=/; max-age=31536000; samesite=lax`;
-    document.querySelectorAll('[data-mode-btn]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.modeBtn === m));
-    });
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+      b.setAttribute('aria-label', m === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'),
+    );
   };
-  document.querySelectorAll('[data-mode-btn]').forEach((b) =>
-    b.addEventListener('click', () => setMode(b.dataset.modeBtn)),
+  const setMode = (m) => {
+    if (calm.matches) return apply(m);
+    if (document.startViewTransition) return document.startViewTransition(() => apply(m));
+    root.classList.add('theme-anim');
+    apply(m);
+    setTimeout(() => root.classList.remove('theme-anim'), 400);
+  };
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+    b.addEventListener('click', () => setMode(root.dataset.mode === 'dark' ? 'light' : 'dark')),
   );
 
   // Phone menu.

@@ -323,7 +323,7 @@ export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock:
       {/* ---------------- OFFER ---------------- */}
       <section data-view-panel="offer" hidden={view !== 'offer'}>
         <div class="bento">
-          <Card class="span-5" title="Into the pool at sellout">
+          <Card class="span-4" title="Into the pool at sellout">
             <div class="big num" data-out="profit" data-sign={sell.profit < 0 ? 'neg' : ''}>
               {M.money(sell.profit)}
             </div>
@@ -370,12 +370,15 @@ export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock:
             </div>
           </Card>
 
-          <Card class="span-4" title="Health checks">
+          <Card class="span-5" title="Health checks">
             <ul class="checks" data-out="health">
               {M.health(d).map((h) => (
                 <li>
-                  <span class={`pill ${pillFor(h.level)}`}>{h.tag}</span>
-                  <span>{h.text}</span>
+                  <span class={`tag ${pillFor(h.level)}`}>{h.tag}</span>
+                  <span class="check-text">
+                    <b>{h.title}</b>
+                    <span>{h.text}</span>
+                  </span>
                 </li>
               ))}
             </ul>

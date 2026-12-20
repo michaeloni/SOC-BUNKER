@@ -38,7 +38,7 @@ export const HELP: HelpPage[] = [
           guide here.
         </p>
         <h2>Dark and light</h2>
-        <p>The app is dark by default. Switch with Dark / Light at the bottom of the menu. It remembers your choice.</p>
+        <p>The app is dark by default. Switch with the sun or moon button at the bottom of the menu, next to your name. It remembers your choice.</p>
       </>
     ),
   },

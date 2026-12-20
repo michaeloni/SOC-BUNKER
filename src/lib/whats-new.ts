@@ -1,9 +1,18 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.2.1';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.2.1',
+    date: '2026-12-20',
+    items: [
+      'New look for the menu: a floating frosted panel, a lime marker on the screen you’re on, and upcoming tools grouped under Coming soon.',
+      'Dark and light is now a sun/moon button at the bottom of the menu, and the page fades smoothly between them.',
+      'Tidier health checks on the Deal Desk, and softer cards that ease in as a page opens.',
+    ],
+  },
   {
     version: '0.2.0',
     date: '2026-12-20',

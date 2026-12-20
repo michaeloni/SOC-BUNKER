@@ -82,21 +82,30 @@ export function Brand({ orgName, appName }: { orgName: string; appName: string }
   );
 }
 
-export function ModeSwitch({ mode }: { mode: 'dark' | 'light' }) {
+/** Round sun/moon button. Shows a sun in dark mode (tap for light) and a moon in light mode. */
+export function ThemeToggle({ mode }: { mode: 'dark' | 'light' }) {
   return (
-    <div class="seg mode" role="group" aria-label="Colour mode">
-      <button type="button" data-mode-btn="dark" aria-pressed={mode === 'dark' ? 'true' : 'false'}>
-        Dark
-      </button>
-      <button type="button" data-mode-btn="light" aria-pressed={mode === 'light' ? 'true' : 'false'}>
-        Light
-      </button>
-    </div>
+    <button
+      type="button"
+      class="ibtn theme-toggle"
+      data-theme-toggle
+      aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+    >
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+      </svg>
+    </button>
   );
 }
 
 export function Layout(p: LayoutProps) {
-  const items = NAV.filter((i) => !i.cap || (p.user && can(p.user.role, i.cap)));
+  const allowed = NAV.filter((i) => !i.cap || (p.user && can(p.user.role, i.cap)));
+  const items = allowed.filter((i) => !i.soon);
+  const soon = allowed.filter((i) => i.soon);
   return (
     <html lang="en" data-mode={p.mode}>
       <head>
@@ -136,32 +145,37 @@ export function Layout(p: LayoutProps) {
               <ul>
                 {items.map((i) => (
                   <li>
-                    {i.soon ? (
-                      <span class="nav-item soon" aria-disabled="true">
-                        <Icon name={i.key} />
-                        <span>{i.label}</span>
-                        <span class="soon-tag">Soon</span>
-                      </span>
-                    ) : (
-                      <a class="nav-item" href={i.href} aria-current={p.nav === i.key ? 'page' : undefined}>
-                        <Icon name={i.key} />
-                        <span>{i.label}</span>
-                      </a>
-                    )}
+                    <a class="nav-item" href={i.href} aria-current={p.nav === i.key ? 'page' : undefined}>
+                      <Icon name={i.key} />
+                      <span>{i.label}</span>
+                    </a>
                   </li>
                 ))}
               </ul>
-              {p.user && (
-                <div class="me">
-                  <span class="av">{initials(p.user)}</span>
-                  <div>
-                    <div class="me-name">{p.user.name || p.user.email}</div>
-                    <small>{ROLE_INFO[p.user.role].label}</small>
-                  </div>
+              {soon.length > 0 && (
+                <div class="nav-soon">
+                  <div class="nav-label">Coming soon</div>
+                  <ul>
+                    {soon.map((i) => (
+                      <li class="nav-item soon" aria-disabled="true">
+                        <span class="soon-dot" aria-hidden="true"></span>
+                        <span>{i.label}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
-              <div class="side-mode">
-                <ModeSwitch mode={p.mode} />
+              <div class="me">
+                {p.user && (
+                  <>
+                    <span class={`av${p.user.role === 'owner' ? ' ring' : ''}`}>{initials(p.user)}</span>
+                    <div class="me-text">
+                      <div class="me-name">{p.user.name || p.user.email}</div>
+                      <small>{ROLE_INFO[p.user.role].label}</small>
+                    </div>
+                  </>
+                )}
+                <ThemeToggle mode={p.mode} />
               </div>
             </nav>
           </aside>
