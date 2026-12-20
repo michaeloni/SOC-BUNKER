@@ -68,16 +68,16 @@ export async function loadDates(db: D1Database): Promise<RadarDate[]> {
 }
 
 /** Who covers each artist, from Contacts (agents and managers list the artists they cover). */
-export async function coverage(db: D1Database): Promise<Map<string, { id: number; name: string; org: string; last_touch: string | null }>> {
+export async function coverage(db: D1Database): Promise<Map<string, { id: number; name: string; org: string; last_touch: string | null; unconfirmed: number }>> {
   const rows = (
     await db
-      .prepare("SELECT id, name, org, covers, last_touch, kind FROM contacts WHERE archived = 0 AND covers != '' ORDER BY CASE kind WHEN 'agent' THEN 0 ELSE 1 END, last_touch DESC")
-      .all<{ id: number; name: string; org: string; covers: string; last_touch: string | null }>()
+      .prepare("SELECT id, name, org, covers, last_touch, kind, unconfirmed FROM contacts WHERE archived = 0 AND covers != '' ORDER BY unconfirmed, CASE kind WHEN 'agent' THEN 0 ELSE 1 END, last_touch DESC")
+      .all<{ id: number; name: string; org: string; covers: string; last_touch: string | null; unconfirmed: number }>()
   ).results;
-  const m = new Map<string, { id: number; name: string; org: string; last_touch: string | null }>();
+  const m = new Map<string, { id: number; name: string; org: string; last_touch: string | null; unconfirmed: number }>();
   for (const r of rows)
     for (const a of r.covers.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean))
-      if (!m.has(a)) m.set(a, { id: r.id, name: r.name, org: r.org, last_touch: r.last_touch });
+      if (!m.has(a)) m.set(a, { id: r.id, name: r.name, org: r.org, last_touch: r.last_touch, unconfirmed: r.unconfirmed });
   return m;
 }
 
@@ -262,7 +262,10 @@ radar.get('/', async (c) => {
                         </div></td>
                         <td data-label="Agent"><div class="cell">
                           {agent ? (
-                            <a href={`/contacts/${agent.id}`}>{agent.name}</a>
+                            <>
+                              <a href={`/contacts/${agent.id}`}>{agent.name}</a>
+                              {agent.unconfirmed ? <small class="faint block">unconfirmed</small> : null}
+                            </>
                           ) : (
                             <span class="faint">Unknown</span>
                           )}
@@ -785,7 +788,7 @@ radar.post('/sweep', async (c) => {
 export function digestText(today: string, rows: { d: RadarDate; flags: FlagKey[] }[], cover: Awaited<ReturnType<typeof coverage>>, sweepDone: number): string {
   const line = ({ d }: { d: RadarDate }) => {
     const agent = cover.get(d.artist.toLowerCase());
-    return `• ${d.artist}, ${fmtDate(d.date)}, ${d.venue || 'venue TBA'} (${d.city})${agent ? `, agent: ${agent.name}` : ', agent unknown'}`;
+    return `• ${d.artist}, ${fmtDate(d.date)}, ${d.venue || 'venue TBA'} (${d.city})${agent ? `, agent: ${agent.name}${agent.unconfirmed ? ' (unconfirmed)' : ''}` : ', agent unknown'}`;
   };
   const open = rows.filter((x) => x.d.status === 'open' && !x.flags.includes('past'));
   const sect = (title: string, list: typeof rows) => (list.length ? `${title}\n${list.map(line).join('\n')}\n` : '');
