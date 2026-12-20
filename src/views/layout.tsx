@@ -61,7 +61,7 @@ function Icon({ name }: { name: string }) {
 type NavItem = { key: NavKey; label: string; href: string; soon?: boolean; cap?: 'admin' | 'tools' };
 
 const NAV: NavItem[] = [
-  { key: 'home', label: 'Home', href: '/' },
+  { key: 'home', label: 'Shows', href: '/' },
   { key: 'deal-desk', label: 'Deal Desk', href: '/deals', cap: 'tools' },
   { key: 'radar', label: 'Tour radar', href: '/radar', cap: 'tools' },
   { key: 'contacts', label: 'Contacts', href: '/contacts', cap: 'tools' },

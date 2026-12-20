@@ -17,6 +17,7 @@ import radar from './radar';
 import contacts from './contacts';
 import promo from './promo';
 import deals from './deals';
+import shows, { ShowsBoard } from './shows';
 import { nightlyBackup } from './admin/data';
 import { HELP } from './help/pages';
 
@@ -84,9 +85,29 @@ app.get('/healthz', (c) => c.text('ok'));
 
 app.use('*', requireUser);
 
-app.get('/', (c) => {
+app.get('/', async (c) => {
   const user = c.get('user');
   const first = (user.name || user.email).split(/[\s@]/)[0];
+  // Crew and owners get the board of every show; other roles keep the simple welcome.
+  if (can(user.role, 'tools'))
+    return render(
+      c,
+      {
+        title: 'Shows',
+        nav: 'home',
+        help: {
+          title: 'Shows',
+          guide: '/help/shows',
+          body: (
+            <>
+              <p>Every show, in five steps: Spotted, Offer, Booked, Promo and Settled. Each card says the one next thing to do.</p>
+              <p>Open a show to see its radar date, deal, promo and people together. The tools are still in the menu.</p>
+            </>
+          ),
+        },
+      },
+      await ShowsBoard({ db: c.env.DB, first }),
+    );
   const tools = [
     { name: 'Deal Desk', text: 'Offers and settlements for every show.', href: '/deals' },
     { name: 'Tour radar', text: 'Who is touring near Austin and when to make an offer.', href: '/radar' },
@@ -185,6 +206,7 @@ app.route('/deals', deals);
 app.route('/radar', radar);
 app.route('/contacts', contacts);
 app.route('/promo', promo);
+app.route('/shows', shows);
 
 app.notFound((c) => {
   const user = c.get('user');

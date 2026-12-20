@@ -1,9 +1,18 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.6.2';
+export const APP_VERSION = '0.7.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.7.0',
+    date: '2026-12-20',
+    items: [
+      'Shows: the first page is now a board of every show, from Spotted to Settled, with the next thing to do on each.',
+      'Each show has its own page with a progress bar and links to its radar date, deal, promo and people.',
+      'The Deal Desk, Promo kit and radar dates show which show you’re in, with buttons to jump to the same show in another tool.',
+    ],
+  },
   {
     version: '0.6.2',
     date: '2026-12-20',

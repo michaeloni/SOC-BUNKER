@@ -8,6 +8,7 @@ import type { AppEnv } from '../lib/types';
 import { requireCap } from '../lib/auth';
 import { render, flash, takeFlash } from '../lib/page';
 import { allSettings, logStatement } from '../lib/db';
+import { showTrail } from '../shows';
 import { Card, FlashBanner } from '../views/parts';
 import { fmtDate } from '../deals/editor';
 import { money } from '../../public/js/dealmath.js';
@@ -610,9 +611,7 @@ promo.get('/:id{[0-9]+}', async (c) => {
       help: { title: `Promo kit · ${TABS.find((t) => t.key === tab)!.label}`, guide: '/help/promo-kit/start', body: <p>{TAB_HELP[tab]}</p> },
     },
     <>
-      <p class="crumbs">
-        <a href="/promo">Promo kit</a> / {e.name}
-      </p>
+      {await showTrail(c.env.DB, e.id, 'promo')}
       <FlashBanner flash={takeFlash(c)} />
       <div class="deal-meta btns">
         <span class={`pill ${draft ? 'p-hold' : 'p-ok'}`}>{draft ? 'Draft' : 'Announced'}</span>

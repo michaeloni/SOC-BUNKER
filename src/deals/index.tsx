@@ -26,6 +26,7 @@ import {
 } from './store';
 import { lucySample } from './sample';
 import { Editor, fmtDate, type View } from './editor';
+import { showTrail } from '../shows';
 import { LetterDoc, letterEmail, StatementsDoc } from './print';
 
 const deals = new Hono<AppEnv>();
@@ -313,9 +314,7 @@ deals.get('/:id{[0-9]+}', async (c) => {
     c,
     { title: d.name || 'Untitled event', nav: 'deal-desk', help: editorHelp, scripts: ['/js/deals.js'] },
     <>
-      <p class="crumbs">
-        <a href="/deals">Deal Desk</a> · {d.artist || 'Event'}
-      </p>
+      {await showTrail(c.env.DB, d.id, 'deal')}
       <FlashBanner flash={takeFlash(c)} />
       <Editor
         d={d}

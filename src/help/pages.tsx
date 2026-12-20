@@ -17,6 +17,47 @@ export type HelpPage = {
 
 export const HELP: HelpPage[] = [
   {
+    slug: 'shows',
+    title: 'Shows',
+    section: 'Start here',
+    needs: 'tools',
+    summary: 'How the tools fit together: one board of every show, and one page per show.',
+    body: () => (
+      <>
+        <p>
+          Everything in BUNKER is about a show. The tools are steps of it: the <b>Tour radar</b> spots a date, the{' '}
+          <b>Deal Desk</b> makes and locks the offer, the <b>Promo kit</b> sells it, and the Deal Desk settles it.{' '}
+          <b>Contacts</b> are the people at each step.
+        </p>
+        <h2>The board</h2>
+        <p>
+          <b>Shows</b> (the first page) has five columns. A show moves along by itself as you work:
+        </p>
+        <ul>
+          <li><b>Spotted:</b> open radar dates worth an offer (Act now, Late, Coming up, SXSW, Texas run).</li>
+          <li><b>Offer:</b> a Deal Desk event that is a draft or has been sent.</li>
+          <li><b>Booked:</b> the offer is locked.</li>
+          <li><b>Promo:</b> booked and announced in the Promo kit.</li>
+          <li><b>Settled:</b> the settlement is locked. Settled shows leave the board 60 days after the night.</li>
+        </ul>
+        <p>Each card says the one next thing to do. Cancelled shows are left off the board but stay in the Deal Desk.</p>
+        <h2>A show’s page</h2>
+        <p>
+          Click a show to open its page. The bar shows the five steps (a step started early, like promo before booking,
+          says so). Under it are cards for its radar date, deal, promo and people, and a short <b>Next up</b> list. Click
+          any of them to open that tool on this show.
+        </p>
+        <h2>Finding your way back</h2>
+        <p>
+          Inside the Deal Desk, Promo kit and a radar date, the top of the page shows which show you’re in, like{' '}
+          <i>Shows › 2hollis, Feb 27 › Deal Desk</i>. The lime name takes you to the show’s page, and the buttons under it
+          jump to the same show in another tool.
+        </p>
+        <p>A radar date joins a show when you press Send to Deal Desk. The promo kit joins it the first time you open it.</p>
+      </>
+    ),
+  },
+  {
     slug: 'getting-started',
     title: 'Getting started',
     section: 'Start here',
@@ -30,7 +71,9 @@ export const HELP: HelpPage[] = [
         </p>
         <h2>Finding your way around</h2>
         <p>
-          The menu on the left (the ☰ button at the top on a phone) lists the tools you can use.
+          The menu on the left (the ☰ button at the top on a phone) lists the tools you can use. For owners and crew, the
+          first page is <b>Shows</b>: every show on one board, and a page for each show that links its radar date, deal,
+          promo and people. See <a href="/help/shows">Shows</a>.
         </p>
         <p>
           Every screen has a <b>?</b> button at the top right. It explains what the screen is for and links to the full

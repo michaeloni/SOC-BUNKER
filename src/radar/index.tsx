@@ -9,6 +9,7 @@ import { requireCap } from '../lib/auth';
 import { render, flash, takeFlash } from '../lib/page';
 import { allSettings, logStatement } from '../lib/db';
 import { Card, FlashBanner } from '../views/parts';
+import { showTrail } from '../shows';
 import { fmtDate } from '../deals/editor';
 import { blankDeal, insertStatement, newDealDefaults } from '../deals/store';
 import {
@@ -575,9 +576,11 @@ radar.get('/dates/:id{[0-9]+}', async (c) => {
     c,
     { title: `${d.artist}, ${d.city}`, nav: 'radar', help },
     <>
-      <p class="crumbs">
-        <a href="/radar">Tour radar</a> / {d.artist}
-      </p>
+      {(d.event_id && (await showTrail(db, d.event_id, 'radar'))) || (
+        <p class="crumbs">
+          <a href="/radar">Tour radar</a> / {d.artist}
+        </p>
+      )}
       <FlashBanner flash={takeFlash(c)} />
       <div class="bento">
         <Card title="Where it stands" class="span-5 fit">
