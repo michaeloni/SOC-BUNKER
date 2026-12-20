@@ -5,7 +5,7 @@ import type { Child } from 'hono/jsx';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import type { AppEnv } from './types';
 import { Layout, type NavKey } from '../views/layout';
-import type { Flash } from '../views/parts';
+import type { Flash, Undo } from '../views/parts';
 
 export function render(
   c: Context<AppEnv>,
@@ -29,8 +29,8 @@ export function render(
 }
 
 /** Show a message on the next page (after a save and redirect). */
-export function flash(c: Context<AppEnv>, kind: 'ok' | 'err', text: string) {
-  setCookie(c, 'flash', JSON.stringify({ kind, text }), {
+export function flash(c: Context<AppEnv>, kind: 'ok' | 'err', text: string, extra: { field?: string; undo?: Undo } = {}) {
+  setCookie(c, 'flash', JSON.stringify({ kind, text, ...extra }), {
     path: '/',
     httpOnly: true,
     sameSite: 'Lax',
@@ -45,7 +45,13 @@ export function takeFlash(c: Context<AppEnv>): Flash {
   deleteCookie(c, 'flash', { path: '/' });
   try {
     const f = JSON.parse(raw);
-    if ((f.kind === 'ok' || f.kind === 'err') && typeof f.text === 'string') return f;
+    if ((f.kind === 'ok' || f.kind === 'err') && typeof f.text === 'string') {
+      const out: NonNullable<Flash> = { kind: f.kind, text: f.text };
+      if (typeof f.field === 'string') out.field = f.field;
+      // Undo only ever posts back into this app.
+      if (f.undo && typeof f.undo.action === 'string' && f.undo.action.startsWith('/') && !f.undo.action.startsWith('//')) out.undo = f.undo;
+      return out;
+    }
   } catch {}
   return null;
 }

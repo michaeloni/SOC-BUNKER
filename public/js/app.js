@@ -24,6 +24,12 @@
     b.addEventListener('click', () => setMode(root.dataset.mode === 'dark' ? 'light' : 'dark')),
   );
 
+  // Cards fade in once per screen. After that (and on any redraw of the same screen) they don't.
+  try {
+    sessionStorage.setItem('soc-last-path', location.pathname);
+  } catch {}
+  setTimeout(() => root.classList.add('settled'), 700);
+
   // Phone menu.
   const menuBtn = document.querySelector('[data-menu]');
   const side = document.getElementById('side');
@@ -34,50 +40,14 @@
     });
   }
 
-  // Help panel (the ? button).
-  const panel = document.getElementById('help-panel');
-  if (panel) {
-    document.querySelectorAll('[data-help-open]').forEach((b) => b.addEventListener('click', () => panel.showModal()));
-    document.querySelectorAll('[data-help-close]').forEach((b) => b.addEventListener('click', () => panel.close()));
-    panel.addEventListener('click', (e) => {
-      if (e.target === panel) panel.close();
-    });
-  }
-
-  // Filters that apply as soon as you pick.
-  document.querySelectorAll('select[data-autosubmit]').forEach((s) => s.addEventListener('change', () => s.form.submit()));
-
-  // Buttons that ask first.
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-confirm]');
-    if (b && !window.confirm(b.dataset.confirm)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    }
-  }, true);
-
-  // Print (Save as PDF) and copy-to-clipboard buttons.
-  document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
-  document.querySelectorAll('[data-copy]').forEach((b) =>
-    b.addEventListener('click', async () => {
-      const el = document.querySelector(b.dataset.copy);
-      if (!el) return;
-      const text = el.value ?? el.textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        el.classList.remove('visually-hidden');
-        el.select();
-        document.execCommand('copy');
-        el.classList.add('visually-hidden');
-      }
-      const was = b.textContent;
-      b.textContent = 'Copied';
-      setTimeout(() => (b.textContent = was), 1600);
-    }),
-  );
-
-  // Copy a fixed bit of text (an email, a link).
+  // Help panel, filters, confirm, print and copy. All delegated, so they keep working on
+  // parts of the page that were swapped in after a save.
+  const panel = () => document.getElementById('help-panel');
+  const flashBtn = (b) => {
+    const was = b.textContent;
+    b.textContent = 'Copied';
+    setTimeout(() => (b.textContent = was), 1600);
+  };
   const copyText = async (b, text) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -89,11 +59,244 @@
       document.execCommand('copy');
       t.remove();
     }
-    const was = b.textContent;
-    b.textContent = 'Copied';
-    setTimeout(() => (b.textContent = was), 1600);
+    flashBtn(b);
   };
-  document.querySelectorAll('[data-copy-text]').forEach((b) => b.addEventListener('click', () => copyText(b, b.dataset.copyText)));
+
+  // Buttons that ask first (capture, so it runs before anything else).
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-confirm]');
+    if (b && !window.confirm(b.dataset.confirm)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('[data-help-open]')) return panel()?.showModal();
+    if (t.closest('[data-help-close]') || t === panel()) return panel()?.close();
+    if (t.closest('[data-print]')) return window.print();
+    const c = t.closest('[data-copy]');
+    if (c) {
+      const el = document.querySelector(c.dataset.copy);
+      if (el) copyText(c, el.value ?? el.textContent);
+      return;
+    }
+    const ct = t.closest('[data-copy-text]');
+    if (ct) return copyText(ct, ct.dataset.copyText);
+    const x = t.closest('[data-toast-close]');
+    if (x) return dismiss(x.closest('.toast'));
+  });
+
+  // Filters that apply as soon as you pick.
+  document.addEventListener('change', (e) => {
+    const s = e.target.closest('select[data-autosubmit]');
+    if (s && s.form) s.form.requestSubmit ? s.form.requestSubmit() : s.form.submit();
+  });
+
+  // ---------- Pop-up messages ----------
+  // The server sends the message after a save as a banner (.flash[data-toast]). With
+  // JavaScript on, it becomes a pop-up: OK ones fade after a few seconds, errors stay until closed.
+  const tray = () => {
+    let t = document.getElementById('toasts');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toasts';
+      t.className = 'toasts';
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    return t;
+  };
+  function dismiss(el) {
+    if (!el || el.dataset.leaving) return;
+    el.dataset.leaving = '1';
+    el.classList.add('out');
+    setTimeout(() => el.remove(), calm.matches ? 0 : 220);
+  }
+  function toast(kind, content, ms) {
+    const el = document.createElement('div');
+    el.className = `toast toast-${kind}`;
+    el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+    if (typeof content === 'string') {
+      const s = document.createElement('span');
+      s.className = 'flash-text';
+      s.textContent = content;
+      el.appendChild(s);
+    } else el.append(...content);
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'toast-x';
+    x.setAttribute('aria-label', 'Close');
+    x.dataset.toastClose = '';
+    x.textContent = '×';
+    el.appendChild(x);
+    const t = tray();
+    while (t.children.length >= 3) t.firstElementChild.remove();
+    t.appendChild(el);
+    const wait = ms ?? (kind === 'err' ? 0 : el.querySelector('.flash-undo') ? 7000 : 3200);
+    if (wait) {
+      let timer = setTimeout(() => dismiss(el), wait);
+      el.addEventListener('mouseenter', () => clearTimeout(timer));
+      el.addEventListener('mouseleave', () => (timer = setTimeout(() => dismiss(el), 1500)));
+      el.addEventListener('focusin', () => clearTimeout(timer));
+    }
+    return el;
+  }
+  // Turn a server banner into a pop-up, and point at the field it names.
+  function fromBanner(b, form) {
+    if (!b) return;
+    const kind = b.dataset.toast === 'err' ? 'err' : 'ok';
+    toast(kind, [...b.childNodes]);
+    const name = b.dataset.field;
+    if (kind === 'err' && name) {
+      const scope = form && form.isConnected ? form : document.getElementById('main');
+      const f = scope?.querySelector(`[name="${CSS.escape(name)}"]`);
+      if (f) {
+        f.setAttribute('aria-invalid', 'true');
+        f.addEventListener('input', () => f.removeAttribute('aria-invalid'), { once: true });
+        f.focus();
+      }
+    }
+    b.remove();
+  }
+  document.querySelectorAll('.flash[data-toast]').forEach((b) => fromBanner(b));
+  try {
+    const stashed = sessionStorage.getItem('soc-toast');
+    if (stashed) {
+      sessionStorage.removeItem('soc-toast');
+      const d = document.createElement('div');
+      d.innerHTML = stashed;
+      fromBanner(d.firstElementChild);
+    }
+  } catch {}
+
+  // ---------- Saving without a page reload ----------
+  // Every form that posts is sent in the background. The server answers as it always has
+  // (a redirect to the updated page); we fetch that page and morph only what changed into
+  // this one, so scroll, focus and anything typed in other boxes stay put. If the answer is a
+  // different page, we go there. Without JavaScript, or with data-full on a form, forms post normally.
+  const canMorph = () => !!(window.fetch && window.DOMParser && window.Idiomorph);
+
+  // Remember what's typed but not yet saved in the other forms, to put back after the morph.
+  function typedElsewhere(except) {
+    const out = [];
+    const seen = new Map();
+    document.querySelectorAll('#main form').forEach((f) => {
+      const key = f.id ? `#${f.id}` : `@${f.getAttribute('action') || ''}`;
+      const n = seen.get(key) || 0;
+      seen.set(key, n + 1);
+      if (f === except) return;
+      const idx = new Map();
+      for (const el of f.elements) {
+        if (!el.name || el.type === 'hidden' || el.type === 'submit' || el.type === 'button') continue;
+        const i = idx.get(el.name) || 0;
+        idx.set(el.name, i + 1);
+        const tick = el.type === 'checkbox' || el.type === 'radio';
+        const changed = tick
+          ? el.checked !== el.defaultChecked
+          : el.tagName === 'SELECT'
+            ? [...el.options].some((o) => o.selected !== o.defaultSelected)
+            : el.value !== el.defaultValue;
+        if (changed) out.push({ key, n, name: el.name, i, tick, value: el.value, checked: el.checked });
+      }
+    });
+    return out;
+  }
+  function putBack(list) {
+    if (!list.length) return;
+    const forms = new Map();
+    const seen = new Map();
+    document.querySelectorAll('#main form').forEach((f) => {
+      const key = f.id ? `#${f.id}` : `@${f.getAttribute('action') || ''}`;
+      const n = seen.get(key) || 0;
+      seen.set(key, n + 1);
+      forms.set(`${key}|${n}`, f);
+    });
+    for (const x of list) {
+      const f = forms.get(`${x.key}|${x.n}`);
+      const el = f && [...f.elements].filter((e) => e.name === x.name)[x.i];
+      if (!el) continue;
+      if (x.tick) el.checked = x.checked;
+      else el.value = x.value;
+    }
+  }
+
+  const sending = new WeakSet();
+  document.addEventListener('submit', async (e) => {
+    const form = e.target;
+    if (e.defaultPrevented || !(form instanceof HTMLFormElement)) return;
+    if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
+    if (form.hasAttribute('data-full') || form.target || !canMorph()) return;
+    const action = new URL(form.getAttribute('action') || location.href, location.href);
+    if (action.origin !== location.origin) return;
+    e.preventDefault();
+    if (sending.has(form)) return;
+    const inToast = form.closest('.toast');
+    if (inToast) dismiss(inToast);
+
+    const btn = e.submitter;
+    let body;
+    try {
+      body = new FormData(form, btn);
+    } catch {
+      body = new FormData(form);
+      if (btn && btn.name) body.append(btn.name, btn.value);
+    }
+    sending.add(form);
+    form.setAttribute('aria-busy', 'true');
+    if (btn) btn.disabled = true;
+    const done = () => {
+      sending.delete(form);
+      form.removeAttribute('aria-busy');
+      if (btn && btn.isConnected) btn.disabled = false;
+    };
+
+    let res;
+    try {
+      res = await fetch(action, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } });
+    } catch {
+      done();
+      toast('err', 'Couldn’t save. Check your signal and try again. What you typed is still here.');
+      return;
+    }
+    const type = res.headers.get('content-type') || '';
+    if (!res.ok || !type.includes('text/html')) {
+      done();
+      if (res.ok) return location.assign(res.url);
+      toast('err', res.status === 403
+        ? 'That didn’t save: you may have been signed out. Reload the page and try again.'
+        : `That didn’t save (error ${res.status}). Try again, or reload the page.`);
+      return;
+    }
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const url = new URL(res.url || action.href);
+    const banner = doc.querySelector('.flash[data-toast]');
+
+    // A different page (a new item, a list after archiving): go there, and show the message on arrival.
+    if (url.pathname !== location.pathname || !doc.getElementById('main')) {
+      try {
+        if (banner) sessionStorage.setItem('soc-toast', banner.outerHTML);
+      } catch {}
+      done();
+      location.assign(url.href);
+      return;
+    }
+
+    banner?.remove();
+    // After an error, keep what was typed in this form too, so it can be fixed rather than retyped.
+    const kept = typedElsewhere(banner && banner.dataset.toast === 'err' ? null : form);
+    Idiomorph.morph(document.getElementById('main'), doc.getElementById('main'), { morphStyle: 'outerHTML', restoreFocus: true });
+    const oldPanel = panel();
+    const newPanel = doc.getElementById('help-panel');
+    if (oldPanel && newPanel && !oldPanel.open) Idiomorph.morph(oldPanel, newPanel);
+    putBack(kept);
+    if (doc.title) document.title = doc.title;
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+    done();
+    if (banner) fromBanner(banner, form);
+    document.dispatchEvent(new CustomEvent('soc:updated'));
+  });
 
   // Keyboard: "/" jumps to a search box marked data-hotkey="/", "l" to the log-a-touch note.
   document.addEventListener('keydown', (e) => {

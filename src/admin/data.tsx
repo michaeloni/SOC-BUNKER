@@ -138,7 +138,7 @@ app.get('/', async (c) => {
             </div>
           </div>
           {c.env.BACKUPS ? (
-            <form method="post" action="/admin/data/backup" class="btns">
+            <form method="post" action="/admin/data/backup" class="btns" data-full>
               <button class="btn" type="submit">
                 Back up now
               </button>

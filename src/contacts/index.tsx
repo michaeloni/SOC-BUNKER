@@ -924,7 +924,7 @@ contacts.post('/:id{[0-9]+}/archive', async (c) => {
     c.env.DB.prepare('UPDATE contacts SET archived = ? WHERE id = ?').bind(to, x.id),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'contact', entityId: x.id, action: to ? 'disable' : 'enable', summary: `${to ? 'Archived' : 'Brought back'} ${x.name}` }),
   ]);
-  flash(c, 'ok', to ? `${x.name} is archived.` : `${x.name} is back.`);
+  flash(c, 'ok', to ? `${x.name} is archived.` : `${x.name} is back.`, to ? { undo: { action: `/contacts/${x.id}/archive` } } : {});
   return c.redirect(to ? '/contacts/people' : `/contacts/${x.id}`, 303);
 });
 

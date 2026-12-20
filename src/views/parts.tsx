@@ -1,12 +1,27 @@
 import type { Child } from 'hono/jsx';
 
-export type Flash = { kind: 'ok' | 'err'; text: string } | null;
+export type Undo = { action: string; fields?: Record<string, string>; label?: string };
+export type Flash = { kind: 'ok' | 'err'; text: string; field?: string; undo?: Undo } | null;
 
+/** The message after a save. With JavaScript on it becomes a pop-up (see app.js); without, it shows as a banner. */
 export function FlashBanner({ flash }: { flash: Flash }) {
   if (!flash) return null;
   return (
-    <div class={`flash ${flash.kind === 'ok' ? 'flash-ok' : 'flash-err'}`} role={flash.kind === 'err' ? 'alert' : 'status'}>
-      {flash.text}
+    <div
+      class={`flash ${flash.kind === 'ok' ? 'flash-ok' : 'flash-err'}`}
+      role={flash.kind === 'err' ? 'alert' : 'status'}
+      data-toast={flash.kind}
+      data-field={flash.field}
+    >
+      <span class="flash-text">{flash.text}</span>
+      {flash.undo && (
+        <form method="post" action={flash.undo.action} class="flash-undo">
+          {Object.entries(flash.undo.fields ?? {}).map(([k, v]) => (
+            <input type="hidden" name={k} value={v} />
+          ))}
+          <button class="btn sm">{flash.undo.label ?? 'Undo'}</button>
+        </form>
+      )}
     </div>
   );
 }

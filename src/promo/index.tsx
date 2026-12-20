@@ -617,7 +617,7 @@ promo.post('/:id{[0-9]+}/save', async (c) => {
   } else {
     const slug = str(f, 'slug', 40).toLowerCase();
     if (slug && !/^[a-z0-9-]{2,40}$/.test(slug)) {
-      flash(c, 'err', 'The short name can only use lowercase letters, numbers and dashes.');
+      flash(c, 'err', 'The short name can only use lowercase letters, numbers and dashes.', { field: 'slug' });
       return c.redirect(back(e.id, tab), 303);
     }
     next.slug = slug || defaultSlug(e.date);
@@ -677,12 +677,12 @@ promo.post('/:id{[0-9]+}/links', async (c) => {
   if (!label) return c.redirect(back(data.e.id, tab), 303);
   const tag = (kind === 'street' ? 'street-' : '') + (tagify(str(f, 'tag', 40)) || tagify(label));
   if (!tag || tag === 'street-') {
-    flash(c, 'err', 'Use a name with letters or numbers.');
+    flash(c, 'err', 'Use a name with letters or numbers.', { field: 'label' });
     return c.redirect(back(data.e.id, tab), 303);
   }
   const taken = allLinks(data.p, (await c.env.DB.prepare('SELECT id, tag, label, kind, detail FROM promo_links WHERE event_id = ?').bind(data.e.id).all<PromoLink>()).results).some((l) => l.tag === tag);
   if (taken) {
-    flash(c, 'err', `There’s already a link tagged ${tag}.`);
+    flash(c, 'err', `There’s already a link tagged ${tag}.`, { field: 'label' });
     return c.redirect(back(data.e.id, tab), 303);
   }
   await c.env.DB.batch([
@@ -702,7 +702,9 @@ promo.post('/:id{[0-9]+}/links/:lid{[0-9]+}/remove', async (c) => {
     c.env.DB.prepare('DELETE FROM promo_links WHERE id = ?').bind(l.id),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'promo_link', entityId: l.id, action: 'delete', summary: `${data.e.name}: removed ${l.label} (${l.tag})`, eventId: String(data.e.id) }),
   ]);
-  flash(c, 'ok', `Removed ${l.label}. Anyone already using that link still reaches the event page.`);
+  flash(c, 'ok', `Removed ${l.label}. Anyone already using that link still reaches the event page.`, {
+    undo: { action: `/promo/${data.e.id}/links`, fields: { kind: l.kind, label: l.label, tag: l.tag.replace(/^street-/, ''), detail: l.detail ?? '' } },
+  });
   return c.redirect(back(data.e.id, l.kind === 'street' ? 'street' : 'links'), 303);
 });
 

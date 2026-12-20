@@ -122,6 +122,8 @@ export function Layout(p: LayoutProps) {
           href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Archivo:wdth,wght@125,800&display=swap"
         />
         <link rel="stylesheet" href={`/css/app.css?v=${APP_VERSION}`} />
+        <script src={`/js/early.js?v=${APP_VERSION}`}></script>
+        <script src={`/js/vendor/idiomorph.js?v=${APP_VERSION}`} defer></script>
         <script src={`/js/app.js?v=${APP_VERSION}`} defer></script>
         {(p.scripts ?? []).map((s) => (
           <script type="module" src={`${s}?v=${APP_VERSION}`}></script>
@@ -216,6 +218,7 @@ export function Layout(p: LayoutProps) {
             )}
           </dialog>
         )}
+        <div class="toasts" id="toasts" aria-live="polite"></div>
       </body>
     </html>
   );

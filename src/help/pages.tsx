@@ -20,7 +20,7 @@ export const HELP: HelpPage[] = [
     slug: 'getting-started',
     title: 'Getting started',
     section: 'Start here',
-    summary: 'Signing in, finding your way around, and dark or light mode.',
+    summary: 'Signing in, finding your way around, saving, and dark or light mode.',
     body: () => (
       <>
         <h2>Signing in</h2>
@@ -30,12 +30,21 @@ export const HELP: HelpPage[] = [
         </p>
         <h2>Finding your way around</h2>
         <p>
-          The menu on the left (the ☰ button at the top on a phone) lists the tools you can use. Tools marked
-          <em> Soon</em> are on their way.
+          The menu on the left (the ☰ button at the top on a phone) lists the tools you can use.
         </p>
         <p>
           Every screen has a <b>?</b> button at the top right. It explains what the screen is for and links to the full
           guide here.
+        </p>
+        <h2>Saving and messages</h2>
+        <p>
+          Saving doesn’t reload the page. You stay where you were, only the part you changed updates, and anything you’ve
+          typed in other boxes is kept. A short message pops up at the bottom of the screen and fades away.
+        </p>
+        <p>
+          If something didn’t save, the message stays until you close it and the box to fix turns red. If your signal
+          drops, nothing you typed is lost: try again once you’re back online. Some messages have an <b>Undo</b> button,
+          for example after removing a link or archiving a contact.
         </p>
         <h2>Dark and light</h2>
         <p>The app is dark by default. Switch with the sun or moon button at the bottom of the menu, next to your name. It remembers your choice.</p>

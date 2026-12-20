@@ -1,9 +1,19 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.6.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.6.0',
+    date: '2026-12-20',
+    items: [
+      'Saving no longer reloads the page. You stay where you were, and anything typed in other boxes is kept.',
+      'Messages pop up at the bottom of the screen and fade away. Errors stay until you close them and point at the box to fix.',
+      'Undo on the pop-up after removing a link, taking an artist off the watchlist, passing on a date or archiving a contact.',
+      'Promo budget defaults live in Admin → Settings; Will, Justus, Mason and Austin are in the Contacts starter list.',
+    ],
+  },
   {
     version: '0.5.0',
     date: '2026-12-20',

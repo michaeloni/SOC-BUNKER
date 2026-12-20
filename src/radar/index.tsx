@@ -466,7 +466,7 @@ radar.post('/artists/:id{[0-9]+}/remove', async (c) => {
     c.env.DB.prepare('UPDATE radar_artists SET active = 0, top = 0 WHERE id = ?').bind(id),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'artist', entityId: id, action: 'disable', summary: `Took ${a.name} off the watchlist` }),
   ]);
-  flash(c, 'ok', `${a.name} is off the watchlist. Add the name again to bring them back.`);
+  flash(c, 'ok', `${a.name} is off the watchlist.`, { undo: { action: '/radar/artists', fields: { name: a.name } } });
   return c.redirect('/radar', 303);
 });
 
@@ -728,7 +728,7 @@ async function setStatus(c: Context<AppEnv>, status: RadarDate['status'], summar
     c.env.DB.prepare('UPDATE radar_dates SET status = ? WHERE id = ?').bind(status, d.id),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'tour_date', entityId: d.id, action: status, summary: `${d.artist}, ${d.city} ${d.date}: ${summary}` }),
   ]);
-  flash(c, 'ok', msg);
+  flash(c, 'ok', msg, status === 'open' ? {} : { undo: { action: `/radar/dates/${d.id}/reopen` } });
   return c.redirect(c.req.header('referer')?.includes(`/radar/dates/${d.id}`) ? `/radar/dates/${d.id}` : '/radar', 303);
 }
 
