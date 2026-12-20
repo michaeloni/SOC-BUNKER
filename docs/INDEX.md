@@ -2,6 +2,7 @@
 
 | If you want to… | Read |
 |---|---|
+| **Pick up the work where the last session stopped** (new session or new account) | [HANDOFF.md](HANDOFF.md) |
 | Understand what BUNKER is, how a show flows through it, the data, the rules and the decisions | [BUNKER_BIBLE.md](../BUNKER_BIBLE.md) |
 | Find where something is in the code, every table and field, how the move to Next.js works | [CODEBASE.md](../CODEBASE.md) |
 | Set up Cloudflare, add someone, roll back, restore data, see costs | [OWNERS-HANDBOOK.md](OWNERS-HANDBOOK.md) |
