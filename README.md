@@ -1,0 +1,58 @@
+# BUNKER
+
+The private SONSOFCRISIS tools app: one signed-in place for the Deal Desk, Tour radar, Contacts, Promo kit and Admin.
+It lives at `bunker.sonsofcrisis.com` and runs on Cloudflare's free plan.
+
+**Owners: read [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md).** It covers the accounts, costs, backups, rolling back
+a bad update, and handing the app to a developer. Nothing here depends on Claude; Claude is just one way to make changes.
+
+## What's in it today (v0.1.0)
+
+- App shell in the SOC style: logo and SONSOFCRISIS in the header, sidebar that turns into a top menu on phones, dark by
+  default with a light toggle.
+- Sign-in through Cloudflare Access (Google or an emailed one-time code), plus a role check on every page and save.
+- Admin phase 1: People (owners and crew), Settings (the shared numbers), Change log, and downloads (JSON and CSV).
+- Help center at `/help` and a **?** panel on every screen.
+
+Coming next: the Deal Desk, then admin phase 2 (partner, street team and backer roles, Health, undo from the log).
+
+## How it's built
+
+| Part | What | Where |
+| --- | --- | --- |
+| Server | [Hono](https://hono.dev) on a Cloudflare Worker, pages rendered on the server with JSX | `src/` |
+| Database | Cloudflare D1 (SQLite). Every change to its shape is a numbered file | `migrations/` |
+| Sign-in | Cloudflare Access in front; the app verifies Access's signed token | `src/lib/auth.ts` |
+| Roles | Owner, Crew, Partner, Street team, Backer | `src/lib/roles.ts` |
+| Look | One CSS file following the approved style sheet; no build step | `public/css/app.css` |
+| Help | Help pages, one entry per feature | `src/help/pages.tsx` |
+| Settings | App name, address and Access details | `wrangler.jsonc` → `vars` |
+
+The app's name and address are set once, in `wrangler.jsonc` (`APP_NAME`, `APP_HOST`). Nothing in the code is tied to a
+GitHub account, so the repo can move to the SONSOFCRISIS INC organisation at any time.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```sh
+npm install
+cp .dev.vars.example .dev.vars     # then put your email in both lines
+npm run db:migrate:local           # creates the local test database
+npm run dev                        # opens on http://localhost:8787
+```
+
+On your computer there's no login wall, so `.dev.vars` says who you are. That shortcut only works on `localhost`.
+
+Before opening a pull request, run `npm run check` (type check).
+
+## Making a change
+
+1. Make a branch, change things, and open a pull request.
+2. Cloudflare builds a preview address for the branch so you can click through it.
+3. An owner approves the pull request and merges it. Merging puts it live.
+4. Add a line to `src/lib/whats-new.ts` and bump the version in `package.json` and there.
+5. If the feature is new, add its help page in `src/help/pages.tsx` and a ? panel on its screen. A feature isn't done until
+   its help is written.
+
+Changing the database: add a new file in `migrations/` (e.g. `0002_events.sql`). Never edit one that has already run.

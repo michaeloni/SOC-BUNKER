@@ -1,0 +1,38 @@
+// Cloudflare settings for BUNKER. See docs/OWNERS-HANDBOOK.md before changing anything here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "soc-bunker",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Static files (CSS, JS, logo, robots.txt) served straight from /public.
+  "assets": { "directory": "./public", "run_worker_first": false },
+
+  // The database. database_id is filled in once, when the D1 database is created
+  // (see the handbook, "First-time Cloudflare setup").
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "soc-bunker",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Plain settings. These are not secret. Change the app's name or address here only.
+  "vars": {
+    "APP_NAME": "BUNKER",
+    "APP_HOST": "bunker.sonsofcrisis.com",
+    "ORG_NAME": "SONSOFCRISIS",
+    // Cloudflare Access: your team name (the part before .cloudflareaccess.com)
+    // and the Application Audience (AUD) tag from the Access application.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    // Comma-separated emails that become owners on first sign-in, only while
+    // the app has no owners yet. Clear it once Michael and Josh are in.
+    "BOOTSTRAP_OWNERS": ""
+  },
+
+  "observability": { "enabled": true }
+}

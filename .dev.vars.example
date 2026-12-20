@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars for local development only. Never commit .dev.vars.
+# Pretend to be this person when running on localhost (Cloudflare Access is not
+# in front of your PC). Ignored on any address other than localhost.
+DEV_USER_EMAIL=owner@example.com
+# Who becomes an owner the first time they sign in locally.
+BOOTSTRAP_OWNERS=owner@example.com
