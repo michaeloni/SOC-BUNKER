@@ -257,7 +257,7 @@ BUNKER was built with Hono. It moves to Next.js one tool at a time, and works fu
 | 1. Foundation: Next.js on Cloudflare with the bridge | Done 2026-12-20. All 120 pages identical to v0.7.0 |
 | 2. Docs: this Bible, CODEBASE.md, docs/INDEX.md | Done 2026-12-20 |
 | 3. Shows | Done 2026-12-20. Board and show pages match v0.7.0 word for word and link for link |
-| 4. Contacts | |
+| 4. Contacts | Done 2026-12-20 (pages; saves still Hono) |
 | 5. Tour radar | |
 | 6. Promo kit | |
 | 7. Deal Desk (checked to the cent) | |

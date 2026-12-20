@@ -25,8 +25,8 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 | Next.js foundation + bridge | Done. All 120 pages byte-identical to v0.7.0 |
 | Docs (Bible, CODEBASE, INDEX) | Done |
 | Shows (home board, show pages) | Done |
-| Contacts | **Next. Started, nothing committed yet** (see below) |
-| Tour radar | To do |
+| Contacts | Built and checked; last design look at screenshots left (see below) |
+| Tour radar | **Next** |
 | Promo kit | To do |
 | Deal Desk | To do. Check every number to the cent against v0.7.0 |
 | Admin | To do |
@@ -34,31 +34,36 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 
 Autosave gets built during the move (planned, not started).
 
-## Next steps: Contacts
+## Contacts: what's done and what's left
 
-Plan, already worked out:
+Done (committed):
+- `lib/data/contacts.ts` (types, labels, queries, `readContact`), `components/contacts.tsx`
+  (Tabs, PersonCard, ContactForm, help), `components/parts.tsx` (Card, FlashBanner).
+- Pages: `app/contacts/` Today, `people/`, `covers/`, `new/`, `[id]/`. All 37 Contacts pages
+  match v0.7.0 (text, links, classes, form fields) in dev and in the Cloudflare build.
+- Saves stay in Hono (`src/contacts/index.tsx`, now saves only). Bridge route files:
+  `app/contacts/add|starter|export.csv/route.ts`. The add form posts to `/contacts/add`.
+- The "Saved." message: `takeFlash()` in `lib/session.ts`; `lib/security.ts` clears the cookie.
+  FlashBanner and the `#toasts` box use `dangerouslySetInnerHTML` because app.js changes them
+  before React starts (otherwise React error #418 and a full redraw).
+- Browser-checked in the Cloudflare build: add, log a touch, save, follow-up done, archive,
+  undo, theme switch, ? panel. No overflow at 375/1280/1440. The test contact was removed;
+  its 6 change-log lines stay (the log can't be deleted, by design).
 
-1. `lib/data/contacts.ts`: move the types, labels (KINDS, REL_INFO, CHANNELS), helpers
-   (`lastTalked`, `dueText`, `readContact`) and the queries out of `src/contacts/index.tsx`.
-   Same pattern as `lib/data/shows.ts`.
-2. Next.js pages (GET only): `app/contacts/page.tsx` (Today), `people/`, `covers/`, `new/`,
-   `[id]/` (numeric only, else `notFound()`). Shared React parts in `components/`
-   (Card, FlashBanner, contact cards and form). Copy the markup exactly: same classes,
-   text and links as the Hono version. In React use `defaultValue`/`defaultChecked`, and
-   plain `<a href>` links (not `next/link`).
-3. **Saves stay in Hono for now.** Watch out: a POST to an address that has a Next.js page
-   just renders the page (200) and saves nothing, and `app/contacts/[id]` would catch
-   `/contacts/starter` and `/contacts/export.csv`. So add small route files that hand off
-   to the bridge: `app/contacts/export.csv/route.ts` (GET), `app/contacts/starter/route.ts`
-   (POST), `app/contacts/add/route.ts` (POST), and point the "Add contact" form at
-   `/contacts/add` (add `contacts.post('/add', ...)` in Hono). `/contacts/:id/save`, `/touch`,
-   `/followup-done`, `/archive` already fall through to the bridge.
-4. Messages after a save ("Saved.") come from the `flash` cookie Hono sets. The Next.js
-   page reads it (`cookies()`), and `lib/security.ts` must clear it on the reply
-   (`Set-Cookie: flash=; Path=/; Max-Age=0`), because a page can't delete cookies.
-5. Add the Contacts addresses to `isNextPage()` in `lib/security.ts`.
-6. Remove the moved GET routes from `src/contacts/index.tsx`.
-7. Check, update docs, commit (see below).
+Left:
+- Look over the screenshots (phone and desktop, dark and light) for the design pass.
+- Docs: add the Contacts files to CODEBASE.md's code map and the Bible's file tree.
+
+## How each tool moves (pattern from Shows and Contacts)
+
+1. Data and labels into `lib/data/<tool>.ts`; no markup there.
+2. GET pages into `app/<tool>/...`, markup copied exactly (React: `className`,
+   `defaultValue`, `defaultChecked`, `key`, option text as one string).
+3. Saves stay in Hono for now. Any address under a new page folder that Hono must still answer
+   needs a `route.ts` that re-exports `legacy` (a POST to a page address renders the page and saves nothing).
+4. Add the page addresses to `isNextPage()` in `lib/security.ts`.
+5. Delete the moved GET routes from Hono.
+6. Check with the compare scripts, browser saves, layout at 375/1280/1440, then docs and commit.
 
 ## How to run and check
 

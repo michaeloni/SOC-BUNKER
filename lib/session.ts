@@ -8,6 +8,8 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import type { Bindings, Person } from '../src/lib/types';
 import { signIn } from '../src/lib/auth';
 import { can, type Capability } from '../src/lib/roles';
+import { parseFlash } from '../src/lib/flash';
+import type { Flash } from '../src/views/parts';
 
 /** Cloudflare's bindings (DB, settings) and the request's context. */
 export const cf = cache(async () => {
@@ -45,7 +47,24 @@ export async function pageTitle(title: string): Promise<{ absolute: string }> {
   return { absolute: `${title} · ${env.APP_NAME}` };
 }
 
-/** The nonce for this page's scripts (set by proxy.ts). */
+/** The nonce for this page's scripts (set by lib/security.ts). */
 export async function getNonce(): Promise<string | undefined> {
   return (await headers()).get('x-nonce') ?? undefined;
 }
+
+/**
+ * The one-time message after a save, set by the Hono saves. A page can't delete a cookie, so
+ * lib/security.ts clears it on the way out (not under `npm run dev`, where it lingers 60 seconds).
+ */
+export async function takeFlash(): Promise<Flash> {
+  const raw = (await cookies()).get('flash')?.value;
+  if (!raw) return null;
+  return parseFlash(raw) ?? parseFlash(safeDecode(raw));
+}
+const safeDecode = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};

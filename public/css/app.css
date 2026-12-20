@@ -510,6 +510,7 @@ ul.rows{list-style:none;padding:0}
 .flash{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .flash .flash-text{flex:1;min-width:0}
 .flash-undo{margin:0}
+.flash-slot{display:contents}
 .toasts{position:fixed;z-index:60;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;max-width:min(420px,calc(100vw - 24px))}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:14px;
   background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow),0 18px 40px rgba(0,0,0,.25);

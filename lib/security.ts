@@ -5,7 +5,13 @@
 
 /** The addresses Next.js draws itself. Add each tool's addresses here as it moves. */
 export function isNextPage(pathname: string): boolean {
-  return pathname === '/' || pathname === '/shows' || pathname.startsWith('/shows/');
+  return (
+    pathname === '/' ||
+    pathname === '/shows' ||
+    pathname.startsWith('/shows/') ||
+    // Contacts pages only; its saves, export and starter list are still Hono's.
+    /^\/contacts(\/(people|covers|new|[0-9]+))?$/.test(pathname)
+  );
 }
 
 export function cspFor(nonce: string): string {
@@ -51,5 +57,10 @@ export async function withSecurity(req: Request, next: (req: Request) => Promise
   const out = new Response(res.body, res);
   out.headers.set('Content-Security-Policy', csp);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
+  // The page has shown the one-time message after a save (lib/session.ts takeFlash); a page
+  // can't delete a cookie itself, so it goes here.
+  if (/(^|;\s*)flash=/.test(req.headers.get('cookie') ?? '') && req.method === 'GET') {
+    out.headers.append('Set-Cookie', 'flash=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax');
+  }
   return out;
 }

@@ -1,0 +1,211 @@
+// Contacts: the data behind the Today screen, People, "Who covers…" and each contact's page,
+// plus the labels and the form reader the saves use. No markup here: app/contacts draws the
+// pages; the saves are still in src/contacts/index.tsx (Hono) until they move.
+
+import { allSettings } from '../../src/lib/db';
+import { fmtDate } from '../../src/deals/editor';
+import { coverage, loadDates, radarRules } from '../../src/radar';
+import { addDays, flagsFor } from '../../src/radar/flags';
+
+export const KINDS = ['agent', 'manager', 'venue', 'promoter', 'collective', 'artist', 'crew', 'press', 'other'] as const;
+export type Kind = (typeof KINDS)[number];
+export const KIND_LABEL: Record<Kind, string> = {
+  agent: 'Agent',
+  manager: 'Manager',
+  venue: 'Venue',
+  promoter: 'Promoter',
+  collective: 'Collective',
+  artist: 'Artist / DJ',
+  crew: 'Crew',
+  press: 'Press',
+  other: 'Other',
+};
+export const RELS = ['new', 'talking', 'worked', 'cold'] as const;
+export type Rel = (typeof RELS)[number];
+export const REL_INFO: Record<Rel, { label: string; pill: string; text: string }> = {
+  new: { label: 'New', pill: 'p-out', text: 'Haven’t really talked yet.' },
+  talking: { label: 'Talking', pill: 'p-info', text: 'In conversation now.' },
+  worked: { label: 'Worked with us', pill: 'p-ok', text: 'We’ve done a show together.' },
+  cold: { label: 'Cold', pill: 'p-out', text: 'Went nowhere, or no reply for a long time.' },
+};
+export const CHANNELS = ['email', 'call', 'text', 'dm', 'in_person', 'other'] as const;
+export type Channel = (typeof CHANNELS)[number];
+export const CHANNEL_LABEL: Record<Channel, string> = { email: 'Email', call: 'Call', text: 'Text', dm: 'IG DM', in_person: 'In person', other: 'Other' };
+
+export type Contact = {
+  id: number;
+  name: string;
+  kind: Kind;
+  org: string;
+  role: string;
+  email: string;
+  phone: string;
+  instagram: string;
+  city: string;
+  covers: string;
+  relationship: Rel;
+  owner: string;
+  notes: string;
+  unconfirmed: number;
+  follow_up: string | null;
+  last_touch: string | null;
+  archived: number;
+};
+export type Touch = { id: number; contact_id: number; day: string; channel: Channel; note: string; event_id: number | null; by_email: string; event_name: string | null };
+
+/** "GH" for Greg Horbal. */
+export const nameInitials = (n: string) =>
+  n
+    .replace(/[^\p{L}\p{N} ]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('') || '?';
+
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+
+export function lastTalked(c: Contact, today: string) {
+  if (!c.last_touch) return 'No touches logged';
+  const d = daysBetween(c.last_touch, today);
+  return d <= 0 ? 'Talked today' : d === 1 ? 'Talked yesterday' : `Talked ${d} days ago`;
+}
+export function dueText(fu: string, today: string) {
+  const d = daysBetween(today, fu);
+  return d < 0 ? `${-d} day${d === -1 ? '' : 's'} overdue` : d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : `Due ${fmtDate(fu)}`;
+}
+
+export const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+export const str = (f: FormData, k: string, max = 300) => String(f.get(k) ?? '').trim().slice(0, max);
+
+/** The contact form, cleaned: unknown types and relationships fall back, covers are tidied. */
+export function readContact(f: FormData) {
+  const kind = str(f, 'kind', 20);
+  const rel = str(f, 'relationship', 20);
+  const fu = str(f, 'follow_up', 10);
+  return {
+    name: str(f, 'name', 120),
+    kind: ((KINDS as readonly string[]).includes(kind) ? kind : 'other') as Kind,
+    org: str(f, 'org', 120),
+    role: str(f, 'role', 120),
+    email: str(f, 'email', 200),
+    phone: str(f, 'phone', 40),
+    instagram: str(f, 'instagram', 80).replace(/^https?:\/\/(www\.)?instagram\.com\//i, '@').replace(/\/$/, ''),
+    city: str(f, 'city', 60),
+    covers: str(f, 'covers', 600)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join(', '),
+    relationship: ((RELS as readonly string[]).includes(rel) ? rel : 'new') as Rel,
+    owner: str(f, 'owner', 40),
+    notes: str(f, 'notes', 4000),
+    unconfirmed: f.get('unconfirmed') ? 1 : 0,
+    follow_up: validDate(fu) ? fu : null,
+  };
+}
+
+export function getContact(db: D1Database, id: number) {
+  return db.prepare('SELECT * FROM contacts WHERE id = ?').bind(id).first<Contact>();
+}
+
+async function quietDays(db: D1Database) {
+  const s = (await allSettings(db)).find((x) => x.key === 'contacts.quiet_after_days');
+  return Number(s?.value ?? 30) || 30;
+}
+
+/** Today: follow-ups due, this week, warm contacts gone quiet, and Act now shows with no agent. */
+export async function loadToday(db: D1Database, today: string) {
+  const [all, quiet, rules, dates, cover] = await Promise.all([
+    db.prepare('SELECT * FROM contacts WHERE archived = 0 ORDER BY name COLLATE NOCASE').all<Contact>(),
+    quietDays(db),
+    radarRules(db),
+    loadDates(db),
+    coverage(db),
+  ]);
+  const list = all.results;
+  const byFu = (a: Contact, b: Contact) => a.follow_up!.localeCompare(b.follow_up!);
+  const due = list.filter((x) => x.follow_up && x.follow_up <= today).sort(byFu);
+  const soon = list.filter((x) => x.follow_up && x.follow_up > today && x.follow_up <= addDays(today, 7)).sort(byFu);
+  const cutoff = addDays(today, -quiet);
+  const gone = list.filter(
+    (x) => (x.relationship === 'talking' || x.relationship === 'worked') && !x.follow_up && (!x.last_touch || x.last_touch < cutoff),
+  );
+  const noAgent = dates.filter((d) => d.status === 'open' && flagsFor(d, dates, today, rules).includes('act') && !cover.has(d.artist.toLowerCase()));
+  return { total: list.length, due, soon, gone, quiet, noAgent };
+}
+
+export type PeopleQuery = { q: string; kind: Kind | ''; owner: string; view: 'cards' | 'table'; archived: boolean };
+
+/** Reads the People filters from the address, the same way the old page did. */
+export function peopleQuery(sp: Record<string, string | string[] | undefined>): PeopleQuery {
+  const one = (k: string) => {
+    const v = sp[k];
+    return (Array.isArray(v) ? v[0] : v) ?? '';
+  };
+  const kind = one('kind');
+  return {
+    q: one('q').trim().slice(0, 80),
+    kind: (KINDS as readonly string[]).includes(kind) ? (kind as Kind) : '',
+    owner: one('owner').trim().slice(0, 40),
+    view: one('view') === 'table' ? 'table' : 'cards',
+    archived: one('archived') === '1',
+  };
+}
+
+export async function loadPeople(db: D1Database, p: PeopleQuery) {
+  const where = ['archived = ?'];
+  const args: (string | number)[] = [p.archived ? 1 : 0];
+  if (p.q) {
+    where.push('(name LIKE ? OR org LIKE ? OR covers LIKE ? OR role LIKE ? OR city LIKE ? OR instagram LIKE ?)');
+    for (let i = 0; i < 6; i++) args.push(`%${p.q}%`);
+  }
+  if (p.kind) {
+    where.push('kind = ?');
+    args.push(p.kind);
+  }
+  if (p.owner) {
+    where.push('owner = ?');
+    args.push(p.owner);
+  }
+  const [rows, owners] = await Promise.all([
+    db.prepare(`SELECT * FROM contacts WHERE ${where.join(' AND ')} ORDER BY org COLLATE NOCASE, name COLLATE NOCASE`).bind(...args).all<Contact>(),
+    db.prepare("SELECT DISTINCT owner FROM contacts WHERE owner != '' ORDER BY owner").all<{ owner: string }>(),
+  ]);
+  return { list: rows.results, owners: owners.results.map((o) => o.owner) };
+}
+
+/** People who cover an artist: exact matches in the covers list first, else anything close. */
+export async function loadCovers(db: D1Database, artist: string): Promise<Contact[]> {
+  if (!artist) return [];
+  const rows = (
+    await db
+      .prepare(
+        "SELECT * FROM contacts WHERE archived = 0 AND (',' || REPLACE(LOWER(covers), ', ', ',') || ',') LIKE ? ORDER BY CASE kind WHEN 'agent' THEN 0 WHEN 'manager' THEN 1 ELSE 2 END, last_touch DESC",
+      )
+      .bind(`%,${artist.toLowerCase()},%`)
+      .all<Contact>()
+  ).results;
+  if (rows.length) return rows;
+  return (await db.prepare('SELECT * FROM contacts WHERE archived = 0 AND covers LIKE ? LIMIT 12').bind(`%${artist}%`).all<Contact>()).results;
+}
+
+/** One contact with their timeline, the shows to pick from, and upcoming radar dates for artists they cover. */
+export async function loadContactPage(db: D1Database, id: number, today: string) {
+  const x = await getContact(db, id);
+  if (!x) return null;
+  const [touches, events, dates] = await Promise.all([
+    db
+      .prepare('SELECT t.*, e.name AS event_name FROM contact_touches t LEFT JOIN events e ON e.id = t.event_id WHERE contact_id = ? ORDER BY day DESC, t.id DESC')
+      .bind(x.id)
+      .all<Touch>(),
+    db.prepare("SELECT id, name, date FROM events WHERE status != 'cancelled' ORDER BY date DESC LIMIT 30").all<{ id: number; name: string; date: string }>(),
+    loadDates(db),
+  ]);
+  const covered = x.covers
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const shows = dates.filter((d) => covered.includes(d.artist.toLowerCase()) && d.date >= today);
+  return { x, touches: touches.results, events: events.results, shows };
+}

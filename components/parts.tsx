@@ -1,0 +1,39 @@
+// Small shared pieces for Next.js pages. React copies of src/views/parts.tsx (Card, FlashBanner):
+// same markup, so app.css and app.js treat them the same.
+
+import type { ReactNode } from 'react';
+import type { Flash } from '../src/views/parts';
+
+export function Card(p: { title?: string; className?: string; children: ReactNode; action?: ReactNode }) {
+  return (
+    <section className={`card ${p.className ?? ''}`}>
+      {(p.title || p.action) && (
+        <div className="chead">
+          {p.title && <h3>{p.title}</h3>}
+          {p.action}
+        </div>
+      )}
+      {p.children}
+    </section>
+  );
+}
+
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * The message after a save. With JavaScript on it becomes a pop-up (see app.js); without, it shows as a banner.
+ * app.js lifts the banner out before React starts, so it's written as plain HTML that React leaves alone
+ * (otherwise React sees the page changed under it and redraws everything).
+ */
+export function FlashBanner({ flash }: { flash: Flash }) {
+  if (!flash) return null;
+  const undo = flash.undo
+    ? `<form method="post" action="${esc(flash.undo.action)}" class="flash-undo">${Object.entries(flash.undo.fields ?? {})
+        .map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`)
+        .join('')}<button class="btn sm">${esc(flash.undo.label ?? 'Undo')}</button></form>`
+    : '';
+  const html =
+    `<div class="flash ${flash.kind === 'ok' ? 'flash-ok' : 'flash-err'}" role="${flash.kind === 'err' ? 'alert' : 'status'}" data-toast="${flash.kind}"` +
+    `${flash.field ? ` data-field="${esc(flash.field)}"` : ''}><span class="flash-text">${esc(flash.text)}</span>${undo}</div>`;
+  return <div className="flash-slot" dangerouslySetInnerHTML={{ __html: html }} />;
+}

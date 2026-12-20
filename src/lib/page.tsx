@@ -7,6 +7,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import type { AppEnv } from './types';
 import { Layout, type NavKey } from '../views/layout';
 import type { Flash, Undo } from '../views/parts';
+import { parseFlash } from './flash';
 
 export function render(
   c: Context<AppEnv>,
@@ -44,15 +45,5 @@ export function takeFlash(c: Context<AppEnv>): Flash {
   const raw = getCookie(c, 'flash');
   if (!raw) return null;
   deleteCookie(c, 'flash', { path: '/' });
-  try {
-    const f = JSON.parse(raw);
-    if ((f.kind === 'ok' || f.kind === 'err') && typeof f.text === 'string') {
-      const out: NonNullable<Flash> = { kind: f.kind, text: f.text };
-      if (typeof f.field === 'string') out.field = f.field;
-      // Undo only ever posts back into this app.
-      if (f.undo && typeof f.undo.action === 'string' && f.undo.action.startsWith('/') && !f.undo.action.startsWith('//')) out.undo = f.undo;
-      return out;
-    }
-  } catch {}
-  return null;
+  return parseFlash(raw);
 }
