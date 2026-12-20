@@ -3,7 +3,7 @@
 Read this first if you are a new Claude session (or a new account) picking up BUNKER.
 Keep it current: update it in the same commit as every finished step.
 
-Last updated: 2026-12-20
+Last updated: 2026-12-20 (Tour radar)
 
 ## Who this is for
 
@@ -26,8 +26,8 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 | Docs (Bible, CODEBASE, INDEX) | Done |
 | Shows (home board, show pages) | Done |
 | Contacts | Built and checked; last design look at screenshots left (see below) |
-| Tour radar | **Next** |
-| Promo kit | To do |
+| Tour radar | Built and checked (see below); committed on `nextjs` |
+| Promo kit | **Next** |
 | Deal Desk | To do. Check every number to the cent against v0.7.0 |
 | Admin | To do |
 | Help (every tool's ? panel uses it, so it goes last), then delete Hono | To do |
@@ -53,6 +53,27 @@ Done (committed):
 Left:
 - Look over the screenshots (phone and desktop, dark and light) for the design pass.
 - Docs: add the Contacts files to CODEBASE.md's code map and the Bible's file tree.
+
+## Tour radar: what's done and what's left
+
+Done: `lib/data/radar.ts` (data, filters, digest), `components/radar.tsx`, `components/trail.tsx`
+(React show trail; `loadTrail()` in `lib/data/shows.ts`), pages `app/radar/` (board, `dates/[id]`, `digest`),
+bridge route files for all 12 saves, `isNextPage()` updated, Hono GET routes deleted (`src/radar/index.tsx`
+is saves only). `coverage()`, `loadDates()` and `radarRules()` now live in `lib/data/radar.ts`.
+Checked in `next dev` against the pre-move build (the commit before this one, served by Hono through the
+bridge) on one shared local database: all 8 board filters, 4 date pages and the digest match (title, text,
+links, classes, form fields); add artist, add date, save, pass, reopen, sweep (filter kept), copy, delete
+all work; no console errors; no page overflow at 375/1280/1440, dark and light.
+
+Notes for the next session:
+- Not re-run in the Cloudflare build (`opennextjs-cloudflare build`), and the cloud container's local
+  data was a fresh seed, not Michael's. Do one build-and-look on his machine before pushing to `main`.
+- Existing look, unchanged: at 1280 the date table's box scrolls sideways, so "Send to Deal Desk" and the
+  last filter tab ("Sent or passed") are partly cut off until scrolled. It was the same in the old version.
+  Fixing it changes the look, so mock it up and wait for his "go".
+- Existing, not from this move: the shared "Not here" page logs a React "script tag" console error
+  (also on `/shows/999` and `/contacts/9999`).
+- The Hono `showTrail()` is still used by the Deal Desk and Promo kit; delete it when those move.
 
 ## How each tool moves (pattern from Shows and Contacts)
 
@@ -96,8 +117,8 @@ is in `SOC-BUNKER-backups/state-2026-12-20-before-nextjs`.
   spacing, duplicate info, things that look broken) before showing him.
 - Follow the design system in BUNKER_BIBLE.md section 7 (styles live in `public/css/app.css`).
 - Docs are part of done: update the Bible, CODEBASE.md, this file and What's new in the same commit.
-- Commit after each tool. Commit locally only; Michael pushes himself:
-  `git push origin main nextjs`.
+- Commit after each tool. Michael normally pushes himself (`git push origin main nextjs`);
+  when he asks a session to push, push `nextjs` only.
 - Ask him before any Cloudflare change, and before creating repos. Never commit secrets.
 - He's often away: skip anything that needs his click and list it for him.
 

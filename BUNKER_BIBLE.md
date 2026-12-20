@@ -124,12 +124,14 @@ SOC-BUNKER/
 │   ├── layout.tsx            <head>, fonts, scripts, colour mode
 │   ├── page.tsx              "/" the Shows board
 │   ├── shows/[id]/page.tsx   one show's page
+│   ├── contacts/             Contacts pages (saves are route files into Hono)
+│   ├── radar/                Tour radar: board, date page, digest (saves are route files into Hono)
 │   └── [...path]/route.ts    every address not moved yet, answered by Hono
-├── components/Shell.tsx      the page frame (menu, header, ? panel)
+├── components/               Shell.tsx (page frame), parts.tsx, contacts.tsx, radar.tsx, trail.tsx
 ├── lib/                      Shared code for the Next.js side
 │   ├── session.ts            sign-in, bindings, colour mode for pages
 │   ├── security.ts           security headers for Next.js pages
-│   ├── data/shows.ts         Shows data
+│   ├── data/                 shows.ts, contacts.ts, radar.ts (queries and labels, no markup)
 │   └── legacy.ts             the bridge into the Hono app
 ├── src/                      The Hono app (each tool moves out of here, one by one)
 │   ├── index.tsx             Hono routes and security headers
@@ -207,8 +209,8 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 |---|---|---|---|
 | Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `app/page.tsx`, `app/shows/`, `lib/data/shows.ts` (Next.js) |
 | Deal Desk | `/deals`, `/deals/:id` | Offers, tickets, costs, backers, settlement, offer letter, statements, the pool | `src/deals/` |
-| Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `src/radar/` (flag rules in `flags.ts`) |
-| Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `src/contacts/` |
+| Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `app/radar/`, `lib/data/radar.ts` (Next.js); saves in `src/radar/`, flag rules in `src/radar/flags.ts` |
+| Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `app/contacts/`, `lib/data/contacts.ts` (Next.js); saves in `src/contacts/` |
 | Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline, street team, budget | `src/promo/` (copy and timeline in `content.ts`) |
 | Help | `/help` | A guide per tool and What's new | `src/help/pages.tsx`, `src/lib/whats-new.ts` |
 | Admin | `/admin` | People, settings, change log, data and backups | `src/admin/` |

@@ -10,7 +10,9 @@ export function isNextPage(pathname: string): boolean {
     pathname === '/shows' ||
     pathname.startsWith('/shows/') ||
     // Contacts pages only; its saves, export and starter list are still Hono's.
-    /^\/contacts(\/(people|covers|new|[0-9]+))?$/.test(pathname)
+    /^\/contacts(\/(people|covers|new|[0-9]+))?$/.test(pathname) ||
+    // Tour radar pages only; its saves are still Hono's.
+    /^\/radar(\/digest|\/dates\/[0-9]+)?$/.test(pathname)
   );
 }
 

@@ -4,7 +4,7 @@
 
 import { allSettings } from '../../src/lib/db';
 import { fmtDate } from '../../src/deals/editor';
-import { coverage, loadDates, radarRules } from '../../src/radar';
+import { coverage, loadDates, radarRules } from './radar';
 import { addDays, flagsFor } from '../../src/radar/flags';
 
 export const KINDS = ['agent', 'manager', 'venue', 'promoter', 'collective', 'artist', 'crew', 'press', 'other'] as const;

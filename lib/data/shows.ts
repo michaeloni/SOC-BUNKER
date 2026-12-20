@@ -7,7 +7,7 @@
 import { fmtDate } from '../../src/deals/editor';
 import { STATUS_INFO, unpack, type EventRow, type Status } from '../../src/deals/store';
 import * as M from '../../public/js/dealmath.js';
-import { coverage, loadDates, radarRules } from '../../src/radar';
+import { coverage, loadDates, radarRules } from './radar';
 import { FLAG_INFO, addDays, flagsFor, todayCentral, type FlagKey } from '../../src/radar/flags';
 
 export type Stage = 'spotted' | 'offer' | 'booked' | 'promo' | 'settled';
@@ -270,4 +270,21 @@ export async function loadShowPage(db: D1Database, id: number) {
     },
     todo,
   };
+}
+
+// ---------- The trail at the top of a tool's page on a show ----------
+
+export type TrailHere = 'radar' | 'deal' | 'promo';
+export type Trail = { id: number; label: string; here: TrailHere; items: { key: TrailHere; label: string; href: string }[] };
+
+/** "Shows › 2hollis, Feb 27 › Deal Desk", plus a row to jump to the same show in the other tools. Null if no such show. */
+export async function loadTrail(db: D1Database, eventId: number, here: TrailHere): Promise<Trail | null> {
+  const s = await getShow(db, eventId);
+  if (!s) return null;
+  const items: { key: TrailHere; label: string; href: string | null }[] = [
+    { key: 'radar', label: 'Radar date', href: s.radar_id ? `/radar/dates/${s.radar_id}` : null },
+    { key: 'deal', label: 'Deal', href: `/deals/${s.id}` },
+    { key: 'promo', label: 'Promo', href: `/promo/${s.id}` },
+  ];
+  return { id: s.id, label: `${s.artist || s.name}, ${shortDate(s.date)}`, here, items: items.filter((i): i is Trail['items'][number] => !!i.href) };
 }
