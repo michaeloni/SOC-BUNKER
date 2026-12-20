@@ -323,5 +323,10 @@ export function diffSummary(a: Deal, b: Deal): string[] {
   if (JSON.stringify(a.costs) !== JSON.stringify(b.costs)) out.push('costs');
   if (JSON.stringify(a.backers) !== JSON.stringify(b.backers)) out.push('backers');
   if (a.notes !== b.notes) out.push('notes');
+  // Everything else that's stored (follows, doors, lineup, address, buyer…): name it so it still saves.
+  const ca = columns(a) as Record<string, unknown>;
+  const cb = columns(b) as Record<string, unknown>;
+  const named = new Set<string>([...fields.map(([k]) => String(k)), 'tiers_json', 'costs_json', 'backers_json', 'notes']);
+  for (const k of Object.keys(cb)) if (!named.has(k) && String(ca[k] ?? '') !== String(cb[k] ?? '')) out.push(k.replace(/_/g, ' '));
   return out;
 }

@@ -5,9 +5,10 @@
 import * as M from '../../public/js/dealmath.js';
 import type { Backer, Deal } from './store';
 import { STATUS_INFO } from './store';
+import type { Child } from 'hono/jsx';
 import { Card } from '../views/parts';
 
-export type View = 'offer' | 'settle' | 'backers';
+export type View = 'offer' | 'settle' | 'backers' | 'letter' | 'statements';
 
 const KINDS: [string, string][] = [
   ['pro', 'Share by money in'],
@@ -257,7 +258,7 @@ export function BackerCard({ b, ro, poolShares }: { b: Backer; ro: boolean; pool
   );
 }
 
-export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock: boolean }) {
+export function Editor({ d, view, canUnlock, letter, statements }: { d: Deal; view: View; canUnlock: boolean; letter: Child; statements: Child }) {
   const locked = d.status === 'locked' || d.status === 'settled';
   const settled = d.status === 'settled';
   const sell = M.run(d);
@@ -314,9 +315,8 @@ export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock:
           {tab('offer', 'Offer')}
           {tab('settle', 'Settlement')}
           {tab('backers', 'Pool and backers')}
-          <a class="seg-item" href={`/deals/${d.id}/letter`}>
-            Offer letter
-          </a>
+          {tab('letter', 'Offer letter')}
+          {locked && tab('statements', 'Statements')}
         </nav>
       </div>
 
@@ -682,6 +682,46 @@ export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock:
         </Card>
       </section>
 
+      {/* ---------------- OFFER LETTER ---------------- */}
+      <section data-view-panel="letter" hidden={view !== 'letter'}>
+        <div class="doc-bar">
+          <p class="faint small doc-note" data-doc-note>
+            The offer as it stands. Save before you send it.
+          </p>
+          <div class="btns">
+            <button type="button" class="btn" data-copy="#offer-email">
+              Copy as email
+            </button>
+            {d.status === 'draft' && (
+              <button class="btn" type="submit" formaction={`/deals/${d.id}/sent`}>
+                Mark as sent
+              </button>
+            )}
+            <button type="button" class="btn pri" data-print-doc="letter">
+              Save as PDF
+            </button>
+          </div>
+        </div>
+        <div data-doc-slot="letter">{letter}</div>
+      </section>
+
+      {/* ---------------- STATEMENTS ---------------- */}
+      {locked && (
+        <section data-view-panel="statements" hidden={view !== 'statements'}>
+          <div class="doc-bar">
+            <p class="faint small doc-note" data-doc-note>
+              {settled ? 'The artist’s statement, then one page for each backer.' : 'Not final until the settlement is locked.'}
+            </p>
+            <div class="btns">
+              <button type="button" class="btn pri" data-print-doc="statements">
+                Save as PDF
+              </button>
+            </div>
+          </div>
+          <div data-doc-slot="statements">{statements}</div>
+        </section>
+      )}
+
       <div class="savebar" data-savebar>
         <span class="faint small" data-dirty-note>
           {settled ? 'Settled and locked.' : 'All changes saved.'}
@@ -711,7 +751,7 @@ export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock:
           )}
           {settled && (
             <>
-              <a class="btn" href={`/deals/${d.id}/statement`}>
+              <a class="btn" href="?view=statements">
                 Statements
               </a>
               {canUnlock && (

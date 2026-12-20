@@ -154,6 +154,8 @@
     if (t.closest('[data-help-open]')) return panel()?.showModal();
     if (t.closest('[data-help-close]') || t === panel()) return panel()?.close();
     if (t.closest('[data-print]')) return window.print();
+    const pd = t.closest('[data-print-doc]');
+    if (pd) return printDoc(pd.dataset.printDoc);
     const c = t.closest('[data-copy]');
     if (c) {
       const el = document.querySelector(c.dataset.copy);
@@ -165,6 +167,36 @@
     const x = t.closest('[data-toast-close]');
     if (x) return dismiss(x.closest('.toast'));
   });
+
+  // Print one paper (the offer letter, the statements) on its own, without the app around it.
+  function printDoc(name) {
+    const src = document.querySelector(`[data-doc-slot="${name}"]`);
+    if (!src) return;
+    const box = document.createElement('div');
+    box.id = 'print-root';
+    box.innerHTML = src.innerHTML;
+    box.querySelectorAll('textarea').forEach((x) => x.remove());
+    document.body.appendChild(box);
+    root.classList.add('printing');
+    const done = () => {
+      root.classList.remove('printing');
+      box.remove();
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+
+  // Tab rows that scroll sideways on a phone: bring the current tab into view.
+  const showCurrentTab = () =>
+    document.querySelectorAll('.seg').forEach((row) => {
+      const on = row.querySelector('[aria-current]');
+      if (!on || row.scrollWidth <= row.clientWidth) return;
+      const r = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - (row.clientWidth - on.offsetWidth) / 2;
+      row.scrollLeft = Math.max(0, r);
+    });
+  showCurrentTab();
+  document.addEventListener('soc:updated', showCurrentTab);
 
   // Filters that apply as soon as you pick.
   document.addEventListener('change', (e) => {

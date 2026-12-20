@@ -199,6 +199,31 @@ function init(form) {
       if (!on && dot) dot.remove();
     });
     if (viewInput) viewInput.value = view;
+    if (view === 'letter' || view === 'statements') refreshDoc(view);
+  }
+
+  // ---------- Offer letter and statements ----------
+  // They show what's saved. With unsaved changes, ask the server to draw them from the form as it
+  // is now (nothing is stored), so the letter always matches what's on screen.
+  const docNotes = {};
+  async function refreshDoc(view) {
+    const slot = $(`[data-doc-slot="${view}"]`);
+    const note = slot?.closest('[data-view-panel]')?.querySelector('[data-doc-note]');
+    if (!slot) return;
+    if (note && !(view in docNotes)) docNotes[view] = note.textContent;
+    if (!document.documentElement.dataset.dirty) {
+      if (note) note.textContent = docNotes[view];
+      return;
+    }
+    slot.setAttribute('aria-busy', 'true');
+    try {
+      const res = await fetch(`/deals/${form.action.match(/deals\/(\d+)/)[1]}/preview/${view}`, { method: 'POST', body: new FormData(form) });
+      if (res.ok) {
+        slot.innerHTML = await res.text();
+        if (note) note.textContent = 'Showing your unsaved changes. Save before you send it.';
+      }
+    } catch {}
+    slot.removeAttribute('aria-busy');
   }
   $$('[data-view-tab]').forEach((a) =>
     a.addEventListener('click', (e) => {

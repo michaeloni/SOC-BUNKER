@@ -1,9 +1,19 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.6.1';
+export const APP_VERSION = '0.6.2';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.6.2',
+    date: '2026-12-20',
+    items: [
+      'Offer letter is now a tab in the Deal Desk, like Offer and Settlement, and shows your changes as you type.',
+      'Statements is a tab too, once the offer is locked. Save as PDF still prints just the paper, with the logo.',
+      'The letter’s buttons line up, and Mark as sent saves your changes along with it.',
+      'Fixed: changing only follows, doors, set time, lineup, address, city or buyer now saves (before, it said “No changes to save”).',
+    ],
+  },
   {
     version: '0.6.1',
     date: '2026-12-20',

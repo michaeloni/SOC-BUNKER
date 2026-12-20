@@ -2,7 +2,7 @@
 
 For Michael and Josh, for when Claude isn't around. Plain steps, no jargon where it can be avoided.
 
-Last updated: Dec 20, 2026 (v0.6.1).
+Last updated: Dec 20, 2026 (v0.6.2).
 
 ---
 

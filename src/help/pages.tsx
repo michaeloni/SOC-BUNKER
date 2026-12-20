@@ -235,8 +235,9 @@ export const HELP: HelpPage[] = [
         </p>
         <h2>Send and lock</h2>
         <p>
-          <b>Offer letter</b> opens a clean page to <b>Save as PDF</b> or <b>Copy as email</b>. Press <b>Mark as sent</b>
-          once it’s gone out. When the artist agrees, press <b>Lock offer</b>: the deal terms, tickets and budgets freeze,
+          The <b>Offer letter</b> tab shows the letter as the artist will see it, updated as you type (even before you
+          save). From there, <b>Save as PDF</b> prints just the letter with our logo, and <b>Copy as email</b> copies it as
+          text. Press <b>Mark as sent</b> once it’s gone out; it saves any changes at the same time. When the artist agrees, press <b>Lock offer</b>: the deal terms, tickets and budgets freeze,
           and the pool’s money in is written to the pool ledger. Owners can unlock it; the ledger gets a matching reversal.
         </p>
         <p>The profit-by-sell-through chart is for us only. It never appears on the letter.</p>
@@ -278,7 +279,7 @@ export const HELP: HelpPage[] = [
           <li><b>Who gets what</b> shows each backer’s payout.</li>
           <li>Press <b>Lock settlement</b>. The numbers freeze and the pool’s payout goes into the pool ledger.</li>
         </ol>
-        <p><b>Statements</b> gives a printable settlement for the artist and one statement per backer. Owners can reopen a settlement; the ledger gets a reversal until it’s locked again.</p>
+        <p>Once the offer is locked, a <b>Statements</b> tab appears: the artist’s settlement and one statement per backer, ready to <b>Save as PDF</b>. Owners can reopen a settlement; the ledger gets a reversal until it’s locked again.</p>
       </>
     ),
   },

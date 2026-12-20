@@ -26,13 +26,13 @@ import {
 } from './store';
 import { lucySample } from './sample';
 import { Editor, fmtDate, type View } from './editor';
-import { Letter, letterEmail, Statements } from './print';
+import { LetterDoc, letterEmail, StatementsDoc } from './print';
 
 const deals = new Hono<AppEnv>();
 deals.use('*', requireCap('tools'));
 
 const TOOL = 'deal-desk';
-const VIEWS: View[] = ['offer', 'settle', 'backers'];
+const VIEWS: View[] = ['offer', 'settle', 'backers', 'letter', 'statements'];
 const isOwner = (c: Context<AppEnv>) => c.get('user').role === 'owner';
 const who = (c: Context<AppEnv>) => c.get('user').email;
 
@@ -317,7 +317,13 @@ deals.get('/:id{[0-9]+}', async (c) => {
         <a href="/deals">Deal Desk</a> · {d.artist || 'Event'}
       </p>
       <FlashBanner flash={takeFlash(c)} />
-      <Editor d={d} view={view} canUnlock={isOwner(c)} />
+      <Editor
+        d={d}
+        view={view}
+        canUnlock={isOwner(c)}
+        letter={<LetterDoc d={d} org={c.env.ORG_NAME} email={letterEmail(d, c.env.ORG_NAME)} />}
+        statements={<StatementsDoc d={d} org={c.env.ORG_NAME} />}
+      />
       {(d.status === 'draft' || d.status === 'sent') && (
         <details class="card danger-zone">
           <summary>Delete this event</summary>
@@ -492,14 +498,27 @@ deals.post('/:id{[0-9]+}/reopen', async (c) => {
 deals.post('/:id{[0-9]+}/sent', async (c) => {
   const prev = await load(c);
   if (!prev) return c.notFound();
+  const f = await c.req.formData().catch(() => undefined);
   if (prev.status === 'draft') {
+    // Sent from the Offer letter tab, the form carries any unsaved edits: save them with it.
+    const next = f && f.has('name') ? applyForm(f, prev) : prev;
+    const changes = diffSummary(prev, next);
     await c.env.DB.batch([
+      ...(changes.length ? [updateStatement(c.env.DB, prev.id, next)] : []),
       c.env.DB.prepare("UPDATE events SET status = 'sent' WHERE id = ?").bind(prev.id),
-      logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: prev.id, action: 'sent', summary: `${prev.name}: offer marked as sent`, eventId: String(prev.id) }),
+      logStatement(c.env.DB, {
+        actor: who(c),
+        tool: TOOL,
+        entity: 'event',
+        entityId: prev.id,
+        action: 'sent',
+        summary: `${prev.name}: offer marked as sent${changes.length ? ` (also saved: ${changes.join(', ').slice(0, 300)})` : ''}`,
+        eventId: String(prev.id),
+      }),
     ]);
-    flash(c, 'ok', 'Marked as sent.');
+    flash(c, 'ok', changes.length ? 'Saved and marked as sent.' : 'Marked as sent.');
   }
-  return backTo(c, prev.id);
+  return backTo(c, prev.id, f);
 });
 
 deals.post('/:id{[0-9]+}/delete', async (c) => {
@@ -526,18 +545,19 @@ deals.post('/:id{[0-9]+}/delete', async (c) => {
   return c.redirect('/deals', 303);
 });
 
-// ---------- Printable pages ----------
+// ---------- Offer letter and statements ----------
 
-deals.get('/:id{[0-9]+}/letter', async (c) => {
-  const d = await load(c);
-  if (!d) return c.notFound();
-  return c.html(<Letter d={d} org={c.env.ORG_NAME} app={c.env.APP_NAME} email={letterEmail(d, c.env.ORG_NAME)} />);
-});
+// The old printable pages now live in the editor's tabs.
+deals.get('/:id{[0-9]+}/letter', (c) => c.redirect(`/deals/${c.req.param('id')}?view=letter`, 301));
+deals.get('/:id{[0-9]+}/statement', (c) => c.redirect(`/deals/${c.req.param('id')}?view=statements`, 301));
 
-deals.get('/:id{[0-9]+}/statement', async (c) => {
-  const d = await load(c);
-  if (!d) return c.notFound();
-  return c.html(<Statements d={d} org={c.env.ORG_NAME} app={c.env.APP_NAME} />);
+/** The letter or statements drawn from what's in the form right now, saved or not (nothing is stored). */
+deals.post('/:id{[0-9]+}/preview/:doc{letter|statements}', async (c) => {
+  const prev = await load(c);
+  if (!prev) return c.notFound();
+  const d = prev.status === 'settled' || prev.status === 'cancelled' ? prev : applyForm(await c.req.formData(), prev);
+  const org = c.env.ORG_NAME;
+  return c.html(c.req.param('doc') === 'letter' ? <LetterDoc d={d} org={org} email={letterEmail(d, org)} /> : <StatementsDoc d={d} org={org} />);
 });
 
 export default deals;

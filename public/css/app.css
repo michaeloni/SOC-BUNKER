@@ -556,3 +556,19 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
   .tick{width:30px;height:30px;border-radius:9px;font-size:15px}
   .tick::after{inset:-7px}
 }
+
+/* ---------- Offer letter and statements inside the Deal Desk ---------- */
+.doc-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:14px}
+.doc-bar .btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.doc-note{margin:0}
+[data-doc-slot]{border-radius:var(--r);padding:clamp(0px,2vw,18px);background:#E9E9E4;color:#111}
+[data-doc-slot] .paper{margin:0 auto 18px}
+[data-doc-slot] .paper:last-child{margin-bottom:0}
+[data-doc-slot][aria-busy=true]{opacity:.6;transition:opacity .2s}
+@media (max-width:700px){.doc-bar .btns{width:100%}.doc-bar .btns .btn{flex:1}}
+#print-root{display:none}
+@media print{
+  html.printing body>*:not(#print-root){display:none!important}
+  html.printing #print-root{display:block}
+  html.printing body{background:#fff}
+}

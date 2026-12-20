@@ -1,40 +1,10 @@
-// Pages meant to leave the building: the offer letter, the artist's settlement
-// statement and each backer's statement. White paper style, made to print or save as PDF.
+// Papers meant to leave the building: the offer letter, the artist's settlement statement and
+// each backer's statement. White paper style; shown in the Deal Desk tabs and printed on their own.
 
 import type { Child } from 'hono/jsx';
 import * as M from '../../public/js/dealmath.js';
 import type { Deal } from './store';
-import { APP_VERSION } from '../lib/whats-new';
 import { fmtDate } from './editor';
-
-function Paper(p: { title: string; org: string; app: string; d: Deal; tools: Child; children: Child }) {
-  return (
-    <html lang="en" data-mode="light">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="robots" content="noindex, nofollow" />
-        <title>{`${p.title} · ${p.app}`}</title>
-        <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Archivo:wdth,wght@125,800&display=swap"
-        />
-        <link rel="stylesheet" href={`/css/app.css?v=${APP_VERSION}`} />
-        <script src={`/js/app.js?v=${APP_VERSION}`} defer></script>
-      </head>
-      <body class="paper-body">
-        <div class="paper-tools">
-          <a class="btn ghost" href={`/deals/${p.d.id}`}>
-            ← Back to the event
-          </a>
-          <div class="btns">{p.tools}</div>
-        </div>
-        {p.children}
-      </body>
-    </html>
-  );
-}
 
 function Head({ org, kicker, title, sub }: { org: string; kicker: string; title: string; sub: string }) {
   return (
@@ -107,32 +77,11 @@ export function letterEmail(d: Deal, org: string): string {
   return (lines.filter((l) => typeof l === 'string') as string[]).join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
-export function Letter({ d, org, app, email }: { d: Deal; org: string; app: string; email: string }) {
+/** The offer letter: shown in the Deal Desk's Offer letter tab, and printed on its own. */
+export function LetterDoc({ d, org, email }: { d: Deal; org: string; email: string }) {
   const sell = M.run(d);
   return (
-    <Paper
-      title={`Offer: ${d.artist || d.name}`}
-      org={org}
-      app={app}
-      d={d}
-      tools={
-        <>
-          <button type="button" class="btn" data-copy="#offer-email">
-            Copy as email
-          </button>
-          {d.status === 'draft' && (
-            <form method="post" action={`/deals/${d.id}/sent`}>
-              <button class="btn" type="submit">
-                Mark as sent
-              </button>
-            </form>
-          )}
-          <button type="button" class="btn pri" data-print>
-            Save as PDF
-          </button>
-        </>
-      }
-    >
+    <div class="doc" data-doc="letter">
       <textarea id="offer-email" class="visually-hidden" readonly aria-hidden="true" tabindex={-1}>
         {email}
       </textarea>
@@ -230,26 +179,17 @@ export function Letter({ d, org, app, email }: { d: Deal; org: string; app: stri
           </div>
         </section>
       </article>
-    </Paper>
+    </div>
   );
 }
 
-export function Statements({ d, org, app }: { d: Deal; org: string; app: string }) {
+/** The artist's settlement statement and one statement per backer: the Deal Desk's Statements tab. */
+export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
   const s = M.settle(d);
   const final = d.status === 'settled';
   const sub = [d.date && fmtDate(d.date), d.venue_name].filter(Boolean).join(' · ');
   return (
-    <Paper
-      title={`Statements: ${d.name}`}
-      org={org}
-      app={app}
-      d={d}
-      tools={
-        <button type="button" class="btn pri" data-print>
-          Save as PDF
-        </button>
-      }
-    >
+    <div class="doc" data-doc="statements">
       <article class="paper">
         <Head org={org} kicker="Settlement" title={d.artist || d.name} sub={sub} />
         {!final && <p class="paper-flag">Not final: the settlement isn’t locked yet</p>}
@@ -425,6 +365,6 @@ export function Statements({ d, org, app }: { d: Deal; org: string; app: string 
           </article>
         );
       })}
-    </Paper>
+    </div>
   );
 }
