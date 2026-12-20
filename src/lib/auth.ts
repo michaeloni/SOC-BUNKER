@@ -38,17 +38,22 @@ export async function signedInEmail(req: Request, env: Bindings): Promise<string
   }
 }
 
-/** Signs the person in, or shows the "not on the list" page. */
-export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
-  const email = await signedInEmail(c.req.raw, c.env);
-  if (!email) return c.redirect('/no-access?why=signin');
+export type SignIn = { person: Person } | { why: 'signin' | 'notlisted' | 'off' };
 
-  const db = c.env.DB;
+/**
+ * Who is this request? Checks Access, then the People list. Shared by the Hono pages
+ * (requireUser below) and the Next.js pages (lib/session.ts).
+ */
+export async function signIn(req: Request, env: Bindings, waitUntil: (p: Promise<unknown>) => void): Promise<SignIn> {
+  const email = await signedInEmail(req, env);
+  if (!email) return { why: 'signin' };
+
+  const db = env.DB;
   let person = await db.prepare('SELECT * FROM people WHERE email = ?').bind(email).first<Person>();
 
   // First run: while the app has no owners, the bootstrap emails become owners.
   if (!person) {
-    const boot = (c.env.BOOTSTRAP_OWNERS || '')
+    const boot = (env.BOOTSTRAP_OWNERS || '')
       .split(',')
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean);
@@ -70,18 +75,22 @@ export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
     }
   }
 
-  if (!person) return c.redirect('/no-access?why=notlisted');
-  if (!person.active) return c.redirect('/no-access?why=off');
+  if (!person) return { why: 'notlisted' };
+  if (!person.active) return { why: 'off' };
 
   // Note when they were last here (at most once every 10 minutes).
   const last = person.last_seen_at ? Date.parse(person.last_seen_at) : 0;
   if (Date.now() - last > 10 * 60 * 1000) {
-    c.executionCtx.waitUntil(
-      db.prepare("UPDATE people SET last_seen_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?").bind(person.id).run(),
-    );
+    waitUntil(db.prepare("UPDATE people SET last_seen_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?").bind(person.id).run());
   }
+  return { person };
+}
 
-  c.set('user', person);
+/** Signs the person in, or shows the "not on the list" page. */
+export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const r = await signIn(c.req.raw, c.env, (p) => c.executionCtx.waitUntil(p));
+  if ('why' in r) return c.redirect(`/no-access?why=${r.why}`);
+  c.set('user', r.person);
   await next();
 };
 

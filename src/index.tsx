@@ -9,7 +9,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { HTTPException } from 'hono/http-exception';
 import type { AppEnv } from './lib/types';
 import { requireUser } from './lib/auth';
-import { can, ROLE_INFO } from './lib/roles';
+import { can } from './lib/roles';
 import { render } from './lib/page';
 import { BarePage } from './views/layout';
 import { Card } from './views/parts';
@@ -18,7 +18,6 @@ import radar from './radar';
 import contacts from './contacts';
 import promo from './promo';
 import deals from './deals';
-import shows, { ShowsBoard } from './shows';
 import { nightlyBackup } from './admin/data';
 import { HELP } from './help/pages';
 
@@ -86,74 +85,7 @@ app.get('/healthz', (c) => c.text('ok'));
 
 app.use('*', requireUser);
 
-app.get('/', async (c) => {
-  const user = c.get('user');
-  const first = (user.name || user.email).split(/[\s@]/)[0];
-  // Crew and owners get the board of every show; other roles keep the simple welcome.
-  if (can(user.role, 'tools'))
-    return render(
-      c,
-      {
-        title: 'Shows',
-        nav: 'home',
-        help: {
-          title: 'Shows',
-          guide: '/help/shows',
-          body: (
-            <>
-              <p>Every show, in five steps: Spotted, Offer, Booked, Promo and Settled. Each card says the one next thing to do.</p>
-              <p>Open a show to see its radar date, deal, promo and people together. The tools are still in the menu.</p>
-            </>
-          ),
-        },
-      },
-      await ShowsBoard({ db: c.env.DB, first }),
-    );
-  const tools = [
-    { name: 'Deal Desk', text: 'Offers and settlements for every show.', href: '/deals' },
-    { name: 'Tour radar', text: 'Who is touring near Austin and when to make an offer.', href: '/radar' },
-    { name: 'Contacts', text: 'Agents, venues and collectives, and who has gone quiet.', href: '/contacts' },
-    { name: 'Promo kit', text: 'Tracking links, flyers, captions and timelines.', href: '/promo' },
-  ];
-  return render(
-    c,
-    {
-      title: `Hey ${first}`,
-      nav: 'home',
-      help: {
-        title: 'Home',
-        guide: '/help/getting-started',
-        body: (
-          <>
-            <p>Your starting point. Each tool gets a card here as it arrives.</p>
-            <p>Use the menu to move around, and the ? button on any screen for help with it.</p>
-          </>
-        ),
-      },
-    },
-    <>
-      <p class="lead">
-        Welcome to {c.env.APP_NAME}, the {c.env.ORG_NAME} tools. You’re signed in as {ROLE_INFO[user.role].label.toLowerCase()}.
-      </p>
-      <div class="bento">
-        {tools.map((t) => (
-          <Card
-            title={t.name}
-            class="span-6 tool-card"
-            action={'href' in t && t.href ? <a class="btn pri" href={t.href}>Open</a> : <span class="pill p-out">Soon</span>}
-          >
-            <p>{t.text}</p>
-          </Card>
-        ))}
-        {can(user.role, 'admin') && (
-          <Card title="Admin" class="span-12" action={<a class="btn pri" href="/admin">Open admin</a>}>
-            <p>People, shared settings, the change log, and downloads.</p>
-          </Card>
-        )}
-      </div>
-    </>,
-  );
-});
+// '/' (the Shows board) and /shows/:id are Next.js pages now: app/page.tsx and app/shows/.
 
 app.get('/help', (c) => {
   const user = c.get('user');
@@ -207,7 +139,6 @@ app.route('/deals', deals);
 app.route('/radar', radar);
 app.route('/contacts', contacts);
 app.route('/promo', promo);
-app.route('/shows', shows);
 
 app.notFound((c) => {
   const user = c.get('user');

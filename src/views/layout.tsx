@@ -3,6 +3,7 @@ import type { Child } from 'hono/jsx';
 import type { Person } from '../lib/types';
 import { can, ROLE_INFO } from '../lib/roles';
 import { APP_VERSION } from '../lib/whats-new';
+import { initials } from './initials';
 
 export type NavKey = 'home' | 'deal-desk' | 'radar' | 'contacts' | 'promo' | 'help' | 'admin';
 
@@ -251,8 +252,4 @@ export function BarePage(p: { title: string; appName: string; orgName: string; m
   );
 }
 
-export function initials(p: Pick<Person, 'name' | 'email'>): string {
-  const src = p.name || p.email.split('@')[0];
-  const parts = src.split(/[\s._-]+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? '?') + (parts[1]?.[0] ?? '')).toUpperCase();
-}
+export { initials };

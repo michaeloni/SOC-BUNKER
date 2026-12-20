@@ -158,8 +158,9 @@ moving it to another host such as Vercel.
 - `src/index.tsx`: the Hono app's routes and security headers.
 - `src/lib/auth.ts`: sign-in checks. `src/lib/roles.ts`: who can do what.
 - `src/admin/`: the admin screens. `src/help/pages.tsx`: help pages.
-- `src/shows/`: the Shows board (home page), each show's page, and the "Shows › show › tool" trail at the top of
-  the Deal Desk, Promo kit and radar dates. A show is a Deal Desk event; the radar date and promo kit point at it.
+- `app/page.tsx` and `app/shows/`: the Shows board (home page) and each show's page; their data is
+  `lib/data/shows.ts`. `src/shows/` has the "Shows › show › tool" trail at the top of the Deal Desk, Promo kit and
+  radar dates. A show is a Deal Desk event; the radar date and promo kit point at it.
 - `src/deals/`, `src/radar/`, `src/contacts/`, `src/promo/`: one folder per tool. Tour radar's flag rules are in
   `src/radar/flags.ts`; the promo timeline, captions and flyer specs are in `src/promo/content.ts`.
 - `public/js/app.js`: saving in place, pop-ups, the confirm box, copy buttons. `public/js/vendor/idiomorph.js` is the

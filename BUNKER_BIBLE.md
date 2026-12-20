@@ -71,7 +71,7 @@ Plain settings live in `wrangler.jsonc` under `vars`. Secrets live in Cloudflare
 | `DB` | binding | The D1 database |
 | `BACKUPS` | binding, not on yet | R2 bucket for nightly backups |
 
-Only `lib/legacy.ts` and `src/lib/` read these today. New code reads them through one module (section 8, "One door to Cloudflare").
+Only `lib/session.ts`, `lib/legacy.ts` and `src/lib/` read these. New code reads them through one module (section 8, "One door to Cloudflare").
 
 ---
 
@@ -121,9 +121,15 @@ Money is stored in dollars as numbers. Tickets, costs and backers are JSON lists
 ```
 SOC-BUNKER/
 ├── app/                      Next.js pages (App Router)
-│   ├── route.ts              "/" answered by Hono until Shows moves
-│   └── [...path]/route.ts    every other address not moved yet, answered by Hono
+│   ├── layout.tsx            <head>, fonts, scripts, colour mode
+│   ├── page.tsx              "/" the Shows board
+│   ├── shows/[id]/page.tsx   one show's page
+│   └── [...path]/route.ts    every address not moved yet, answered by Hono
+├── components/Shell.tsx      the page frame (menu, header, ? panel)
 ├── lib/                      Shared code for the Next.js side
+│   ├── session.ts            sign-in, bindings, colour mode for pages
+│   ├── security.ts           security headers for Next.js pages
+│   ├── data/shows.ts         Shows data
 │   └── legacy.ts             the bridge into the Hono app
 ├── src/                      The Hono app (each tool moves out of here, one by one)
 │   ├── index.tsx             Hono routes and security headers
@@ -170,7 +176,7 @@ Check at phone (375), laptop (1280) and wide (1440), in dark and light: text wra
 Pages never write SQL inline in their markup. Each tool keeps its queries in one place (`src/deals/store.ts`, the top of each tool's file today; `lib/data/` as tools move). This is what makes a later move to Postgres a driver swap (section 13).
 
 ### One door to Cloudflare
-Only the bridge (`lib/legacy.ts`) and the data and auth modules touch Cloudflare bindings. Pages get what they need from those modules.
+Only `lib/session.ts`, the bridge (`lib/legacy.ts`) and the data and auth modules touch Cloudflare bindings. Pages get what they need from those modules.
 
 ### Sign-in and roles
 `src/lib/auth.ts` checks the Cloudflare Access token, then the `people` table. `src/lib/roles.ts` says what each role can do (`can(user, 'tools')`). Every page and every save checks; hiding a button is never the only check.
@@ -199,7 +205,7 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 
 | Tool | Address | For | Where the code is |
 |---|---|---|---|
-| Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `src/shows/` |
+| Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `app/page.tsx`, `app/shows/`, `lib/data/shows.ts` (Next.js) |
 | Deal Desk | `/deals`, `/deals/:id` | Offers, tickets, costs, backers, settlement, offer letter, statements, the pool | `src/deals/` |
 | Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `src/radar/` (flag rules in `flags.ts`) |
 | Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `src/contacts/` |
@@ -250,13 +256,13 @@ BUNKER was built with Hono. It moves to Next.js one tool at a time, and works fu
 |---|---|
 | 1. Foundation: Next.js on Cloudflare with the bridge | Done 2026-12-20. All 120 pages identical to v0.7.0 |
 | 2. Docs: this Bible, CODEBASE.md, docs/INDEX.md | Done 2026-12-20 |
-| 3. Shows and Help | Next |
+| 3. Shows | Done 2026-12-20. Board and show pages match v0.7.0 word for word and link for link |
 | 4. Contacts | |
 | 5. Tour radar | |
 | 6. Promo kit | |
 | 7. Deal Desk (checked to the cent) | |
 | 8. Admin | |
-| 9. Remove Hono | |
+| 9. Help (shared by every tool's ? panel, so it moves last), then remove Hono | |
 
 Autosave is built once, into the Next.js version.
 
@@ -271,6 +277,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 3. **Sign-in:** replace the Cloudflare Access check in `src/lib/auth.ts` with Auth.js or Clerk. Roles stay in the `people` table.
 4. **Timers:** the nightly backup becomes a Vercel Cron call to a route.
 5. **Config:** `wrangler.jsonc` vars become the host's environment variables.
+6. **Security headers:** move `withSecurity()` from `custom-worker.ts` into Next.js's `proxy.ts` (`lib/security.ts` already has the rules).
 
 ---
 
@@ -279,6 +286,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-20 | Move to Next.js (OpenNext on Cloudflare) rather than React Router | Matches the main SOC site; Cloudflare support via OpenNext is enough for a small internal tool |
+| 2026-12-20 | Security headers for Next.js pages live in `custom-worker.ts`, not `proxy.ts` | OpenNext's support for Node.js proxy is experimental; move it to `proxy.ts` on another host |
 | 2026-12-20 | Move tool by tool behind a bridge, not a rewrite | The app keeps working at every step; old code is reused; fewer mistakes |
 | 2026-12-20 | Shows board becomes the home page | The tools didn't show how they relate; a show ties them together |
 | 2026-12-20 | Offer letter and Statements are Deal Desk tabs | They broke the flow as separate pages |

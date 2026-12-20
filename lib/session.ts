@@ -1,0 +1,51 @@
+// The Next.js side's one door to Cloudflare and to sign-in.
+// Pages call these; nothing else in app/ reads bindings, cookies or headers for these jobs.
+
+import { cache } from 'react';
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import type { Bindings, Person } from '../src/lib/types';
+import { signIn } from '../src/lib/auth';
+import { can, type Capability } from '../src/lib/roles';
+
+/** Cloudflare's bindings (DB, settings) and the request's context. */
+export const cf = cache(async () => {
+  const { env, ctx } = await getCloudflareContext({ async: true });
+  return { env: env as unknown as Bindings, ctx };
+});
+
+/** Dark or light, from the soc-mode cookie the sun/moon button sets. */
+export async function getMode(): Promise<'dark' | 'light'> {
+  return (await cookies()).get('soc-mode')?.value === 'light' ? 'light' : 'dark';
+}
+
+/** The signed-in person (Access, then the People list), or off to the "no access" page. */
+export const currentUser = cache(async (): Promise<Person> => {
+  const { env, ctx } = await cf();
+  const h = await headers();
+  const host = h.get('host') ?? 'localhost';
+  const proto = h.get('x-forwarded-proto') ?? 'http';
+  const req = new Request(`${proto}://${host}/`, { headers: new Headers(h) });
+  const r = await signIn(req, env, (p) => ctx.waitUntil(p));
+  if ('why' in r) redirect(`/no-access?why=${r.why}`);
+  return r.person;
+});
+
+/** The signed-in person, if their role has this capability. */
+export async function requireCap(cap: Capability): Promise<Person> {
+  const user = await currentUser();
+  if (!can(user.role, cap)) redirect('/no-access?why=role');
+  return user;
+}
+
+/** "Shows · BUNKER": the browser tab title for a page. */
+export async function pageTitle(title: string): Promise<{ absolute: string }> {
+  const { env } = await cf();
+  return { absolute: `${title} · ${env.APP_NAME}` };
+}
+
+/** The nonce for this page's scripts (set by proxy.ts). */
+export async function getNonce(): Promise<string | undefined> {
+  return (await headers()).get('x-nonce') ?? undefined;
+}
