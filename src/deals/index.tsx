@@ -17,6 +17,7 @@ import {
   insertStatement,
   diffSummary,
   newDealDefaults,
+  blankDeal,
   defaultPool,
   DEFAULT_COSTS,
   OFFER_FIELDS,
@@ -143,38 +144,7 @@ deals.get('/', async (c) => {
 });
 
 deals.post('/new', async (c) => {
-  const def = await newDealDefaults(c.env.DB);
-  const d = {
-    name: 'New event',
-    artist: '',
-    follows: '',
-    date: '',
-    city: 'Austin, TX',
-    doors: '',
-    set_time: '',
-    lineup: '',
-    age_policy: '21+',
-    venue_name: '',
-    venue_address: '',
-    capacity: 0,
-    venue_terms: '',
-    buyer: '',
-    guarantee: 0,
-    artist_pct: 85,
-    bonus_at: 0,
-    bonus_amount: 0,
-    deposit: 0,
-    ticket_fee_pct: def.ticket_fee_pct,
-    tax_mode: def.tax_mode as Deal['tax_mode'],
-    tax_rate: def.tax_rate,
-    pool_shares: def.pool_shares,
-    tiers: [{ name: 'Tier 1', qty: 100, price: 20, vip: false, sold: 0 }],
-    costs: DEFAULT_COSTS.map((name) => ({ name, budget: 0, actual: 0, paid_by: '', receipt: false })),
-    backers: [defaultPool(0)],
-    comps: 0,
-    venue_owes: 0,
-    notes: '',
-  } as unknown as Deal;
+  const d = blankDeal(await newDealDefaults(c.env.DB));
   const r = await insertStatement(c.env.DB, d, who(c)).run();
   const id = r.meta.last_row_id;
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: id, action: 'create', summary: 'Started a new event', eventId: String(id) }).run();

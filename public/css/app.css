@@ -385,3 +385,39 @@ th.r{text-align:right}
   .paper{box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0;break-after:page}
   .paper:last-of-type{break-after:auto}
 }
+
+/* ---------- Shared bits for the tools ---------- */
+.block{display:block}
+.btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+.wide-field{grid-column:1/-1}
+textarea.in{padding:10px 12px;min-height:84px;resize:vertical;font:inherit;line-height:1.45}
+.stat-card h3{margin-bottom:10px}
+@media (max-width:640px){.bento>.stat-card{grid-column:span 6!important;padding:14px}.stat-card .big{font-size:28px}.stat-card .sub{font-size:12px;margin-top:8px;padding-top:8px}}
+.stat-card[aria-current=true]{border-color:var(--accent);box-shadow:var(--shadow),0 0 0 3px var(--accent-soft)}
+.flag-list{display:inline-flex;flex-wrap:wrap;gap:6px}
+td .pill+.pill,td .flag-list+.pill{margin-left:6px}
+.row-actions{display:inline-flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+tr.is-done td{opacity:.62}
+.tbar .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.tbar .seg-item{white-space:nowrap;flex:none}
+
+/* ---------- Tour radar ---------- */
+.radar-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.radar-side{display:flex;flex-direction:column;gap:14px}
+@media (max-width:1100px){.radar-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){table.stack-mobile td>.cell{min-width:0;text-align:right}table.stack-mobile td[data-label=""]::before{content:none}table.stack-mobile td[data-label=""]{justify-content:flex-end;padding-top:8px}.tbar{padding:12px}}
+.watch,.sweep{list-style:none;margin:0 0 12px;padding:0}
+.watch li,.sweep li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.watch li:last-child,.sweep li:last-child{border-bottom:0}
+.watch-name{min-width:0;overflow-wrap:anywhere}
+.watch-actions{display:flex;gap:2px;flex:none}
+.star,.x{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--faint);cursor:pointer;font-size:15px;line-height:1}
+.star.on{color:var(--accent-ink);background:var(--accent-soft)}
+.star:hover,.x:hover{color:var(--ink);background:var(--hover)}
+.add-inline{display:flex;gap:8px}
+.sweep li{justify-content:flex-start}
+.sweep li.done span>a,.sweep li.done span>b{text-decoration:line-through;color:var(--muted)}
+.tick{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line2);background:var(--raised);color:var(--on-accent);cursor:pointer;font-size:13px;font-weight:700;flex:none;display:grid;place-items:center}
+.tick[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.digest{white-space:pre-wrap;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0;color:var(--ink)}
+.cell .flag-list{justify-content:flex-end}

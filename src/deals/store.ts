@@ -206,6 +206,42 @@ export async function newDealDefaults(db: D1Database) {
   };
 }
 
+/** A fresh event with the shop defaults. Used by New event and by Tour radar's "Send to Deal Desk". */
+export function blankDeal(def: Awaited<ReturnType<typeof newDealDefaults>>, over: Partial<Deal> = {}): Deal {
+  return {
+    name: 'New event',
+    artist: '',
+    follows: '',
+    date: '',
+    city: 'Austin, TX',
+    doors: '',
+    set_time: '',
+    lineup: '',
+    age_policy: '21+',
+    venue_name: '',
+    venue_address: '',
+    capacity: 0,
+    venue_terms: '',
+    buyer: '',
+    guarantee: 0,
+    artist_pct: 85,
+    bonus_at: 0,
+    bonus_amount: 0,
+    deposit: 0,
+    ticket_fee_pct: def.ticket_fee_pct,
+    tax_mode: def.tax_mode as Deal['tax_mode'],
+    tax_rate: def.tax_rate,
+    pool_shares: def.pool_shares,
+    tiers: [{ name: 'Tier 1', qty: 100, price: 20, vip: false, sold: 0 }],
+    costs: DEFAULT_COSTS.map((name) => ({ name, budget: 0, actual: 0, paid_by: '', receipt: false })),
+    backers: [defaultPool(0)],
+    comps: 0,
+    venue_owes: 0,
+    notes: '',
+    ...over,
+  } as unknown as Deal;
+}
+
 export const DEFAULT_COSTS = ['Security', 'Door staff', 'Hospitality', 'Promo', 'Support DJs', 'Insurance', 'Wristbands', 'Photo and video', 'Contingency'];
 
 /** Turns a deal back into database columns. */

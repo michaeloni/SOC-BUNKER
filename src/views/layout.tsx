@@ -63,7 +63,7 @@ type NavItem = { key: NavKey; label: string; href: string; soon?: boolean; cap?:
 const NAV: NavItem[] = [
   { key: 'home', label: 'Home', href: '/' },
   { key: 'deal-desk', label: 'Deal Desk', href: '/deals', cap: 'tools' },
-  { key: 'radar', label: 'Tour radar', href: '#', soon: true, cap: 'tools' },
+  { key: 'radar', label: 'Tour radar', href: '/radar', cap: 'tools' },
   { key: 'contacts', label: 'Contacts', href: '#', soon: true, cap: 'tools' },
   { key: 'promo', label: 'Promo kit', href: '#', soon: true, cap: 'tools' },
   { key: 'help', label: 'Help', href: '/help' },

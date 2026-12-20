@@ -1,9 +1,19 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.2.1';
+export const APP_VERSION = '0.3.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.3.0',
+    date: '2026-12-20',
+    items: [
+      'Tour radar: a watchlist of artists and their tour dates, flagged Act now, Coming up, Late, Texas run, SXSW and Changed.',
+      'Send to Deal Desk starts a draft offer from a tour date in one press. Pass and Reopen keep the list clean.',
+      'The weekly manual sweep (AXS, DICE, Posh, Instagram) with ticks that reset every Monday.',
+      'A Monday digest to copy into the group chat.',
+    ],
+  },
   {
     version: '0.2.1',
     date: '2026-12-20',

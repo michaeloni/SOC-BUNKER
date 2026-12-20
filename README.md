@@ -6,7 +6,7 @@ It lives at `bunker.sonsofcrisis.com` and runs on Cloudflare's free plan.
 **Owners: read [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md).** It covers the accounts, costs, backups, rolling back
 a bad update, and handing the app to a developer. Nothing here depends on Claude; Claude is just one way to make changes.
 
-## What's in it today (v0.2.0)
+## What's in it today (v0.3.0)
 
 - App shell in the SOC style: logo and SONSOFCRISIS in the header, sidebar that turns into a top menu on phones, dark by
   default with a light toggle.
@@ -14,6 +14,9 @@ a bad update, and handing the app to a developer. Nothing here depends on Claude
 - Admin phase 1: People (owners and crew), Settings (the shared numbers), Change log, and downloads (JSON and CSV).
 - Deal Desk at `/deals`: offers with live break-even and health checks, settlements, backer deals, offer letter,
   statements and the pool ledger. Math lives in one file, `public/js/dealmath.js`, used by server and browser.
+- Tour radar at `/radar`: watchlist, tour dates with flags (rules in `src/radar/flags.ts`), Send to Deal Desk, the weekly
+  manual sweep and a Monday digest to copy. Dates are added by hand for now; the Ticketmaster/SeatGeek check and the
+  digest email need API keys and an email sender (see Help → Tour radar → The automatic check).
 - Help center at `/help` and a **?** panel on every screen.
 
 Coming next: link tracking and analytics, then admin phase 2 (partner, street team and backer roles, Health, undo from the log).

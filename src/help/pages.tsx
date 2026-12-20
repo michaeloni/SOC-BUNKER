@@ -9,7 +9,7 @@ import { WHATS_NEW } from '../lib/whats-new';
 export type HelpPage = {
   slug: string; // the address after /help/
   title: string;
-  section: 'Start here' | 'Deal Desk' | 'Admin guide' | 'About the app';
+  section: 'Start here' | 'Deal Desk' | 'Tour radar' | 'Contacts' | 'Promo kit' | 'Admin guide' | 'About the app';
   summary: string;
   needs?: Capability; // who can see it (default: everyone signed in)
   body: () => Child;
@@ -338,6 +338,128 @@ export const HELP: HelpPage[] = [
           <li>Caps and minimums move money to or from the pool. Anything left over goes to the pool.</li>
         </ol>
         <p>The app and these pages use one shared copy of the math, so the screen, the letter and the statements always agree.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'tour-radar/weekly-routine',
+    title: 'Your Monday on the Tour radar',
+    section: 'Tour radar',
+    summary: 'The 15-minute weekly routine: add dates, act on the flags, do the sweep, send the digest.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>
+          The Tour radar keeps track of where the artists on our watchlist are playing, and flags the Austin dates we
+          should make an offer on. Do this once a week, ideally Monday morning.
+        </p>
+        <h2>1. Keep the watchlist current</h2>
+        <p>
+          The watchlist is on the right. Type a name and press <b>Add</b>. The star marks a <b>top</b> artist, whose
+          Instagram tour posts you check by hand each week. The × takes someone off the list; their dates stay.
+        </p>
+        <h2>2. Add any new dates</h2>
+        <p>
+          Use <b>Add a date</b> for every show you find: artist, date, city, venue, and where you saw it. Add Texas dates
+          outside Austin too, so the radar can spot a Texas run.
+        </p>
+        <h2>3. Act on the flags</h2>
+        <p>
+          Start with <b>Act now</b>. For each date, check the Agent column. Then either press <b>Send to Deal Desk</b>,
+          which starts a draft offer with the artist and date filled in, or <b>Pass</b>. Both move the date to <em>Sent or
+          passed</em>, and <b>Reopen</b> brings it back.
+        </p>
+        <h2>4. Do the manual sweep</h2>
+        <p>
+          Tick off AXS, DICE, Posh and Instagram as you check them. See <a href="/help/tour-radar/manual-sweep">The manual
+          sweep</a>.
+        </p>
+        <h2>5. Send the digest</h2>
+        <p>
+          Press <b>Digest</b>, then <b>Copy</b>, and paste it into the group chat. It lists what changed, what needs
+          action, and who the agent is.
+        </p>
+        <h2>When a date moves</h2>
+        <p>
+          Open the date, change it and press <b>Save</b>. The radar keeps the old date and shows a <b>Changed</b> flag for two
+          weeks. If a show is called off, press <b>Cancelled</b>.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'tour-radar/flags',
+    title: 'What each flag means',
+    section: 'Tour radar',
+    summary: 'Act now, Coming up, Late, Texas run, SXSW and the rest.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>
+          Weeks are counted from the Monday of this week to the show’s local date. The 6 and 10 week edges come from{' '}
+          <b>Admin → Settings</b>, so an owner can change them.
+        </p>
+        <table>
+          <tbody>
+            <tr><th scope="row">Act now</th><td>Austin date 6 to 10 weeks out. Matches the playbook: add the show at 10 weeks, send the first email by 8.</td></tr>
+            <tr><th scope="row">Coming up</th><td>Austin date 10 to 16 weeks out. It becomes Act now when it enters the window.</td></tr>
+            <tr><th scope="row">Late</th><td>Austin date under 6 weeks out. Only worth chasing if we already know the agent.</td></tr>
+            <tr><th scope="row">Later</th><td>Austin date more than 16 weeks out, or a date outside Texas.</td></tr>
+            <tr><th scope="row">Texas run</th><td>The same artist plays Houston, Dallas or San Antonio within 3 days of the Austin date. Pitch two nights.</td></tr>
+            <tr><th scope="row">Texas only</th><td>A Texas date with no Austin stop. Kept for the Texas expansion.</td></tr>
+            <tr><th scope="row">Changed</th><td>The date or venue was edited in the last 14 days.</td></tr>
+            <tr><th scope="row">SXSW</th><td>An Austin date during SXSW. The dates are in Admin → Settings.</td></tr>
+            <tr><th scope="row">Cancelled</th><td>Someone marked the show as cancelled.</td></tr>
+          </tbody>
+        </table>
+      </>
+    ),
+  },
+  {
+    slug: 'tour-radar/manual-sweep',
+    title: 'The manual sweep',
+    section: 'Tour radar',
+    summary: 'Checking AXS, DICE, Posh and Instagram by hand, about 10 minutes a week.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>
+          Ticketmaster and SeatGeek have free data feeds. AXS, DICE and Posh don’t, and a lot of this scene sells there, so
+          someone checks them by hand once a week.
+        </p>
+        <ul>
+          <li><b>AXS</b>: AEG shows, like United Heritage Hall. Search each top artist, or browse Austin.</li>
+          <li><b>DICE</b>: set the city to Austin and scan rap, hip-hop and electronic.</li>
+          <li><b>Posh</b>: Austin parties and afterparties, which also shows who else is throwing after shows.</li>
+          <li><b>Instagram</b>: the tour posts of every artist marked with a star.</li>
+        </ul>
+        <p>
+          Add anything new with <b>Add a date</b>, then tick the box. Ticks reset every Monday and show who did them. Press
+          a tick again to undo it.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'tour-radar/automatic-check',
+    title: 'The automatic check (coming)',
+    section: 'Tour radar',
+    summary: 'How the Monday Ticketmaster and SeatGeek check and the digest email will work.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>
+          Today every date is added by hand. The plan is a scheduled job that runs every Monday at 9 AM Central and asks
+          Ticketmaster and SeatGeek for each watchlist artist’s upcoming US dates. New dates land on the radar, moved dates
+          get the Changed flag, and the digest goes out by email.
+        </p>
+        <p>To switch it on, an owner needs to:</p>
+        <ol>
+          <li>Get a free Ticketmaster developer key and a SeatGeek client ID.</li>
+          <li>Set up an email sender for the digest.</li>
+          <li>Confirm each watchlist artist’s Ticketmaster and SeatGeek match, so “Lucy” doesn’t match every Lucy.</li>
+        </ol>
+        <p>Nothing about how you use the radar changes. Dates you add by hand stay alongside the automatic ones.</p>
       </>
     ),
   },
