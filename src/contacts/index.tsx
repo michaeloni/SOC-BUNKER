@@ -840,7 +840,7 @@ contacts.get('/:id{[0-9]+}', async (c) => {
             <ContactForm x={x} action={`/contacts/${x.id}/save`} submit="Save" />
           </Card>
           <form method="post" action={`/contacts/${x.id}/archive`}>
-            <button class="btn ghost sm" data-confirm={x.archived ? undefined : `Archive ${x.name}? Their history stays and you can bring them back.`}>
+            <button class="btn ghost sm" data-confirm={x.archived ? undefined : `Archive ${x.name}? Their history stays and you can bring them back.`} data-confirm-ok="Archive">
               {x.archived ? 'Bring back from the archive' : 'Archive this contact'}
             </button>
           </form>

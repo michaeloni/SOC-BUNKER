@@ -2,7 +2,7 @@
 
 For Michael and Josh, for when Claude isn't around. Plain steps, no jargon where it can be avoided.
 
-Last updated: Dec 20, 2026 (v0.1.0).
+Last updated: Dec 20, 2026 (v0.6.1).
 
 ---
 
@@ -13,12 +13,28 @@ Last updated: Dec 20, 2026 (v0.1.0).
 | GitHub repo `SOC-BUNKER` | All the code, its history, and these docs. Never holds event or money data. | Michael (move to the SONSOFCRISIS INC org any time: repo Settings → Transfer) | $0 |
 | Cloudflare account | Runs the app, the database and the login wall | Michael, with Josh added as a member | $0 on the free plan |
 | Worker `soc-bunker` | The app itself | in Cloudflare | $0 up to 100,000 requests a day |
-| D1 database `soc-bunker` | All app data: people, settings, change log, and later events and money | in Cloudflare | $0 up to 5 GB |
+| D1 database `soc-bunker` | All app data: people, settings, change log, events and money, tour dates, contacts, promo kits | in Cloudflare | $0 up to 5 GB |
 | Cloudflare Access (Zero Trust) | The login wall in front of the app (Google or emailed code) | in Cloudflare | $0 up to 50 people; about $7 per person a month past that |
 | `bunker.sonsofcrisis.com` | The app's address | DNS for sonsofcrisis.com | $0 extra |
 
 Secrets (ticket data keys, the email sender key) will live in Cloudflare's secret settings for the Worker, never in the
 code or the database. None exist yet.
+
+### The tools
+
+| Tool | Address | What it's for | Needs anything from you? |
+| --- | --- | --- | --- |
+| Deal Desk | `/deals` | Offers, settlements, backers, offer letters and statements, the pool ledger | No |
+| Tour radar | `/radar` | Watchlist, tour dates with flags, send a date to the Deal Desk, the Monday digest | The automatic weekly check and the digest email need a Ticketmaster key, a SeatGeek key and an email sender (Resend). Until then, add dates by hand and copy the digest. |
+| Contacts | `/contacts` | Agents, venues, promoters, crew; follow-ups and who covers which artist | No |
+| Promo kit | `/promo` | Per show: tracked links and QR codes, flyer checks, captions, timeline, street team, budget | Counting clicks on `?from=` links needs link tracking on sonsofcrisis.com (next build). |
+| Admin | `/admin` | People, settings, change log, backups | No |
+
+Every screen has a **?** button that explains it, and Help has a full guide for each tool. Owners change the shared
+numbers (deal defaults, how long before a contact counts as gone quiet, the promo budget split) in Admin → Settings.
+
+Saving happens in the background: the page doesn't reload, messages pop up at the bottom, and anything that deletes or
+locks asks first in an in-app box. If JavaScript is off, everything still works the old way (full page loads).
 
 ## 2. How the app keeps people out
 
@@ -137,5 +153,9 @@ It's a standard Cloudflare Worker using Hono, TypeScript and SQLite (D1). Nothin
 - `src/index.tsx`: routes and security headers.
 - `src/lib/auth.ts`: sign-in checks. `src/lib/roles.ts`: who can do what.
 - `src/admin/`: the admin screens. `src/help/pages.tsx`: help pages.
+- `src/deals/`, `src/radar/`, `src/contacts/`, `src/promo/`: one folder per tool. Tour radar's flag rules are in
+  `src/radar/flags.ts`; the promo timeline, captions and flyer specs are in `src/promo/content.ts`.
+- `public/js/app.js`: saving in place, pop-ups, the confirm box, copy buttons. `public/js/vendor/idiomorph.js` is the
+  small open-source library that updates only the changed part of a page.
 - `migrations/`: the database's shape, one numbered file per change.
 - `src/lib/whats-new.ts`: the What's new list shown in Help.

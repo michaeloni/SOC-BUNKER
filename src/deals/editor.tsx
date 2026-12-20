@@ -693,17 +693,17 @@ export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock:
             </button>
           )}
           {d.status === 'draft' || d.status === 'sent' ? (
-            <button class="btn" type="submit" formaction={`/deals/${d.id}/lock`} data-confirm="Lock the offer? The deal terms freeze, and the pool’s money in is recorded in the ledger.">
+            <button class="btn" type="submit" formaction={`/deals/${d.id}/lock`} data-confirm="Lock the offer? The deal terms freeze, and the pool’s money in is recorded in the ledger." data-confirm-ok="Lock offer">
               Lock offer
             </button>
           ) : null}
           {d.status === 'locked' && (
             <>
-              <button class="btn" type="submit" formaction={`/deals/${d.id}/settle`} data-confirm="Lock the settlement? The numbers freeze and the pool’s payout goes into the ledger.">
+              <button class="btn" type="submit" formaction={`/deals/${d.id}/settle`} data-confirm="Lock the settlement? The numbers freeze and the pool’s payout goes into the ledger." data-confirm-ok="Lock settlement">
                 Lock settlement
               </button>
               {canUnlock && (
-                <button class="btn ghost" type="submit" formaction={`/deals/${d.id}/unlock`} data-confirm="Unlock the offer? The ledger gets a matching reversal.">
+                <button class="btn ghost" type="submit" formaction={`/deals/${d.id}/unlock`} data-confirm="Unlock the offer? The ledger gets a matching reversal." data-confirm-ok="Unlock">
                   Unlock offer
                 </button>
               )}
@@ -715,7 +715,7 @@ export function Editor({ d, view, canUnlock }: { d: Deal; view: View; canUnlock:
                 Statements
               </a>
               {canUnlock && (
-                <button class="btn ghost" type="submit" formaction={`/deals/${d.id}/reopen`} data-confirm="Reopen the settlement? The pool payout is reversed in the ledger until you lock it again.">
+                <button class="btn ghost" type="submit" formaction={`/deals/${d.id}/reopen`} data-confirm-ok="Reopen" data-confirm="Reopen the settlement? The pool payout is reversed in the ledger until you lock it again.">
                   Reopen settlement
                 </button>
               )}

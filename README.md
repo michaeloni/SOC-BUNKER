@@ -6,7 +6,7 @@ It lives at `bunker.sonsofcrisis.com` and runs on Cloudflare's free plan.
 **Owners: read [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md).** It covers the accounts, costs, backups, rolling back
 a bad update, and handing the app to a developer. Nothing here depends on Claude; Claude is just one way to make changes.
 
-## What's in it today (v0.5.0)
+## What's in it today (v0.6.1)
 
 - App shell in the SOC style: logo and SONSOFCRISIS in the header, sidebar that turns into a top menu on phones, dark by
   default with a light toggle.

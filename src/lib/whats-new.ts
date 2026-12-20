@@ -1,9 +1,20 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.6.0';
+export const APP_VERSION = '0.6.1';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.6.1',
+    date: '2026-12-20',
+    items: [
+      'Questions like “Delete this event?” now open a box in the BUNKER look instead of the browser’s pop-up.',
+      'Leaving the Deal Desk with unsaved changes asks first in the same box, and a failed save keeps the warning on.',
+      'Tour radar keeps your filter after Pass, Cancel or adding a date. On Sundays the digest covers the coming week.',
+      'Promo kit: the ticket link shows on the Links tab, two shows can’t share a short name, and past shows say so.',
+      'Turning someone off in Admin asks first. Bigger tick boxes and buttons on phones.',
+    ],
+  },
   {
     version: '0.6.0',
     date: '2026-12-20',

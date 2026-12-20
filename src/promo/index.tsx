@@ -63,6 +63,21 @@ async function linkBase(db: D1Database) {
   return s?.value || 'https://sonsofcrisis.com/';
 }
 
+/** Another live event already using this short name, if any. */
+async function slugOwner(db: D1Database, slug: string, eventId: number) {
+  if (!slug) return null;
+  return db
+    .prepare(`SELECT e.id, e.name FROM promo p JOIN events e ON e.id = p.event_id WHERE p.slug = ? AND p.event_id != ? AND e.status != 'cancelled' LIMIT 1`)
+    .bind(slug, eventId)
+    .first<{ id: number; name: string }>();
+}
+/** The short name to start with: mmmdd, or mmmdd-yy when another event already has it (a show on the same date next year). */
+async function freeSlug(db: D1Database, slug: string, date: string, eventId: number) {
+  if (!slug || !(await slugOwner(db, slug, eventId))) return slug;
+  const alt = `${slug}-${date.slice(2, 4)}`;
+  return (await slugOwner(db, alt, eventId)) ? '' : alt;
+}
+
 async function load(c: Context<AppEnv>) {
   const id = Number(c.req.param('id'));
   const e = await c.env.DB
@@ -76,7 +91,7 @@ async function load(c: Context<AppEnv>) {
     const pick = (k: string, d: number) => (Number.isFinite(set[k]) ? set[k]! : d);
     await c.env.DB
       .prepare('INSERT OR IGNORE INTO promo (event_id, slug, budget, social_pct, print_pct) VALUES (?, ?, ?, ?, ?)')
-      .bind(id, defaultSlug(e.date), pick('promo.default_budget', 300), pick('promo.social_pct', 50), pick('promo.print_pct', 30))
+      .bind(id, await freeSlug(c.env.DB, defaultSlug(e.date), e.date, id), pick('promo.default_budget', 300), pick('promo.social_pct', 50), pick('promo.print_pct', 30))
       .run();
     p = (await c.env.DB.prepare('SELECT * FROM promo WHERE event_id = ?').bind(id).first<Promo>())!;
   }
@@ -138,7 +153,7 @@ promo.get('/', async (c) => {
                 <p>{[r.date && fmtDate(r.date), r.venue_name].filter(Boolean).join(' · ') || 'No date or venue yet'}</p>
                 <div class="deal-card-num">
                   <small>Next step</small>
-                  <span class="small">{next && r.date ? `${next.title}, ${fmtDate(addDays(r.date, next.offset))}` : r.date ? 'All done' : 'Set a date'}</span>
+                  <span class="small">{!r.date ? 'Set a date' : addDays(r.date, 1) < today ? 'Past show' : next ? `${next.title}, ${fmtDate(addDays(r.date, next.offset))}` : 'All done'}</span>
                 </div>
               </a>
             );
@@ -265,6 +280,20 @@ promo.get('/:id{[0-9]+}', async (c) => {
                 <p class="neg">Set a short name on the Show tab first.</p>
               )}
             </Card>
+            <Card title="Where tickets are sold" class="mt">
+              {p.ticket_url ? (
+                <>
+                  <CopyRow id="ticket-link" value={p.ticket_url} label="Ticket link" />
+                  <p class="hint mt">
+                    The event page sends people here. Post the event link above, not this one, so we can see where buyers came from.
+                  </p>
+                </>
+              ) : (
+                <p class="neg">
+                  No ticket link yet. Add it on the <a href={`/promo/${e.id}`}>Show tab</a> so the event page can send people to buy.
+                </p>
+              )}
+            </Card>
             {slug && (
               <div class="tbox mt">
                 <table class="stack-mobile link-table">
@@ -377,6 +406,12 @@ promo.get('/:id{[0-9]+}', async (c) => {
         return (
           <>
             {draft && <div class="flash flash-info">Draft: this show isn’t announced yet. Don’t post until it is.</div>}
+            {!p.ticket_url && (
+              <div class="flash flash-info">
+                No ticket link yet. The captions point to the event page, which needs the ticket link to send people on. Add it on
+                the <a href={`/promo/${e.id}`}>Show tab</a>.
+              </div>
+            )}
             <div class="caption-grid">
               {captions(e, (t) => link(t) || '[link]').map((cap) => (
                 <Card title={cap.title} class="caption-card" action={draft ? <span class="pill p-hold">Draft</span> : undefined}>
@@ -620,7 +655,12 @@ promo.post('/:id{[0-9]+}/save', async (c) => {
       flash(c, 'err', 'The short name can only use lowercase letters, numbers and dashes.', { field: 'slug' });
       return c.redirect(back(e.id, tab), 303);
     }
-    next.slug = slug || defaultSlug(e.date);
+    next.slug = slug || (await freeSlug(c.env.DB, defaultSlug(e.date), e.date, e.id));
+    const owner = await slugOwner(c.env.DB, next.slug, e.id);
+    if (owner) {
+      flash(c, 'err', `${next.slug} is already the short name for ${owner.name}. Pick another, like ${next.slug}-${e.date.slice(2, 4) || '2'}.`, { field: 'slug' });
+      return c.redirect(back(e.id, tab), 303);
+    }
     const t = str(f, 'ticket_url', 500);
     next.ticket_url = /^https?:\/\//i.test(t) ? t : '';
     next.partners = str(f, 'partners', 500)

@@ -62,14 +62,92 @@
     flashBtn(b);
   };
 
-  // Buttons that ask first (capture, so it runs before anything else).
+  // ---------- Asking first ----------
+  // A styled box in place of the browser's confirm(). data-confirm holds the question, and
+  // whatever follows the first "? " becomes the line under it. data-confirm-ok names the
+  // button; data-danger makes it red. Without <dialog> support we fall back to confirm().
+  function ask({ title, text = '', ok = 'OK', cancel = 'Cancel', danger = false }) {
+    if (typeof HTMLDialogElement !== 'function') return Promise.resolve(window.confirm([title, text].filter(Boolean).join(' ')));
+    return new Promise((resolve) => {
+      const d = document.createElement('dialog');
+      d.className = 'confirm';
+      d.setAttribute('aria-labelledby', 'confirm-title');
+      d.innerHTML = `<h2 id="confirm-title"></h2><p></p><div class="confirm-btns"><button type="button" class="btn" data-no></button><button type="button" class="btn ${danger ? 'danger-solid' : 'pri'}" data-yes></button></div>`;
+      d.querySelector('h2').textContent = title;
+      const p = d.querySelector('p');
+      if (text) p.textContent = text;
+      else p.remove();
+      d.querySelector('[data-no]').textContent = cancel;
+      d.querySelector('[data-yes]').textContent = ok;
+      let settled = false;
+      const end = (v) => {
+        if (settled) return;
+        settled = true;
+        if (d.open) d.close();
+        d.remove();
+        resolve(v);
+      };
+      const finish = (v) => {
+        if (settled || d.classList.contains('out')) return;
+        d.classList.add('out');
+        setTimeout(() => end(v), calm.matches ? 0 : 140);
+      };
+      d.addEventListener('click', (e) => {
+        if (e.target.closest('[data-yes]')) finish(true);
+        else if (e.target.closest('[data-no]') || e.target === d) finish(false);
+      });
+      d.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        finish(false);
+      });
+      // If the browser closes it some other way, treat that as Cancel.
+      d.addEventListener('close', () => end(false));
+      document.body.appendChild(d);
+      d.showModal();
+      d.querySelector(danger ? '[data-no]' : '[data-yes]').focus();
+    });
+  }
+  window.socAsk = ask;
+
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-confirm]');
-    if (b && !window.confirm(b.dataset.confirm)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+    if (!b) return;
+    if (b.dataset.confirmed) {
+      delete b.dataset.confirmed;
+      return;
     }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const q = b.dataset.confirm;
+    const cut = q.indexOf('? ');
+    ask({
+      title: cut > -1 ? q.slice(0, cut + 1) : q,
+      text: cut > -1 ? q.slice(cut + 2) : '',
+      ok: b.dataset.confirmOk || 'OK',
+      danger: b.hasAttribute('data-danger'),
+    }).then((yes) => {
+      if (!yes || !b.isConnected) return;
+      b.dataset.confirmed = '1';
+      b.click();
+    });
   }, true);
+
+  // Leaving a page with unsaved changes (the Deal Desk marks <html data-dirty>) by a link in the
+  // app asks first in the same box. Closing the tab still gets the browser's own warning.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || !root.dataset.dirty || e.defaultPrevented || a.target || a.hasAttribute('download')) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    const to = new URL(a.href, location.href);
+    if (to.origin !== location.origin || (to.pathname === location.pathname && to.search === location.search)) return;
+    if (a.hasAttribute('data-view-tab')) return;
+    e.preventDefault();
+    ask({ title: 'Leave without saving?', text: 'Your changes on this page aren’t saved yet.', ok: 'Leave', cancel: 'Stay', danger: true }).then((yes) => {
+      if (!yes) return;
+      delete root.dataset.dirty;
+      location.assign(to.href);
+    });
+  });
 
   document.addEventListener('click', (e) => {
     const t = e.target;
@@ -226,16 +304,18 @@
   document.addEventListener('submit', async (e) => {
     const form = e.target;
     if (e.defaultPrevented || !(form instanceof HTMLFormElement)) return;
-    if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
-    if (form.hasAttribute('data-full') || form.target || !canMorph()) return;
-    const action = new URL(form.getAttribute('action') || location.href, location.href);
+    // A button can send the form somewhere else (formaction), as the Deal Desk's Lock buttons do.
+    const btn = e.submitter;
+    const method = (btn?.getAttribute('formmethod') || form.getAttribute('method') || 'get').toLowerCase();
+    if (method !== 'post') return;
+    if (form.hasAttribute('data-full') || form.target || btn?.getAttribute('formtarget') || !canMorph()) return;
+    const action = new URL(btn?.getAttribute('formaction') || form.getAttribute('action') || location.href, location.href);
     if (action.origin !== location.origin) return;
     e.preventDefault();
     if (sending.has(form)) return;
     const inToast = form.closest('.toast');
     if (inToast) dismiss(inToast);
 
-    const btn = e.submitter;
     let body;
     try {
       body = new FormData(form, btn);
@@ -257,6 +337,7 @@
       res = await fetch(action, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } });
     } catch {
       done();
+      form.dispatchEvent(new CustomEvent('soc:save-failed', { bubbles: true }));
       toast('err', 'Couldn’t save. Check your signal and try again. What you typed is still here.');
       return;
     }
@@ -264,6 +345,7 @@
     if (!res.ok || !type.includes('text/html')) {
       done();
       if (res.ok) return location.assign(res.url);
+      form.dispatchEvent(new CustomEvent('soc:save-failed', { bubbles: true }));
       toast('err', res.status === 403
         ? 'That didn’t save: you may have been signed out. Reload the page and try again.'
         : `That didn’t save (error ${res.status}). Try again, or reload the page.`);
@@ -295,6 +377,7 @@
     if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     done();
     if (banner) fromBanner(banner, form);
+    if (banner && banner.dataset.toast === 'err') form.dispatchEvent(new CustomEvent('soc:save-failed', { bubbles: true }));
     document.dispatchEvent(new CustomEvent('soc:updated'));
   });
 

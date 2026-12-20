@@ -144,7 +144,13 @@ app.get('/', async (c) => {
               </form>
               {p.id !== me.id && (
                 <form method="post" action={`/admin/people/${p.id}/${p.active ? 'off' : 'on'}`}>
-                  <button class={`btn ${p.active ? 'danger' : ''}`} type="submit">
+                  <button
+                    class={`btn ${p.active ? 'danger' : ''}`}
+                    type="submit"
+                    data-confirm={p.active ? `Turn off ${p.name || p.email}? They can’t sign in until an owner turns them back on. Their history stays.` : undefined}
+                    data-confirm-ok="Turn off"
+                    data-danger={p.active ? true : undefined}
+                  >
                     {p.active ? 'Turn off' : 'Turn back on'}
                   </button>
                 </form>

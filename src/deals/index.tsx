@@ -323,7 +323,7 @@ deals.get('/:id{[0-9]+}', async (c) => {
           <summary>Delete this event</summary>
           <form method="post" action={`/deals/${d.id}/delete`} class="btns mt">
             <p class="faint">Only drafts can be deleted. The change log keeps a note that it existed.</p>
-            <button class="btn danger" type="submit" data-confirm="Delete this event? This can’t be undone.">
+            <button class="btn danger" type="submit" data-confirm="Delete this event? This can’t be undone." data-confirm-ok="Delete" data-danger>
               Delete event
             </button>
           </form>

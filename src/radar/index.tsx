@@ -16,6 +16,7 @@ import {
   SOURCES,
   SOURCE_LABEL,
   SWEEP_SOURCES,
+  addDays,
   flagsFor,
   mondayOf,
   todayCentral,
@@ -377,7 +378,7 @@ radar.get('/', async (c) => {
                       >
                         ★
                       </button>
-                      <button class="x" formaction={`/radar/artists/${a.id}/remove`} data-confirm={`Take ${a.name} off the watchlist? Their dates stay.`} aria-label={`Remove ${a.name}`}>
+                      <button class="x" formaction={`/radar/artists/${a.id}/remove`} data-confirm={`Take ${a.name} off the watchlist? Their dates stay.`} data-confirm-ok="Remove" aria-label={`Remove ${a.name}`}>
                         ×
                       </button>
                     </form>
@@ -436,26 +437,38 @@ radar.get('/', async (c) => {
 
 // ---------- Watchlist ----------
 
+/** After an action on the radar list, go back to it with the same filter on. */
+function backToRadar(c: Context<AppEnv>) {
+  try {
+    const r = new URL(c.req.header('referer') ?? '');
+    if (r.origin === new URL(c.req.url).origin && r.pathname === '/radar') {
+      const show = r.searchParams.get('show');
+      return show && /^[a-z]+$/.test(show) ? `/radar?show=${show}` : '/radar';
+    }
+  } catch {}
+  return '/radar';
+}
+
 radar.post('/artists', async (c) => {
   const f = await c.req.formData();
   const name = str(f, 'name', 80);
-  if (!name) return c.redirect('/radar', 303);
+  if (!name) return c.redirect(backToRadar(c), 303);
   const existing = await c.env.DB.prepare('SELECT id, active FROM radar_artists WHERE name = ? COLLATE NOCASE').bind(name).first<{ id: number; active: number }>();
   if (existing) {
     if (!existing.active) await c.env.DB.prepare('UPDATE radar_artists SET active = 1 WHERE id = ?').bind(existing.id).run();
     flash(c, 'ok', existing.active ? `${name} is already on the watchlist.` : `${name} is back on the watchlist.`);
-    return c.redirect('/radar', 303);
+    return c.redirect(backToRadar(c), 303);
   }
   const r = await c.env.DB.prepare('INSERT INTO radar_artists (name, created_by) VALUES (?, ?)').bind(name, who(c)).run();
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'artist', entityId: r.meta.last_row_id, action: 'create', summary: `Added ${name} to the watchlist` }).run();
   flash(c, 'ok', `Added ${name}.`);
-  return c.redirect('/radar', 303);
+  return c.redirect(backToRadar(c), 303);
 });
 
 radar.post('/artists/:id{[0-9]+}/top', async (c) => {
   const id = Number(c.req.param('id'));
   await c.env.DB.prepare('UPDATE radar_artists SET top = 1 - top WHERE id = ?').bind(id).run();
-  return c.redirect('/radar', 303);
+  return c.redirect(backToRadar(c), 303);
 });
 
 radar.post('/artists/:id{[0-9]+}/remove', async (c) => {
@@ -463,11 +476,11 @@ radar.post('/artists/:id{[0-9]+}/remove', async (c) => {
   const a = await c.env.DB.prepare('SELECT name FROM radar_artists WHERE id = ?').bind(id).first<{ name: string }>();
   if (!a) return c.notFound();
   await c.env.DB.batch([
-    c.env.DB.prepare('UPDATE radar_artists SET active = 0, top = 0 WHERE id = ?').bind(id),
+    c.env.DB.prepare('UPDATE radar_artists SET active = 0 WHERE id = ?').bind(id),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'artist', entityId: id, action: 'disable', summary: `Took ${a.name} off the watchlist` }),
   ]);
   flash(c, 'ok', `${a.name} is off the watchlist.`, { undo: { action: '/radar/artists', fields: { name: a.name } } });
-  return c.redirect('/radar', 303);
+  return c.redirect(backToRadar(c), 303);
 });
 
 /** The real starting point from our notes: Lucy Bedroque, 2hollis and Conceal, plus the 2hollis Austin date. */
@@ -530,7 +543,7 @@ radar.post('/dates', async (c) => {
     .run();
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'tour_date', entityId: r.meta.last_row_id, action: 'create', summary: `${a.name}, ${d.city} ${d.date}` }).run();
   flash(c, 'ok', `Added ${a.name} in ${d.city}.`);
-  return c.redirect('/radar', 303);
+  return c.redirect(backToRadar(c), 303);
 });
 
 async function getDate(c: Context<AppEnv>): Promise<RadarDate | null> {
@@ -604,7 +617,7 @@ radar.get('/dates/:id{[0-9]+}', async (c) => {
                 <button class="btn" formaction={`/radar/dates/${d.id}/pass`}>
                   Pass
                 </button>
-                <button class="btn ghost" formaction={`/radar/dates/${d.id}/cancel`} data-confirm="Mark this show as cancelled?">
+                <button class="btn ghost" formaction={`/radar/dates/${d.id}/cancel`} data-confirm="Mark this show as cancelled? It moves to Sent or passed, and you can reopen it." data-confirm-ok="Mark cancelled">
                   Cancelled
                 </button>
               </>
@@ -681,7 +694,7 @@ radar.get('/dates/:id{[0-9]+}', async (c) => {
             </div>
           </form>
           <form method="post" action={`/radar/dates/${d.id}/delete`} class="mt">
-            <button class="btn ghost sm" data-confirm="Delete this date? Use this for mistakes; use Pass for shows we’re skipping.">
+            <button class="btn ghost sm" data-confirm="Delete this date? This can’t be undone. Use it for mistakes; use Pass for shows we’re skipping." data-confirm-ok="Delete" data-danger>
               Delete this date
             </button>
           </form>
@@ -729,7 +742,7 @@ async function setStatus(c: Context<AppEnv>, status: RadarDate['status'], summar
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'tour_date', entityId: d.id, action: status, summary: `${d.artist}, ${d.city} ${d.date}: ${summary}` }),
   ]);
   flash(c, 'ok', msg, status === 'open' ? {} : { undo: { action: `/radar/dates/${d.id}/reopen` } });
-  return c.redirect(c.req.header('referer')?.includes(`/radar/dates/${d.id}`) ? `/radar/dates/${d.id}` : '/radar', 303);
+  return c.redirect(c.req.header('referer')?.includes(`/radar/dates/${d.id}`) ? `/radar/dates/${d.id}` : backToRadar(c), 303);
 }
 
 radar.post('/dates/:id{[0-9]+}/pass', (c) => setStatus(c, 'passed', 'passed', 'Passed. Find it under Sent or passed.'));
@@ -775,17 +788,20 @@ radar.post('/dates/:id{[0-9]+}/delete', async (c) => {
 radar.post('/sweep', async (c) => {
   const f = await c.req.formData();
   const source = str(f, 'source', 20);
-  if (!SWEEP_SOURCES.some((s) => s.key === source)) return c.redirect('/radar', 303);
+  if (!SWEEP_SOURCES.some((s) => s.key === source)) return c.redirect(backToRadar(c), 303);
   const week = mondayOf(todayCentral());
   const had = await c.env.DB.prepare('SELECT 1 FROM radar_sweeps WHERE week = ? AND source = ?').bind(week, source).first();
   if (had) await c.env.DB.prepare('DELETE FROM radar_sweeps WHERE week = ? AND source = ?').bind(week, source).run();
   else await c.env.DB.prepare('INSERT INTO radar_sweeps (week, source, done_by) VALUES (?, ?, ?)').bind(week, source, who(c)).run();
-  return c.redirect('/radar', 303);
+  return c.redirect(backToRadar(c), 303);
 });
 
 // ---------- Monday digest ----------
 
-export function digestText(today: string, rows: { d: RadarDate; flags: FlagKey[] }[], cover: Awaited<ReturnType<typeof coverage>>, sweepDone: number): string {
+/** The day the digest is written for: on a Sunday it looks at the week starting tomorrow. */
+export const digestDay = (today: string) => (new Date(`${today}T12:00:00Z`).getUTCDay() === 0 ? addDays(today, 1) : today);
+
+export function digestText(today: string, rows: { d: RadarDate; flags: FlagKey[] }[], cover: Awaited<ReturnType<typeof coverage>>, sweepDone: number, sweepLabel = 'Manual sweep'): string {
   const line = ({ d }: { d: RadarDate }) => {
     const agent = cover.get(d.artist.toLowerCase());
     return `• ${d.artist}, ${fmtDate(d.date)}, ${d.venue || 'venue TBA'} (${d.city})${agent ? `, agent: ${agent.name}${agent.unconfirmed ? ' (unconfirmed)' : ''}` : ', agent unknown'}`;
@@ -805,7 +821,7 @@ export function digestText(today: string, rows: { d: RadarDate; flags: FlagKey[]
     sect('TEXAS, NO AUSTIN STOP', open.filter((x) => x.flags.includes('texas-only'))),
   ].filter((s, i) => i < 2 || s);
   if (out.length === 2) out.push('No new dates this week.\n');
-  out.push(`Manual sweep: ${sweepDone}/${SWEEP_SOURCES.length} done.`);
+  out.push(`${sweepLabel}: ${sweepDone}/${SWEEP_SOURCES.length} done.`);
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
@@ -818,8 +834,9 @@ radar.get('/digest', async (c) => {
     coverage(db),
     db.prepare('SELECT COUNT(*) AS n FROM radar_sweeps WHERE week = ?').bind(mondayOf(today)).first<{ n: number }>(),
   ]);
-  const rows = dates.map((d) => ({ d, flags: flagsFor(d, dates, today, rules) }));
-  const text = digestText(today, rows, cover, sweeps?.n ?? 0);
+  const day = digestDay(today);
+  const rows = dates.map((d) => ({ d, flags: flagsFor(d, dates, day, rules) }));
+  const text = digestText(day, rows, cover, sweeps?.n ?? 0, day === today ? 'Manual sweep' : 'Manual sweep, week just ending');
   return render(
     c,
     {

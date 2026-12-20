@@ -46,6 +46,11 @@ export const HELP: HelpPage[] = [
           drops, nothing you typed is lost: try again once you’re back online. Some messages have an <b>Undo</b> button,
           for example after removing a link or archiving a contact.
         </p>
+        <p>
+          Anything that deletes, locks or turns someone off asks first in a box in the middle of the screen. Press the
+          button to go ahead, or Cancel, Esc or tap outside the box to back out. Leaving the Deal Desk with unsaved changes
+          asks the same way.
+        </p>
         <h2>Dark and light</h2>
         <p>The app is dark by default. Switch with the sun or moon button at the bottom of the menu, next to your name. It remembers your choice.</p>
       </>

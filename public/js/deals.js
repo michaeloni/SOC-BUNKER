@@ -234,21 +234,26 @@ function init(form) {
   });
 
   // ---------- Unsaved changes ----------
-  let dirty = false;
+  // <html data-dirty> tells app.js to ask before a link leaves the page.
+  const root = document.documentElement;
   const note = $('[data-dirty-note]');
+  function markDirty() {
+    if (root.dataset.dirty) return;
+    root.dataset.dirty = '1';
+    if (note) note.textContent = 'Unsaved changes';
+    $('[data-savebar]')?.classList.add('dirty');
+  }
   function changed() {
     draw();
-    if (!dirty) {
-      dirty = true;
-      if (note) note.textContent = 'Unsaved changes';
-      $('[data-savebar]')?.classList.add('dirty');
-    }
+    markDirty();
   }
   form.addEventListener('input', changed);
   form.addEventListener('change', changed);
-  form.addEventListener('submit', () => (dirty = false));
+  form.addEventListener('submit', () => delete root.dataset.dirty);
+  // The save didn't go through (no signal, or the server said no): the changes are still unsaved.
+  form.addEventListener('soc:save-failed', markDirty);
   window.addEventListener('beforeunload', (e) => {
-    if (dirty) e.preventDefault();
+    if (root.dataset.dirty) e.preventDefault();
   });
 
   draw();
