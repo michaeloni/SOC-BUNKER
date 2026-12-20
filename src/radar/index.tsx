@@ -236,7 +236,7 @@ radar.get('/', async (c) => {
                     return (
                       <tr class={d.status !== 'open' ? 'is-done' : undefined}>
                         <td data-label="Date"><div class="cell">
-                          <a href={`/radar/dates/${d.id}`} class="strong">
+                          <a href={`/radar/dates/${d.id}`} class="strong nowrap">
                             {fmtDate(d.date)}
                           </a>
                           <small class="faint block">
@@ -253,18 +253,24 @@ radar.get('/', async (c) => {
                           </small>
                         </div></td>
                         <td data-label="Flags"><div class="cell">
-                          <Flags flags={flags} />
-                          {d.status === 'pipeline' && (
-                            <a class="pill p-ok" href={d.event_id ? `/deals/${d.event_id}` : '/deals'}>
-                              In Deal Desk
-                            </a>
-                          )}
-                          {d.status === 'passed' && <span class="pill p-out">Passed</span>}
+                          <span class="flag-stack">
+                            {flags.map((f) => (
+                              <span class={`pill ${FLAG_INFO[f].pill}`} title={FLAG_INFO[f].text}>
+                                {FLAG_INFO[f].label}
+                              </span>
+                            ))}
+                            {d.status === 'pipeline' && (
+                              <a class="pill p-ok" href={d.event_id ? `/deals/${d.event_id}` : '/deals'}>
+                                In Deal Desk
+                              </a>
+                            )}
+                            {d.status === 'passed' && <span class="pill p-out">Passed</span>}
+                          </span>
                         </div></td>
                         <td data-label="Agent"><div class="cell">
                           {agent ? (
                             <>
-                              <a href={`/contacts/${agent.id}`}>{agent.name}</a>
+                              <a href={`/contacts/${agent.id}`} class="nowrap">{agent.name}</a>
                               {agent.unconfirmed ? <small class="faint block">unconfirmed</small> : null}
                             </>
                           ) : (
@@ -574,21 +580,33 @@ radar.get('/dates/:id{[0-9]+}', async (c) => {
       </p>
       <FlashBanner flash={takeFlash(c)} />
       <div class="bento">
-        <Card title="Where it stands" class="span-5">
+        <Card title="Where it stands" class="span-5 fit">
           <div class="big">{fmtDate(d.date)}</div>
-          <p class="mt">
-            <Flags flags={flags} />
+          <p class="stand-status">
+            {d.status === 'pipeline' ? (
+              <a class="pill p-ok" href={d.event_id ? `/deals/${d.event_id}` : '/deals'}>
+                In Deal Desk
+              </a>
+            ) : d.status === 'passed' ? (
+              <span class="pill p-out">Passed</span>
+            ) : d.status === 'cancelled' ? (
+              <span class="pill p-bad">Cancelled</span>
+            ) : (
+              <Flags flags={flags.slice(0, 1)} />
+            )}
           </p>
-          <ul class="checks mt">
-            {flags.map((f) => (
-              <li>
-                <span class={`tag ${FLAG_INFO[f].pill}`}>{FLAG_INFO[f].label}</span>
-                <span class="check-text">
-                  <span>{FLAG_INFO[f].text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          {flags.length > 0 && (
+            <ul class="reasons">
+              {flags.map((f) => (
+                <li>
+                  <i class={FLAG_INFO[f].pill} />
+                  <span>
+                    <b>{FLAG_INFO[f].label}.</b> {FLAG_INFO[f].text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           {d.prev_date && (
             <p class="small muted mt">
               Was {fmtDate(d.prev_date)}
@@ -598,10 +616,13 @@ radar.get('/dates/:id{[0-9]+}', async (c) => {
           <div class="sub">
             Agent:{' '}
             {agent ? (
-              <a href={`/contacts/${agent.id}`}>
-                {agent.name}
-                {agent.org ? `, ${agent.org}` : ''}
-              </a>
+              <>
+                <a href={`/contacts/${agent.id}`}>
+                  {agent.name}
+                  {agent.org ? `, ${agent.org}` : ''}
+                </a>
+                {agent.unconfirmed ? <span class="faint"> (unconfirmed)</span> : null}
+              </>
             ) : (
               <>
                 unknown. <a href="/contacts/new">Add who covers {d.artist}</a>

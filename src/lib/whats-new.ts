@@ -11,6 +11,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
       'Offer letter is now a tab in the Deal Desk, like Offer and Settlement, and shows your changes as you type.',
       'Statements is a tab too, once the offer is locked. Save as PDF still prints just the paper, with the logo.',
       'The letter’s buttons line up, and Mark as sent saves your changes along with it.',
+      'Tour radar: tidier date rows (one-line dates and agents, flags stacked), and a clearer “Where it stands” card.',
       'Fixed: changing only follows, doors, set time, lineup, address, city or buyer now saves (before, it said “No changes to save”).',
     ],
   },

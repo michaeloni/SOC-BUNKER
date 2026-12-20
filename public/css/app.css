@@ -398,7 +398,8 @@ textarea.in{padding:10px 12px;min-height:84px;resize:vertical;font:inherit;line-
 .flag-list{display:inline-flex;flex-wrap:wrap;gap:6px}
 td .pill+.pill,td .flag-list+.pill{margin-left:6px}
 .row-actions{display:inline-flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-tr.is-done td{opacity:.62}
+tr.is-done td{color:var(--muted)}
+tr.is-done td .faint{opacity:.8}
 .tbar .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
 .tbar .seg-item{white-space:nowrap;flex:none}
 
@@ -572,3 +573,21 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
   html.printing #print-root{display:block}
   html.printing body{background:#fff}
 }
+
+/* Tour radar: tidy rows and the Where it stands card */
+.nowrap{white-space:nowrap}
+.flag-stack{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.flag-stack .pill+.pill{margin-left:0}
+.radar-table td.r{vertical-align:middle}
+@media (min-width:701px){
+  .radar-table th:nth-child(1){width:15%}.radar-table th:nth-child(2){width:13%}.radar-table th:nth-child(3){width:27%}
+  .radar-table th:nth-child(4){width:15%}.radar-table th:nth-child(5){width:14%}
+}
+@media (max-width:700px){.flag-stack{align-items:flex-end}}
+.card.fit{align-self:start}
+.card .stand-status{margin:16px 0 0;line-height:1}
+.reasons{list-style:none;margin:16px 0 0;padding:14px 0 4px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13.5px;color:var(--muted)}
+.reasons li{display:flex;gap:10px}
+.reasons b{color:var(--ink);font-weight:600}
+.reasons i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:currentColor;border:0;padding:0}
+.reasons i.p-out{color:var(--faint)}
