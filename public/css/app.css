@@ -354,6 +354,8 @@ th.r{text-align:right}
 .paper-tools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:12px max(16px,3vw);background:rgba(233,233,228,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .paper{max-width:780px;margin:18px auto 32px;background:#fff;color:#111;border-radius:var(--r);padding:clamp(24px,5vw,56px);box-shadow:0 10px 30px rgba(0,0,0,.08)}
 .paper .brand{color:#111}
+.paper-logo{display:block;height:15px;width:auto}
+.logo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .paper-head{border-bottom:2px solid #111;padding-bottom:18px;margin-bottom:22px}
 .paper-kicker{margin-top:26px;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#4F6B00}
 .paper-head h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:6px 0}

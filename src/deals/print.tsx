@@ -40,7 +40,8 @@ function Head({ org, kicker, title, sub }: { org: string; kicker: string; title:
   return (
     <header class="paper-head">
       <div class="brand">
-        <span class="logo" aria-hidden="true"></span>
+        {/* A real image, not a CSS mask: browsers skip background colours when printing, which hid the logo in PDFs. */}
+        <img class="paper-logo" src="/brand/soc-logo.svg" alt="" aria-hidden="true" />
         <span class="brand-text">
           <span class="org">{org}</span>
         </span>
