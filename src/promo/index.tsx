@@ -72,7 +72,12 @@ async function load(c: Context<AppEnv>) {
   if (!e) return null;
   let p = await c.env.DB.prepare('SELECT * FROM promo WHERE event_id = ?').bind(id).first<Promo>();
   if (!p) {
-    await c.env.DB.prepare('INSERT OR IGNORE INTO promo (event_id, slug) VALUES (?, ?)').bind(id, defaultSlug(e.date)).run();
+    const set = Object.fromEntries((await allSettings(c.env.DB)).map((x) => [x.key, Number(x.value)]));
+    const pick = (k: string, d: number) => (Number.isFinite(set[k]) ? set[k]! : d);
+    await c.env.DB
+      .prepare('INSERT OR IGNORE INTO promo (event_id, slug, budget, social_pct, print_pct) VALUES (?, ?, ?, ?, ?)')
+      .bind(id, defaultSlug(e.date), pick('promo.default_budget', 300), pick('promo.social_pct', 50), pick('promo.print_pct', 30))
+      .run();
     p = (await c.env.DB.prepare('SELECT * FROM promo WHERE event_id = ?').bind(id).first<Promo>())!;
   }
   return { e, p };
@@ -551,7 +556,10 @@ promo.get('/:id{[0-9]+}', async (c) => {
                 </li>
               </ul>
               {reserve < 0 && <p class="neg small">Paid social and print add up to more than 100%.</p>}
-              <p class="hint">Put the promo total in the Deal Desk’s Promo cost line too, so the show’s math includes it.</p>
+              <p class="hint">
+                New events start with the budget and split in Admin → Settings; change them here for this show. Put the promo total
+                in the Deal Desk’s Promo cost line too, so the show’s math includes it.
+              </p>
             </Card>
           </div>
         );

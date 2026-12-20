@@ -195,7 +195,7 @@ contacts.get('/', async (c) => {
         <Card>
           <p>No contacts yet.</p>
           <p class="faint">
-            Add your first one, or load the starter list: about 25 people and places from our notes (THE.TEAM, Cheer Up
+            Add your first one, or load the starter list: about 27 people and places from our notes (THE.TEAM, Cheer Up
             Charlies, the Feb 27 venues, the collectives). Anything we haven’t checked is marked Unconfirmed.
           </p>
           <form method="post" action="/contacts/starter" class="btns mt">
@@ -986,6 +986,10 @@ contacts.post('/starter', async (c) => {
     ['TrueStatus', 'collective', 'TrueStatus', 'Collective', '', 'new', '', 'Promo partner.', 0, null],
     ['Yowen', 'artist', '', 'DJ', '', 'worked', '', 'On the Dec 19 lineup.', 0, null],
     ['Yomme', 'artist', '', 'DJ', '', 'new', '', '', 0, null],
+    ['Will', 'crew', 'SONSOFCRISIS street team', 'Street team', '', 'worked', '', 'Street team friend.', 0, null],
+    ['Justus', 'crew', 'SONSOFCRISIS street team', 'Street team', '', 'worked', '', 'Street team friend.', 0, null],
+    ['Mason', 'crew', 'SONSOFCRISIS street team', 'Street team', '', 'worked', '', 'Street team friend.', 0, null],
+    ['Austin', 'crew', 'SONSOFCRISIS street team', 'Street team', '', 'worked', '', 'Street team friend.', 0, null],
   ];
   const stmts = starter.map(([name, kind, org, role, covers, rel, owner, notes, unc, fu]) =>
     db

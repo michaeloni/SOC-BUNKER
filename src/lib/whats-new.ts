@@ -23,7 +23,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
       'A Today screen with follow-ups due, warm contacts who have gone quiet, and Act now shows with no known agent.',
       'Log a touch in about 10 seconds, with a timeline of every conversation and quick follow-up dates.',
       'Who covers this artist? lookup, linked from the Tour radar’s Agent column. CSV export.',
-      'A starter list of 23 contacts from our notes, with anything unchecked marked Unconfirmed.',
+      'A starter list of 27 contacts from our notes, with anything unchecked marked Unconfirmed.',
     ],
   },
   {

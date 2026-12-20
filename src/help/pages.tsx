@@ -577,8 +577,9 @@ export const HELP: HelpPage[] = [
         </p>
         <h2>Budget</h2>
         <p>
-          Type the total and the share for paid social and print; the rest is the reserve. Put the total in the Deal Desk’s
-          Promo cost line too.
+          Type the total and the share for paid social and print; the rest is the reserve. Each show keeps its own numbers.
+          New shows start from the defaults an owner sets in Admin → Settings. Put the total in the Deal Desk’s Promo cost
+          line too.
         </p>
       </>
     ),
