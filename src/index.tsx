@@ -14,6 +14,7 @@ import { BarePage } from './views/layout';
 import { Card } from './views/parts';
 import admin from './admin';
 import radar from './radar';
+import contacts from './contacts';
 import deals from './deals';
 import { nightlyBackup } from './admin/data';
 import { HELP } from './help/pages';
@@ -88,7 +89,7 @@ app.get('/', (c) => {
   const tools = [
     { name: 'Deal Desk', text: 'Offers and settlements for every show.', href: '/deals' },
     { name: 'Tour radar', text: 'Who is touring near Austin and when to make an offer.', href: '/radar' },
-    { name: 'Contacts', text: 'Agents, venues and collectives, and who has gone quiet.' },
+    { name: 'Contacts', text: 'Agents, venues and collectives, and who has gone quiet.', href: '/contacts' },
     { name: 'Promo kit', text: 'Tracking links, flyers, captions and timelines.' },
   ];
   return render(
@@ -181,6 +182,7 @@ app.get('/help/:slug{.+}', (c) => {
 app.route('/admin', admin);
 app.route('/deals', deals);
 app.route('/radar', radar);
+app.route('/contacts', contacts);
 
 app.notFound((c) => {
   const user = c.get('user');

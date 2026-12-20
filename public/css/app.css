@@ -421,3 +421,49 @@ tr.is-done td{opacity:.62}
 .tick[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
 .digest{white-space:pre-wrap;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0;color:var(--ink)}
 .cell .flag-list{justify-content:flex-end}
+
+/* ---------- Contacts ---------- */
+.tool-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.covers-search{margin-bottom:6px}
+.covers-search .add-inline{margin-top:6px}
+.add-inline .in{flex:1;min-width:0}
+.contact-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));margin-bottom:8px}
+.contact-card{display:flex;flex-direction:column;gap:10px;padding:16px}
+.contact-card.overdue{border-color:color-mix(in srgb,var(--red) 55%,var(--line));box-shadow:var(--shadow),inset 3px 0 0 var(--red)}
+.contact-top{display:flex;align-items:center;gap:12px}
+.contact-id{min-width:0;flex:1}
+.contact-id b{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-id small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-why{margin:0!important;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.contact-foot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--faint);margin-top:auto}
+.av.tint{width:40px;height:40px;font-size:13.5px;background:color-mix(in srgb,var(--t,var(--muted)) 18%,transparent);color:var(--t,var(--muted));border:0;font-weight:600;flex:none}
+.av.lg{width:58px;height:58px;font-size:19px}
+.k-agent{--t:#C6F432}.k-manager{--t:#8FD3FF}.k-venue{--t:#FFB86B}.k-promoter{--t:#C9A7FF}.k-collective{--t:#FF8FB8}
+.k-artist{--t:#7CE3C4}.k-crew{--t:#F5E27A}.k-press{--t:#A9B4C2}.k-other{--t:#A9B4C2}
+[data-mode=light] .k-agent{--t:#4F6B00}[data-mode=light] .k-manager{--t:#1F6E9E}[data-mode=light] .k-venue{--t:#9A5600}
+[data-mode=light] .k-promoter{--t:#6A3FB5}[data-mode=light] .k-collective{--t:#B0306A}[data-mode=light] .k-artist{--t:#127A5D}
+[data-mode=light] .k-crew{--t:#7A6600}[data-mode=light] .k-press,[data-mode=light] .k-other{--t:#56606C}
+.rel-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--faint)}
+.rel-dot.r-talking{background:var(--blue)}.rel-dot.r-worked{background:var(--accent)}.rel-dot.r-cold{background:transparent;border:1.5px solid var(--faint)}
+.contact-hero{display:flex;gap:16px;align-items:flex-start;margin:-6px 0 18px}
+.contact-hero p{margin:0 0 8px}
+.contact-sub{color:var(--muted)}
+.contact-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:14px;align-items:start}
+.contact-side{display:flex;flex-direction:column;gap:14px}
+.contact-side .form.two{grid-template-columns:1fr 1fr}
+@media (max-width:1000px){.contact-layout{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.contact-side .form.two{grid-template-columns:1fr}}
+.due-card{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.fu-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.check-f{flex-direction:row!important;align-items:center;gap:10px;display:flex}
+.check-f input{width:18px;height:18px;accent-color:var(--accent)}
+.timeline{list-style:none;margin:0;padding:0 0 0 6px;position:relative}
+.timeline::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:1px;background:var(--line2)}
+.timeline li{display:flex;gap:14px;padding:0 0 16px;position:relative}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:6px;flex:none;box-shadow:0 0 0 4px var(--bg)}
+.tl-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.timeline p{margin:4px 0 2px}
+.people-filters{align-items:center;margin-bottom:10px}
+.people-filters input[type=search]{flex:1;min-width:min(100%,240px);width:auto}
+ul.rows{list-style:none;padding:0}
+.tool-head .tabs-seg{margin:0}

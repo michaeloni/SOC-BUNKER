@@ -464,6 +464,72 @@ export const HELP: HelpPage[] = [
     ),
   },
   {
+    slug: 'contacts/daily-routine',
+    title: 'Contacts in 5 minutes a day',
+    section: 'Contacts',
+    summary: 'The Today screen, logging a touch, follow-ups, and who covers an artist.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>
+          Contacts is one private list of every agent, venue, promoter, collective and crew member we work with: when we last
+          talked, what was said, and who needs a follow-up. It only records conversations. It never sends anything.
+        </p>
+        <h2>The Today screen</h2>
+        <ul>
+          <li><b>Follow up now</b>: follow-ups due today or overdue. Overdue cards have a red edge.</li>
+          <li><b>This week</b>: follow-ups coming in the next 7 days.</li>
+          <li><b>Gone quiet</b>: people we’re Talking to or have Worked with, with no touch in 30 days and no follow-up set. The 30 days is in Admin → Settings.</li>
+          <li><b>Act now shows with no agent</b>: Tour radar dates in the offer window where nobody in Contacts covers the artist.</li>
+        </ul>
+        <h2>Log a touch</h2>
+        <p>
+          After any call, email, text or DM, open the contact (on a laptop, press <kbd>L</kbd> to jump to the box). Pick how you
+          talked, write one line, and choose when to follow up: in 3 days, a week or 2 weeks. <b>Log it</b> updates “last
+          talked” and moves a New contact to Talking.
+        </p>
+        <p>
+          If you followed up some other way or it no longer matters, press <b>Follow-up done</b>.
+        </p>
+        <h2>Who covers an artist?</h2>
+        <p>
+          Type an artist on the Today screen. You’ll see every agent or manager whose <b>Covers</b> list includes them, agents
+          first. Use the same spelling as the Tour radar watchlist so the radar can show the agent too.
+        </p>
+        <h2>Finding people</h2>
+        <p>
+          <b>People</b> lists everyone as cards or a table. Search by name, company, artist or city (press <kbd>/</kbd> to
+          jump to the search box), and filter by type or owner.
+        </p>
+        <h2>Export</h2>
+        <p><b>Export CSV</b> downloads everything as a spreadsheet, archived contacts included.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'contacts/fields',
+    title: 'What each contact field means',
+    section: 'Contacts',
+    summary: 'Type, covers, relationship, owner, unconfirmed and archive.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <table>
+          <tbody>
+            <tr><th scope="row">Type</th><td>Agent, Manager, Venue, Promoter, Collective, Artist / DJ, Crew, Press or Other. Each type has its own colour on the cards.</td></tr>
+            <tr><th scope="row">Company</th><td>The agency, venue or crew they belong to, so THE.TEAM’s people group together.</td></tr>
+            <tr><th scope="row">Covers</th><td>The artists an agent or manager represents, separated by commas.</td></tr>
+            <tr><th scope="row">Relationship</th><td><b>New</b>: haven’t really talked. <b>Talking</b>: in conversation. <b>Worked with us</b>: we’ve done a show together. <b>Cold</b>: went nowhere. Shown as the small dot on each card.</td></tr>
+            <tr><th scope="row">Owner</th><td>Who on our side keeps this relationship, for example Joshua.</td></tr>
+            <tr><th scope="row">Next follow-up</th><td>The day this person shows on the Today screen.</td></tr>
+            <tr><th scope="row">Unconfirmed</th><td>Came from our notes and nobody has checked it yet. Untick it once you have.</td></tr>
+            <tr><th scope="row">Archive</th><td>Hides someone from the lists without deleting their history. Bring them back from People → Archived.</td></tr>
+          </tbody>
+        </table>
+      </>
+    ),
+  },
+  {
     slug: 'whats-new',
     title: 'What’s new',
     section: 'About the app',

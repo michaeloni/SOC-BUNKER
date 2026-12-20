@@ -64,7 +64,7 @@ const NAV: NavItem[] = [
   { key: 'home', label: 'Home', href: '/' },
   { key: 'deal-desk', label: 'Deal Desk', href: '/deals', cap: 'tools' },
   { key: 'radar', label: 'Tour radar', href: '/radar', cap: 'tools' },
-  { key: 'contacts', label: 'Contacts', href: '#', soon: true, cap: 'tools' },
+  { key: 'contacts', label: 'Contacts', href: '/contacts', cap: 'tools' },
   { key: 'promo', label: 'Promo kit', href: '#', soon: true, cap: 'tools' },
   { key: 'help', label: 'Help', href: '/help' },
   { key: 'admin', label: 'Admin', href: '/admin', cap: 'admin' },

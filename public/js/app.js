@@ -76,4 +76,36 @@
       setTimeout(() => (b.textContent = was), 1600);
     }),
   );
+
+  // Copy a fixed bit of text (an email, a link).
+  const copyText = async (b, text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const t = document.createElement('textarea');
+      t.value = text;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    const was = b.textContent;
+    b.textContent = 'Copied';
+    setTimeout(() => (b.textContent = was), 1600);
+  };
+  document.querySelectorAll('[data-copy-text]').forEach((b) => b.addEventListener('click', () => copyText(b, b.dataset.copyText)));
+
+  // Keyboard: "/" jumps to a search box marked data-hotkey="/", "l" to the log-a-touch note.
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.key === '/') {
+      const el = document.querySelector('[data-hotkey="/"]');
+      if (el) { e.preventDefault(); el.focus(); }
+    } else if (e.key === 'l' || e.key === 'L') {
+      const el = document.querySelector('#log [name=note]');
+      if (el) { e.preventDefault(); el.scrollIntoView({ block: 'center' }); el.focus(); }
+    }
+  });
 })();
