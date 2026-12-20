@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // The Deal Desk editor: Offer, Settlement, and Pool and backers for one event.
 // The server draws every input and the starting numbers; public/js/deals.js keeps
 // the numbers live as you type, using the same math (public/js/dealmath.js).

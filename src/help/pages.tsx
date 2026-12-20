@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // The help center. Add a page here whenever a feature ships: a feature
 // isn't done until its help is written.
 

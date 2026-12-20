@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // Tour radar: the watchlist, tour dates with flags, sending a date to the Deal Desk,
 // the weekly manual sweep, and a Monday digest to copy. Owners and crew can use it.
 // The automatic Ticketmaster/SeatGeek check plugs in later and writes into radar_dates.

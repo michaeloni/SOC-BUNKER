@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // Shows: the hub that ties the tools together. A show is a Deal Desk event; around it hang its radar
 // date (radar_dates.event_id), its promo kit (promo.event_id), and its people (the agent who covers the
 // artist, street team links, contact notes tagged with the show). Home is the board of every show by

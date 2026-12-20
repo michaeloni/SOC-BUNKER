@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // BUNKER: the private SONSOFCRISIS tools app.
 // Start here: docs/OWNERS-HANDBOOK.md explains how it all fits together.
 
@@ -230,10 +231,12 @@ app.onError((err, c) => {
   return c.text('Something went wrong. It has been logged; try again in a moment.', 500);
 });
 
-export default {
-  fetch: app.fetch,
-  // Runs on the schedule in wrangler.jsonc ("triggers"), once nightly backups are switched on.
-  async scheduled(_event: ScheduledController, env: AppEnv['Bindings'], ctx: ExecutionContext) {
-    ctx.waitUntil(nightlyBackup(env).then(() => undefined));
-  },
-} satisfies ExportedHandler<AppEnv['Bindings']>;
+// The Next.js app (app/) hands every page it hasn't taken over yet to this Hono app.
+// See docs/CODEBASE.md, "How the move to Next.js works".
+export { app };
+
+// The nightly backup. custom-worker.ts calls this on the schedule in wrangler.jsonc
+// ("triggers"), once nightly backups are switched on.
+export async function scheduled(_event: ScheduledController, env: AppEnv['Bindings'], ctx: ExecutionContext) {
+  ctx.waitUntil(nightlyBackup(env).then(() => undefined));
+}

@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // Promo kit: one page per Deal Desk event with tracked links and QR codes, flyer specs and checks,
 // caption drafts, a dated timeline, the street team and the budget split. Owners and crew can use it.
 

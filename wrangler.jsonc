@@ -2,12 +2,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "soc-bunker",
-  "main": "src/index.tsx",
+  "main": "custom-worker.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 
-  // Static files (CSS, JS, logo, robots.txt) served straight from /public.
-  "assets": { "directory": "./public", "run_worker_first": false },
+  // Static files (CSS, JS, logo, robots.txt). `opennextjs-cloudflare build` copies
+  // /public and the Next.js files here.
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
 
   // The database. database_id is filled in once, when the D1 database is created
   // (see the handbook, "First-time Cloudflare setup").

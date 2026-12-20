@@ -1,23 +1,32 @@
 {
   "name": "soc-bunker",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
-  "description": "BUNKER: the private SONSOFCRISIS internal tools app (Cloudflare Workers + D1).",
+  "description": "BUNKER: the private SONSOFCRISIS internal tools app (Next.js on Cloudflare Workers + D1).",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "next dev -p 8787",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "build": "next build",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "check": "tsc --noEmit",
-    "deploy": "wrangler deploy"
+    "types": "wrangler types"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "hono": "^5.0.3",
     "jose": "^6.3.1",
-    "qrcode-generator": "^2.0.4"
+    "next": "^16.5.3",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "idiomorph": "^0.8.0",
     "typescript": "^7.1.2",
     "wrangler": "^4.176.0"

@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 import type { Child } from 'hono/jsx';
 
 export type Undo = { action: string; fields?: Record<string, string>; label?: string };

@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // Contacts: agents, venues, promoters, collectives and crew. A Today screen of who needs a follow-up,
 // contact pages with a timeline of every touch, "who covers this artist?", and a CSV export.
 // It only records conversations. It never sends anything to anyone.

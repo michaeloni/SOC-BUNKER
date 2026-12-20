@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // Papers meant to leave the building: the offer letter, the artist's settlement statement and
 // each backer's statement. White paper style; shown in the Deal Desk tabs and printed on their own.
 

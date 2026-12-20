@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // Deal Desk routes: the event list, the editor, locking, settling, letters,
 // statements and the pool ledger. Owners and crew can use it.
 

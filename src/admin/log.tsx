@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 import { Hono } from 'hono';
 import type { AppEnv } from '../lib/types';
 import { render } from '../lib/page';

@@ -1,3 +1,4 @@
+/** @jsxImportSource hono/jsx */
 // Shared bits for route handlers: render inside the shell, and one-time messages.
 
 import type { Context } from 'hono';

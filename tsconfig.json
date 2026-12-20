@@ -3,16 +3,49 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "lib": ["ES2022"],
-    "types": ["./worker-configuration.d.ts"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "./worker-configuration.d.ts"
+    ],
+    // Next.js pages use React's JSX. The Hono files in src/ say so at their top
+    // (@jsxImportSource hono/jsx) until they move.
     "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx",
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "incremental": true,
     "allowJs": true,
-    "checkJs": false
+    "checkJs": false,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
   },
-  "include": ["src", "worker-configuration.d.ts"]
+  "include": [
+    "next-env.d.ts",
+    "app",
+    "lib",
+    "src",
+    "*.ts",
+    "worker-configuration.d.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".open-next"
+  ]
 }
