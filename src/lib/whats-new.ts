@@ -1,9 +1,20 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.5.0',
+    date: '2026-12-20',
+    items: [
+      'Promo kit: every Deal Desk event gets one, with its show details filled in.',
+      'One event link with a ?from= tag for each channel, partner crew and street team member, plus QR codes to download.',
+      'Flyer sizes, safe zones and a must-have checklist; caption drafts for every step and platform.',
+      'A promo timeline with real dates counted back from the show, the street team rules and roster, and the budget split.',
+      'Everything is marked Draft until the show is switched to Announced.',
+    ],
+  },
   {
     version: '0.4.0',
     date: '2026-12-20',

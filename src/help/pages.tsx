@@ -530,6 +530,60 @@ export const HELP: HelpPage[] = [
     ),
   },
   {
+    slug: 'promo-kit/start',
+    title: 'Promoting a show with the Promo kit',
+    section: 'Promo kit',
+    summary: 'Links and QR codes, flyers, captions, the timeline, the street team and the budget.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>
+          Every event in the Deal Desk gets a promo kit. The show details (artist, date, venue, doors, age, lineup) come from
+          the Deal Desk, so change them there and the kit follows. Until you tick <b>Announced</b> on the Show tab, the whole
+          kit is marked <b>Draft</b>.
+        </p>
+        <h2>Show</h2>
+        <p>
+          Set the <b>short name</b> (month and day, like <code>mar06</code>, from the URL plan), the ticket link, and the
+          partner crews. Each partner crew gets its own link automatically.
+        </p>
+        <h2>Links + QR</h2>
+        <p>
+          There is one event link, like <code>sonsofcrisis.com/mar06</code>. Every place you post it gets the same link with a
+          tag on the end, like <code>?from=ig-bio</code> or <code>?from=street-jay</code>. Once link tracking is switched on, the
+          site counts which tags brought people in. <b>Copy</b> copies a link; <b>Download</b> saves its QR code as an SVG that
+          prints sharp at any size. Use the <b>Flyer QR code</b> on printed flyers.
+        </p>
+        <h2>Flyers</h2>
+        <p>
+          The sizes and safe zones for every format, and the checklist of what must be on each flyer. Items with missing
+          details show <em>Not filled in yet</em>.
+        </p>
+        <h2>Captions</h2>
+        <p>
+          Drafts for every step (announce, lineup, price going up, week of, day of, last call, thank you) and every place
+          (Instagram, story, TikTok, X, group text). Edit in the box, then press <b>Copy</b>. Edits aren’t saved; they’re just
+          for the copy.
+        </p>
+        <h2>Timeline</h2>
+        <p>
+          The promo steps with real dates counted back from the show. Steps due in the next 3 days have a lime edge; late
+          ones turn red. Tick each step when it’s done.
+        </p>
+        <h2>Street team</h2>
+        <p>
+          The rules, what to bring, and who’s out. Add each person with their spot and time, and they get their own link
+          and QR code, so we can see who sold tickets. The street team starts only after the announce.
+        </p>
+        <h2>Budget</h2>
+        <p>
+          Type the total and the share for paid social and print; the rest is the reserve. Put the total in the Deal Desk’s
+          Promo cost line too.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: 'whats-new',
     title: 'What’s new',
     section: 'About the app',

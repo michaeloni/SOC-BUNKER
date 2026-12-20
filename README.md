@@ -6,7 +6,7 @@ It lives at `bunker.sonsofcrisis.com` and runs on Cloudflare's free plan.
 **Owners: read [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md).** It covers the accounts, costs, backups, rolling back
 a bad update, and handing the app to a developer. Nothing here depends on Claude; Claude is just one way to make changes.
 
-## What's in it today (v0.4.0)
+## What's in it today (v0.5.0)
 
 - App shell in the SOC style: logo and SONSOFCRISIS in the header, sidebar that turns into a top menu on phones, dark by
   default with a light toggle.
@@ -19,9 +19,11 @@ a bad update, and handing the app to a developer. Nothing here depends on Claude
   digest email need API keys and an email sender (see Help → Tour radar → The automatic check).
 - Contacts at `/contacts`: Today screen (follow-ups, gone quiet, shows with no agent), People cards/table, contact pages
   with a touch log, "who covers this artist?", CSV export, and a starter list from our notes.
+- Promo kit at `/promo`: per event, tracked links (`?from=` tags) with QR codes (SVG, made in the Worker with
+  `qrcode-generator`), flyer specs and checks, caption drafts, a dated promo timeline, street team and budget split.
 - Help center at `/help` and a **?** panel on every screen.
 
-Coming next: link tracking and analytics, then admin phase 2 (partner, street team and backer roles, Health, undo from the log).
+Coming next: link tracking and analytics (the site reading `?from=` tags), then admin phase 2 (partner, street team and backer roles, Health, undo from the log).
 
 ## How it's built
 
