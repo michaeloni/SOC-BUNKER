@@ -2,7 +2,7 @@
 
 For Michael and Josh, for when Claude isn't around. Plain steps, no jargon where it can be avoided.
 
-Last updated: Dec 20, 2026 (v0.7.0).
+Last updated: Dec 20, 2026 (v0.8.0). The code-level docs are the [Bible](../BUNKER_BIBLE.md) and [CODEBASE.md](../CODEBASE.md); start at [INDEX.md](INDEX.md).
 
 ---
 
@@ -53,7 +53,8 @@ Done once. Claude can do this with you; these are the steps either way.
    `npx wrangler d1 create soc-bunker`. Copy the `database_id` it prints into `wrangler.jsonc`.
 2. **Create the tables:** `npm run db:migrate:remote`.
 3. **Connect GitHub.** Cloudflare dashboard → Workers & Pages → Create → Import a repository → pick `SOC-BUNKER`.
-   Production branch: `main`. Build command: leave empty. Deploy command: `npx wrangler deploy`. Every merge to `main`
+   Production branch: `main`. Build command: `npx opennextjs-cloudflare build`. Deploy command:
+   `npx opennextjs-cloudflare deploy`. Every merge to `main`
    goes live; every other branch gets a preview address.
 4. **Add the address.** Worker `soc-bunker` → Settings → Domains & Routes → Add → Custom domain →
    `bunker.sonsofcrisis.com`. (Only works if sonsofcrisis.com's DNS is on Cloudflare. If it's elsewhere, we'll add a
@@ -145,12 +146,16 @@ Send them this repo and this handbook. They'll need:
 - Membership of the Cloudflare account (Manage Account → Members), with Workers and D1 access.
 - The README's "Run it on your computer" section to get going. No secret values are needed to run it locally.
 
-It's a standard Cloudflare Worker using Hono, TypeScript and SQLite (D1). Nothing about it is specific to Claude.
+It's a Next.js app on a Cloudflare Worker (through OpenNext), using TypeScript and SQLite (D1). Some tools are still
+Hono pages behind a bridge while they move over. Nothing about it is specific to Claude. The Bible, section 13, explains
+moving it to another host such as Vercel.
 
 ## 11. Where things are in the code
 
 - `wrangler.jsonc`: Cloudflare settings, the app's name and address.
-- `src/index.tsx`: routes and security headers.
+- `app/`: Next.js pages. `app/[...path]/route.ts` and `lib/legacy.ts` hand any page not moved yet to the Hono app.
+- `custom-worker.ts`: the Cloudflare entry point (the app plus the nightly timer).
+- `src/index.tsx`: the Hono app's routes and security headers.
 - `src/lib/auth.ts`: sign-in checks. `src/lib/roles.ts`: who can do what.
 - `src/admin/`: the admin screens. `src/help/pages.tsx`: help pages.
 - `src/shows/`: the Shows board (home page), each show's page, and the "Shows › show › tool" trail at the top of

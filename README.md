@@ -3,10 +3,15 @@
 The private SONSOFCRISIS tools app: one signed-in place for the Deal Desk, Tour radar, Contacts, Promo kit and Admin.
 It lives at `bunker.sonsofcrisis.com` and runs on Cloudflare's free plan.
 
+**All docs start at [docs/INDEX.md](docs/INDEX.md):** the [Bible](BUNKER_BIBLE.md) (what it is and why), [CODEBASE.md](CODEBASE.md) (where everything is) and the owner's handbook.
+
 **Owners: read [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md).** It covers the accounts, costs, backups, rolling back
 a bad update, and handing the app to a developer. Nothing here depends on Claude; Claude is just one way to make changes.
 
-## What's in it today (v0.7.0)
+## What's in it today (v0.8.0)
+
+- Shows board as the home page, a page per show, and a trail at the top of each tool linking the same show everywhere.
+- Runs on Next.js (moving over tool by tool; see the Bible, section 12).
 
 - App shell in the SOC style: logo and SONSOFCRISIS in the header, sidebar that turns into a top menu on phones, dark by
   default with a light toggle.
@@ -29,7 +34,7 @@ Coming next: link tracking and analytics (the site reading `?from=` tags), then 
 
 | Part | What | Where |
 | --- | --- | --- |
-| Server | [Hono](https://hono.dev) on a Cloudflare Worker, pages rendered on the server with JSX | `src/` |
+| Server | [Next.js](https://nextjs.org) on a Cloudflare Worker through [OpenNext](https://opennext.js.org/cloudflare). Tools not moved yet are [Hono](https://hono.dev) pages answered through a bridge | `app/`, `lib/`, `src/` |
 | Database | Cloudflare D1 (SQLite). Every change to its shape is a numbered file | `migrations/` |
 | Sign-in | Cloudflare Access in front; the app verifies Access's signed token | `src/lib/auth.ts` |
 | Roles | Owner, Crew, Partner, Street team, Backer | `src/lib/roles.ts` |
@@ -42,16 +47,18 @@ GitHub account, so the repo can move to the SONSOFCRISIS INC organisation at any
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+You need [Node.js](https://nodejs.org) 20.9 or newer.
 
 ```sh
 npm install
 cp .dev.vars.example .dev.vars     # then put your email in both lines
 npm run db:migrate:local           # creates the local test database
-npm run dev                        # opens on http://localhost:8787
+npm run dev                        # opens on http://127.0.0.1:8787
 ```
 
-On your computer there's no login wall, so `.dev.vars` says who you are. That shortcut only works on `localhost`.
+On your computer there's no login wall, so `.dev.vars` says who you are. That shortcut only works on `localhost` and `127.0.0.1`.
+
+To try the real Cloudflare build on your computer: `npm run preview`.
 
 Before opening a pull request, run `npm run check` (type check).
 

@@ -1,9 +1,16 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.8.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.8.0',
+    date: '2026-12-20',
+    items: [
+      'BUNKER now runs on Next.js, the same framework as the SONSOFCRISIS site. Nothing looks or works differently; the tools move over one at a time.',
+    ],
+  },
   {
     version: '0.7.0',
     date: '2026-12-20',

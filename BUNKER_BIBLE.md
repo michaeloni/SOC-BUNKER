@@ -1,0 +1,299 @@
+# 📖 THE BUNKER BIBLE
+### Complete Reference for Understanding, Changing and Rebuilding BUNKER
+
+> Version 1.0 · written 2026-12-20, at v0.8.0 (the start of the move to Next.js)  
+> This document holds everything needed to understand BUNKER end to end: what it is for, the stack, the data, every tool, the patterns every change follows, and the decisions behind them.
+
+> **How to read it.** Read sections 1 to 4 first: they're the whole picture in plain words. Sections 5 to 11 are the reference. Section 12 is the move to Next.js and section 13 is how to move hosts. Section 14 is the dated decision log; add to it whenever something is decided. The code-level map is [CODEBASE.md](CODEBASE.md). Running it (Cloudflare, sign-in, backups, rollback, costs) is [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md). The entry point for all docs is [docs/INDEX.md](docs/INDEX.md).
+
+---
+
+## 1. WHAT IS BUNKER?
+
+### Vision
+One private place where SONSOFCRISIS runs every show, from spotting a tour date to paying everyone after the night.
+
+### Mission
+Replace the spreadsheets, notes apps and DMs with tools that know how a SOC show works: the offer maths, the Texas tax, the backers and the pool, the street team, the promo timeline.
+
+### Who uses it
+Michael and Josh (owners) and trusted crew today. Partners, street team and backers have roles ready but get no screens yet.
+
+### What makes it different
+- **Show-first.** Everything hangs off a show (a Deal Desk event). The Shows board on the home page shows where each one stands.
+- **The money is exact.** The Deal Desk maths (`public/js/dealmath.js`) runs the same in the browser and on the server, and a locked or settled event freezes its numbers so later setting changes never rewrite history.
+- **Nothing is lost.** Every change is written to a change log that can't be edited or deleted.
+- **Private by default.** Two locks: Cloudflare Access, then the app's own People list.
+
+---
+
+## 2. TECH STACK
+
+| Tool | Version | Why |
+|---|---|---|
+| **Next.js** | 16.5.3 (App Router, Turbopack) | The same framework as the main SOC site, so one setup to learn |
+| **React** | 19.3.1 | Next.js's UI library |
+| **TypeScript** | 7 | Fewer mistakes |
+| **OpenNext for Cloudflare** (`@opennextjs/cloudflare`) | 1.21.2 | Runs the Next.js app on Cloudflare Workers |
+| **Cloudflare Workers** | n/a | Hosting, $0 on the free plan |
+| **Cloudflare D1** | n/a | The database (SQLite). Binding name `DB` |
+| **Cloudflare Access** | n/a | The login wall (Google or emailed code) |
+| **Hono** | 5 | The tools that haven't moved to Next.js yet (section 12) |
+| `jose` | 6 | Checks the Cloudflare Access sign-in token |
+| `qrcode-generator` | 2 | QR codes in the Promo kit |
+| Idiomorph | 0.8 | Updates only the changed part of a page after a save (`public/js/vendor/`) |
+
+No CSS framework: one stylesheet, `public/css/app.css`, with dark and light colours as CSS variables.
+
+### Dev Setup
+```bash
+npm install
+npm run db:migrate:local      # creates the local database
+npm run dev                   # http://127.0.0.1:8787
+```
+`npm run dev` uses the local database in `.wrangler/state` and the settings in `.dev.vars` (copy `.dev.vars.example`). `DEV_USER_EMAIL` there signs you in as that person, and only works on 127.0.0.1 or localhost.
+
+To run the real Cloudflare build on your computer: `npm run preview`.
+
+---
+
+## 3. ENVIRONMENT VARIABLES
+
+Plain settings live in `wrangler.jsonc` under `vars`. Secrets live in Cloudflare (Worker → Settings → Variables and Secrets), and locally in `.dev.vars`, which is never committed.
+
+| Name | Where | What it does |
+|---|---|---|
+| `APP_NAME`, `ORG_NAME` | `wrangler.jsonc` | Names shown in the app |
+| `APP_HOST` | `wrangler.jsonc` | The app's address, `bunker.sonsofcrisis.com` |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | `wrangler.jsonc` | Which Cloudflare Access app signs people in (handbook section 3) |
+| `BOOTSTRAP_OWNERS` | `wrangler.jsonc` | Emails that become owners on first sign-in, only while there are no owners |
+| `DEV_USER_EMAIL` | `.dev.vars` only | Local sign-in. Ignored anywhere but 127.0.0.1 and localhost |
+| `DB` | binding | The D1 database |
+| `BACKUPS` | binding, not on yet | R2 bucket for nightly backups |
+
+Only `lib/legacy.ts` and `src/lib/` read these today. New code reads them through one module (section 8, "One door to Cloudflare").
+
+---
+
+## 4. HOW A SHOW FLOWS THROUGH BUNKER
+
+```
+Tour radar date ──send to pipeline──▶ Deal Desk event (draft)
+                                         │ Mark as sent
+                                         ▼
+                                       sent ──Lock offer──▶ locked ──Settle──▶ settled
+                                         │                    │
+                                         │                    └─▶ Promo kit (links, QR, captions, street team)
+                                         └─▶ cancelled
+Contacts notes can point at the event (contact_touches.event_id).
+```
+
+The Shows board turns that into five stages: **Spotted** (open radar dates worth an offer), **Offer** (draft or sent), **Booked** (locked), **Promo** (locked and announced), **Settled**. The rule is `stageOf()` in `src/shows/index.tsx`.
+
+---
+
+## 5. DATABASE SCHEMA
+
+The database's shape is the numbered SQL files in `migrations/`, applied in order. Never edit an applied migration; add a new numbered file. Field by field detail is in [CODEBASE.md](CODEBASE.md#database-schema).
+
+| Table | What one row is | Links to |
+|---|---|---|
+| `people` | Someone who can sign in, with a role | |
+| `settings` | One shared number or choice (tax rate, deal defaults, radar windows, promo base address) | |
+| `change_log` | One change anyone made. Can't be edited or deleted (database triggers) | `event_id` |
+| `events` | A show: the offer, tickets, costs, backers, and the frozen locked and settled numbers | |
+| `pool_ledger` | Money into or out of the SOC pool | `event_id` |
+| `radar_artists` | An artist on the watchlist | |
+| `radar_dates` | A tour date for a watched artist | `artist_id`, `event_id` once sent to the Deal Desk |
+| `radar_sweeps` | A weekly manual check of one ticket site | |
+| `contacts` | An agent, venue, promoter, crew member and so on | `covers` names artists |
+| `contact_touches` | A note or message with a contact | `contact_id`, `event_id` |
+| `promo` | A show's promo kit (created the first time its promo page opens) | `event_id` |
+| `promo_links` | A tracked link tag (channel, street team member, partner) | `event_id` |
+| `promo_checks` | A ticked item on the promo timeline or flyer checklist | `event_id` |
+
+Money is stored in dollars as numbers. Tickets, costs and backers are JSON lists inside `events` (`tiers_json`, `costs_json`, `backers_json`). Dates are `YYYY-MM-DD` text; times are UTC ISO text.
+
+---
+
+## 6. FILE STRUCTURE
+
+```
+SOC-BUNKER/
+├── app/                      Next.js pages (App Router)
+│   ├── route.ts              "/" answered by Hono until Shows moves
+│   └── [...path]/route.ts    every other address not moved yet, answered by Hono
+├── lib/                      Shared code for the Next.js side
+│   └── legacy.ts             the bridge into the Hono app
+├── src/                      The Hono app (each tool moves out of here, one by one)
+│   ├── index.tsx             Hono routes and security headers
+│   ├── lib/                  auth, roles, db helpers, page helpers, What's new
+│   ├── views/                the page frame (menu, header) and shared parts
+│   ├── shows/ deals/ radar/ contacts/ promo/ admin/ help/
+├── public/                   CSS, browser scripts, logo, robots.txt
+│   ├── css/app.css
+│   └── js/app.js, deals.js, dealmath.js, vendor/idiomorph.js
+├── migrations/               numbered SQL files
+├── docs/                     INDEX.md, OWNERS-HANDBOOK.md
+├── custom-worker.ts          Cloudflare entry: the Next.js app plus the nightly timer
+├── next.config.ts, open-next.config.ts, wrangler.jsonc
+├── BUNKER_BIBLE.md           this file
+└── CODEBASE.md               the code map
+```
+
+---
+
+## 7. DESIGN SYSTEM
+
+### Colours and modes
+Dark is the default; light is one tap away (the sun or moon button by your name). The choice is kept in the `soc-mode` cookie so the first paint is right. Colours are CSS variables at the top of `app.css` (`--bg`, `--card`, `--ink`, `--muted`, `--line`, `--accent` lime `#C6F432`), with a light set under `[data-mode=light]`. The mode change eases over 0.3 s and is skipped when the device asks for reduced motion.
+
+### Type
+Headings in Archivo (wide, heavy), body in Geist at 14 px. Sizes are set once in `app.css`; don't set font sizes on single pages.
+
+### Patterns
+- **Card:** `Card` in `src/views/parts.tsx`. Rounded panel with a small title.
+- **Pill:** `span.pill` plus `p-ok`, `p-info`, `p-warn`, `p-out`. Status only, never as a button.
+- **Tabs:** `.seg` row; on phones it scrolls so the current tab stays in view.
+- **Toasts:** messages pop up at the bottom (`#toasts`), never browser alerts.
+- **Confirm box:** in-app box (`ask()` in `app.js`) for anything that deletes or locks.
+- **Trail:** "Shows › show › tool" at the top of every tool page for a show, with buttons to jump to the same show elsewhere.
+
+### The design pass (done before showing any change)
+Check at phone (375), laptop (1280) and wide (1440), in dark and light: text wrapping, alignment, pills touching, duplicate information, empty space, wrong status, and dimmed items that look broken.
+
+---
+
+## 8. KEY PATTERNS
+
+### One door to the database
+Pages never write SQL inline in their markup. Each tool keeps its queries in one place (`src/deals/store.ts`, the top of each tool's file today; `lib/data/` as tools move). This is what makes a later move to Postgres a driver swap (section 13).
+
+### One door to Cloudflare
+Only the bridge (`lib/legacy.ts`) and the data and auth modules touch Cloudflare bindings. Pages get what they need from those modules.
+
+### Sign-in and roles
+`src/lib/auth.ts` checks the Cloudflare Access token, then the `people` table. `src/lib/roles.ts` says what each role can do (`can(user, 'tools')`). Every page and every save checks; hiding a button is never the only check.
+
+| Role | Can |
+|---|---|
+| Owner | Everything, including Admin. There are always at least two |
+| Crew | Every tool. No Admin, no restoring backups, no changing shared numbers |
+| Partner, Street team, Backer | Roles exist; their screens come later |
+
+### Saving in place
+A save sends the form in the background, then updates only what changed (Idiomorph). A toast says what happened. If the page has unsaved changes and you try to leave, it asks first. With JavaScript off, forms still work with full page loads.
+
+### Every change is logged
+Every save writes a `change_log` row: who, which tool, what, old and new values. `diffSummary` in `src/deals/store.ts` writes the plain-language summary.
+
+### Frozen money
+Locking an offer copies its numbers into `locked_json`; settling copies the final numbers into `settled_json`. Statements and the Shows page read the frozen copy, so changing the tax rate later never rewrites a settled show.
+
+### Security
+Saves must come from the app's own pages (Origin check). Pages send a strict Content Security Policy, deny framing and ask search engines to stay out.
+
+---
+
+## 9. THE TOOLS (COMPLETE REFERENCE)
+
+| Tool | Address | For | Where the code is |
+|---|---|---|---|
+| Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `src/shows/` |
+| Deal Desk | `/deals`, `/deals/:id` | Offers, tickets, costs, backers, settlement, offer letter, statements, the pool | `src/deals/` |
+| Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `src/radar/` (flag rules in `flags.ts`) |
+| Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `src/contacts/` |
+| Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline, street team, budget | `src/promo/` (copy and timeline in `content.ts`) |
+| Help | `/help` | A guide per tool and What's new | `src/help/pages.tsx`, `src/lib/whats-new.ts` |
+| Admin | `/admin` | People, settings, change log, data and backups | `src/admin/` |
+
+Every screen has a **?** button that opens its help page. When a screen changes, its help page and What's new change in the same commit.
+
+---
+
+## 10. EVENT STATUS LIFECYCLE
+
+| Status | Means | Who moves it | What freezes |
+|---|---|---|---|
+| `draft` | Being worked out | New event, or Delete event to remove it | nothing |
+| `sent` | Offer sent to the agent | Mark as sent (saves edits too) | nothing |
+| `locked` | Offer agreed | Lock offer (asks first; records the pool's money in). Unlock reverses it | `locked_json` |
+| `settled` | The night is paid out | Lock settlement (asks first; records the pool payout). Reopen reverses it | `settled_json` |
+| `cancelled` | Not happening | Allowed by the database and shown everywhere, but no button sets it yet | nothing |
+
+Every status change and its ledger entry is written to `change_log`; reversals are new ledger rows, never deletions.
+
+---
+
+## 11. RULES EVERY CHANGE FOLLOWS
+
+1. Work on a branch; `main` only changes through a pull request.
+2. Never commit `.dev.vars`, keys or real data.
+3. A new field means a new numbered migration.
+4. A change to a screen updates its help page, What's new, and this Bible or CODEBASE.md where it describes that screen.
+5. Do the design pass (section 7) before showing it.
+6. Money changes are checked to the cent against a settled sample.
+7. Anything that deletes or locks asks first in the in-app box.
+
+---
+
+## 12. THE MOVE TO NEXT.JS (started 2026-12-20, branch `nextjs`)
+
+BUNKER was built with Hono. It moves to Next.js one tool at a time, and works fully at every step:
+
+- `app/[...path]/route.ts` and `app/route.ts` hand any address without a Next.js page to the Hono app through `lib/legacy.ts`. Hono answers exactly as before, so nothing changes for anyone.
+- When a tool moves, its pages are added under `app/`. Next.js picks a real page over the catch-all, so Hono simply stops seeing those addresses. Its folder in `src/` is then deleted.
+- No table or field changes during the move. The old version is tagged `v0.7.0-hono`; going back is one deploy of that tag, with nothing lost.
+- Each step is checked by `compare.mjs`-style runs: every page from the old and new versions side by side, plus the design pass.
+
+| Step | Status |
+|---|---|
+| 1. Foundation: Next.js on Cloudflare with the bridge | Done 2026-12-20. All 120 pages identical to v0.7.0 |
+| 2. Docs: this Bible, CODEBASE.md, docs/INDEX.md | Done 2026-12-20 |
+| 3. Shows and Help | Next |
+| 4. Contacts | |
+| 5. Tour radar | |
+| 6. Promo kit | |
+| 7. Deal Desk (checked to the cent) | |
+| 8. Admin | |
+| 9. Remove Hono | |
+
+Autosave is built once, into the Next.js version.
+
+---
+
+## 13. MOVING HOSTS LATER
+
+BUNKER can move to another host, for example Vercel with Postgres, without a rewrite:
+
+1. **Data:** Admin → Data → Download JSON, or `npx wrangler d1 export soc-bunker --remote --output=bunker.sql`. Turn the migrations into Postgres ones (mostly `INTEGER PRIMARY KEY AUTOINCREMENT` → `serial`, text dates stay text) and load the data.
+2. **Database code:** swap the D1 calls in the data layer for a Postgres client. Pages don't change.
+3. **Sign-in:** replace the Cloudflare Access check in `src/lib/auth.ts` with Auth.js or Clerk. Roles stay in the `people` table.
+4. **Timers:** the nightly backup becomes a Vercel Cron call to a route.
+5. **Config:** `wrangler.jsonc` vars become the host's environment variables.
+
+---
+
+## 14. DECISIONS LOG
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-20 | Move to Next.js (OpenNext on Cloudflare) rather than React Router | Matches the main SOC site; Cloudflare support via OpenNext is enough for a small internal tool |
+| 2026-12-20 | Move tool by tool behind a bridge, not a rewrite | The app keeps working at every step; old code is reused; fewer mistakes |
+| 2026-12-20 | Shows board becomes the home page | The tools didn't show how they relate; a show ties them together |
+| 2026-12-20 | Offer letter and Statements are Deal Desk tabs | They broke the flow as separate pages |
+| 2026-12 | In-app toasts and confirm box instead of browser alerts | Browser alerts look broken and block the page |
+| 2026-12 | Locked and settled numbers are frozen copies | Later setting changes must never rewrite history |
+| 2026-12 | Two locks: Cloudflare Access plus the People list | Access keeps strangers out; the list controls roles |
+| 2026-12 | Cloudflare (Workers, D1, Access) | $0 at this size, login wall included |
+
+---
+
+## 15. WHAT'S WAITING
+
+- Push `main` and the `nextjs` branch to GitHub (Michael runs `git push`).
+- First-time Cloudflare setup (handbook section 3), with Michael's OK.
+- Ticketmaster and SeatGeek keys, and Resend for the digest email.
+- Link tracking on sonsofcrisis.com for `?from=` links.
+- The real promo budget split.
+- Autosave and Undo (plan approved in the mockup; built during the Next.js move).
