@@ -357,4 +357,4 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
 ## Polish (branch `polish`)
 
 - Tour radar watchlist empty state: `.watch-empty` adds 16px under the "Add the starter artists" button so it no longer touches the add-an-artist box. Other empty states checked: their buttons already sit on `.mt`.
-- `public/brand/soc-logo-light.svg`: off-white (#F2F2EE) logo for the Cloudflare Access sign-in page. It needs a Bypass rule in Access for `/brand/` to be reachable before sign-in.
+- `public/brand/soc-logo-light.svg` and `.png` (800px, transparent): off-white (#F2F2EE) logo for the Cloudflare Access sign-in page. It needs a Bypass rule in Access for `/brand/` to be reachable before sign-in.
