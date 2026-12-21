@@ -15,6 +15,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
       'The save bar at the bottom of the Deal Desk (like “Settled and locked.”) and the pop-up messages are easy to read again, also over the white letter and statements.',
       'The light and dark switch always switches now. Before, when the browser skipped its fade, the click could do nothing.',
       'Contacts › People: filter by relationship, follow-up (due or late, due this week, none set) and the artist someone covers, and sort by any column. In the table, click a column name to sort; click again to flip it. On a phone, use the Sort menu and the arrow next to it.',
+      'Contacts links in more places: the Deal Desk venue, artist (with who covers them), lineup and backers, and the Promo kit street team. Each suggests names from Contacts as you type, links to the contact once saved, or offers + Add to Contacts. The money maths is unchanged.',
       'Promo kit: partner crews link to Contacts. Typing suggests the crews and collectives already there; a crew in Contacts opens its page, and a new one has a + to add it to Contacts (opens in a new tab, so nothing typed is lost).',
       'Promo kit: partner crews are chips. Type a crew and press Enter or a comma; × (or Backspace) removes one.',
       'Tour radar: on a laptop screen the filters and the date table fit without scrolling sideways; the watchlist sits below them.',

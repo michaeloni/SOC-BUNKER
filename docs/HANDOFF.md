@@ -272,6 +272,14 @@ Partners stay a comma separated text field; the link is by name (any case) to ac
 names get a dashed chip with + → `/contacts/new?kind=collective&name=…` (the new-contact page reads `name` and `kind`).
 Renaming a contact breaks the link until the partner name matches again.
 
+## Contacts links elsewhere (branch `contacts-links`)
+
+`components/contactLinks.tsx` (ContactHint, ContactLink, PeopleList) + `loadContactRefs()` in `lib/data/contacts.ts`.
+Deal Desk: Venue (venue contacts), Artist (artist contacts, plus "Covered by" from `loadCovers`), Lineup (each name),
+backer names (any contact); the editor `Field` takes `list` and `hint`. Promo street team: suggestions from crew
+contacts and a link under each person. Links show the saved value and open in a new tab. Checked: all 1,125 money and
+percent figures on deals 1 and 5 (every view) identical to `main`.
+
 ## Waiting on Michael
 
 Cloudflare setup, Ticketmaster/SeatGeek keys and Resend, link tracking on the site,
