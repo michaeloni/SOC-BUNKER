@@ -239,8 +239,9 @@ Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, bu
   `app/[...path]`, `lib/legacy.ts`, `src/index.tsx` (then `scheduled` in `custom-worker.ts` calls `lib/backup.ts`), drop
   `isNextPage()`, move the leftover non-Hono code from `src/` into `lib/`, remove `hono` and the Hono JSX setting, rewrite the
   docs that describe the bridge, tidy old comments that say "Hono".
-- Open (look change, needs Michael's go): on a phone, a short page (the Confirm page, "Not here") shows empty space inside the
-  top bar, because the page grid stretches its first row. Existing in every short page; fix is `align-content:start` on `.shell`.
+- Done (Michael's go): the phone dead space. A short page (Confirm page, "Not here") no longer stretches the top bar: the page grid
+  is `grid-template-rows:auto 1fr` under 900px (`public/css/app.css`). Checked at 375/600/899/1280, dark and light: top bar 64px on
+  every page, menu opens as before, desktop untouched.
 
 ## Next: delete Hono (original plan)
 

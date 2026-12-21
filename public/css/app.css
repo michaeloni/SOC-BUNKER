@@ -93,7 +93,7 @@ html[data-mode=dark] .theme-toggle .moon,html[data-mode=light] .theme-toggle .su
 
 /* Phone and small tablet: the sidebar becomes a top bar with a menu button. */
 @media (max-width:900px){
-  .shell{grid-template-columns:1fr;padding:8px 8px 0}
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:8px 8px 0}
   .side{top:8px;z-index:20;height:auto;padding:10px 12px;gap:0;border-radius:16px}
   .side .menu-btn{display:grid}
   .nav{display:none;padding-top:14px;gap:16px}
