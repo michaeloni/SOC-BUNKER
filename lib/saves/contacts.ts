@@ -181,17 +181,18 @@ export const starter = async (c: Ctx) => {
     ['AEG Presents', 'promoter', 'AEG Presents', 'Promoter', '', 'new', '', 'Reference; radius clauses come from them.', 0, null],
     ['Live Nation Texas', 'promoter', 'Live Nation', 'Promoter', '', 'new', '', 'Reference; radius clauses come from them.', 0, null],
     ['C3 Presents', 'promoter', 'C3 Presents', 'Promoter', '', 'new', '', 'Reference; radius clauses come from them.', 0, null],
-    ['Onebeepresents', 'collective', 'Onebeepresents', 'Collective', '', 'new', '', 'Promo partner.', 0, null],
+    ['Onebeepresents', 'collective', 'Onebeepresents', 'Collective; also promotes shows', '', 'new', '', 'Promo partner.', 0, null],
     ['MoonBaby', 'promoter', 'MoonBaby', 'Promoter', '', 'new', '', 'Promo partner.', 0, null],
     ['EthernetVomit', 'promoter', 'EthernetVomit', 'Promoter', '', 'new', '', 'Promo partner.', 0, null],
     ['SuperHellaRad', 'promoter', 'SuperHellaRad', 'Promoter', '', 'new', '', 'Promo partner.', 0, null],
     ['Yowen', 'artist', '', 'DJ', '', 'worked', '', 'On the Dec 19 lineup.', 0, null],
     ['Yomme Studios', 'other', 'Yomme Studios', 'Store', '', 'new', '', 'Store in Austin.', 0, null],
   ];
+  // Everyone is in Austin except the agents and managers, whose city we don't know.
   const stmts = starter.map(([name, kind, org, role, covers, rel, owner, notes, unc, fu]) =>
     db
-      .prepare('INSERT INTO contacts (name, kind, org, role, covers, relationship, owner, notes, unconfirmed, follow_up, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(name, kind, org, role, covers, rel, owner, notes, unc, fu, who(c)),
+      .prepare('INSERT INTO contacts (name, kind, org, role, city, covers, relationship, owner, notes, unconfirmed, follow_up, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(name, kind, org, role, org === 'THE.TEAM' || name === 'deadAir' ? '' : 'Austin', covers, rel, owner, notes, unc, fu, who(c)),
   );
   stmts.push(logStatement(db, { actor: who(c), tool: TOOL, entity: 'contact', action: 'create', summary: `Loaded the starter list (${starter.length} contacts)` }));
   await db.batch(stmts);

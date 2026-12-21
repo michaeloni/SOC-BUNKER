@@ -8,6 +8,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     version: '0.9.0',
     date: '2026-12-21',
     items: [
+      'Deal Desk: when Contacts has more than one agent for an artist (Lucy Bedroque has Greg Horbal and Hayden Coplen), the artist row offers each one as a button instead of picking for you.',
       'Promo kit: promo plans. The timeline steps are yours to change in Promo kit › Promo plans: rename steps, change their days, add or remove them, and keep more than one plan (a shorter club-night plan, say). Pick a plan at the top of a show’s Timeline tab; ticks on steps you keep stay ticked.',
       'Contacts: tidied the starter list (no street team or TrueStatus; MoonBaby, EthernetVomit and SuperHellaRad are promoters; Yomme Studios is a store). Promoters now come up as partner crew suggestions in the promo kit.',
       'Contacts: every contact has Write a message. Pick an agent first offer, a follow-up or a venue hold request, and the deal it’s about; names, date, venue, capacity and the offer fill in. Copy it or open it in your email. Nothing is sent from BUNKER. Owners edit the wording in Admin › Messages.',

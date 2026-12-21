@@ -311,6 +311,10 @@ export const HELP: HelpPage[] = [
           sheets list each artist’s pay (the 1099 check adds each one up across the year).
         </p>
         <h2>Filled in from Contacts</h2>
+        <p>
+          When Contacts has more than one agent for an artist, their row shows a button for each agent: pick one and their name and
+          email fill in. A manager is only suggested when the artist has no agent.
+        </p>
         <ul>
           <li><b>Venue:</b> pick a venue that’s in Contacts and its address, capacity and usual terms fill in. A new venue gets an <b>Add to Contacts</b> button that saves it (with what you typed) without leaving the deal.</li>
           <li><b>Artist:</b> if someone in Contacts represents an artist, that row’s <b>Agent</b> and <b>Agent email</b> fill in, and their offer letter and email are addressed to them. No agent saved? Type one and press <b>Add agent to Contacts</b>.</li>

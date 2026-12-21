@@ -352,3 +352,4 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
 - /promo/plans page (tools role) with saves in lib/saves/promoPlans.ts (add as a copy, save, make default, delete; the default can't be deleted, its shows fall back). Row add/remove in public/js/promo-plans.js copies the hidden `[data-step-proto]` row (a `<template>` caused hydration mismatches).
 - A show picks its plan on the Timeline tab (`setPlan` in lib/saves/promo.ts, route /promo/[id]/plan). The promo list's "Next step" uses each kit's plan.
 - Contacts starter list trimmed to 22 (Michael's call, 2026-12-21); partner crew suggestions include promoters.
+- Agent picker: deals.js `agentsFor(artist)` returns every agent covering the artist (managers only when there's no agent); with more than one, the fill note offers a button per agent instead of filling one. Starter list sets city '' for THE.TEAM agents and deadAir.

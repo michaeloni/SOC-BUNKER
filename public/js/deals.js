@@ -532,10 +532,15 @@ function init(form) {
     }
 
     // ---- Artist → agent (each artist row has its own) ----
-    function agentFor(artist) {
+    // Everyone in Contacts who represents this artist: agents (last talked to first), or managers if there's no agent.
+    function agentsFor(artist) {
       const k = key(artist);
-      return k ? L.agents.find((a) => a.covers.some((c) => key(c) === k)) : undefined;
+      if (!k) return [];
+      const all = L.agents.filter((a) => a.covers.some((c) => key(c) === k));
+      const agents = all.filter((a) => a.kind === 'agent');
+      return agents.length ? agents : all;
     }
+    const agentPairs = (a) => [['artists.agent_name', a.name], ['artists.agent_email', a.email]];
     function agent(row, fromTyping, changedName) {
       if (!row) return;
       const note = row.querySelector('[data-fill-note="agent"]');
@@ -552,9 +557,26 @@ function init(form) {
         return;
       }
       if (!artist) return say(note, []);
-      const a = agentFor(artist);
+      const list = agentsFor(artist);
+      // More than one agent for this artist: offer each as a button instead of picking for you.
+      if (list.length > 1) {
+        const cur = key(field('artists.agent_name', row).value);
+        const picked = list.find((x) => key(x.name) === cur);
+        const others = list.filter((x) => x !== picked);
+        const names = listOf(others.map((x) => x.name));
+        const parts = [picked ? `${names} ${others.length > 1 ? 'also represent' : 'also represents'} ${artist}. ` : `Contacts has ${list.length} agents for ${artist}. Pick one: `];
+        for (const x of others)
+          parts.push(
+            btn(picked ? `Use ${x.name}` : x.name, () => {
+              const r = apply(agentPairs(x), row, true);
+              say(note, [`Used ${x.name}’s details. `, undoBtn(r.before, note)]);
+            }),
+          );
+        return say(note, parts);
+      }
+      const a = list[0];
       if (a) {
-        const pairs = [['artists.agent_name', a.name], ['artists.agent_email', a.email]];
+        const pairs = agentPairs(a);
         const { before, differ } = fromTyping ? apply(pairs, row, false) : { before: [], differ: [] };
         const parts = [];
         if (before.length) parts.push(`Filled in ${listOf(before.map(([e]) => e.name))} from Contacts (${a.name} represents ${artist}). `, undoBtn(before, note));
@@ -618,7 +640,7 @@ function init(form) {
     // Typing: fill when the box matches a saved name exactly (a pick from the suggestions does), and
     // offer "Add to Contacts" once you leave a box with a new name.
     const exact = (name) =>
-      name === 'venue_name' ? (v) => L.venues.some((x) => key(x.name) === key(v)) : name === 'artists.name' ? (v) => !!agentFor(v) : () => false;
+      name === 'venue_name' ? (v) => L.venues.some((x) => key(x.name) === key(v)) : name === 'artists.name' ? (v) => agentsFor(v).length > 0 : () => false;
     // Each box is handled once per value: leaving the box (to press Undo or a button in the note) fires
     // "change", and handling it again would redo the fill and swap the button out from under the click.
     const fresh = (el) => {
