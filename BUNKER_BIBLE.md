@@ -1,7 +1,7 @@
 # 📖 THE BUNKER BIBLE
 ### Complete Reference for Understanding, Changing and Rebuilding BUNKER
 
-> Version 1.0 · written 2026-12-20, at v0.8.0 (the start of the move to Next.js)  
+> Version 1.0 · written 2026-12-20, updated at v0.9.0 (the move to Next.js is finished)  
 > This document holds everything needed to understand BUNKER end to end: what it is for, the stack, the data, every tool, the patterns every change follows, and the decisions behind them.
 
 > **How to read it.** Read sections 1 to 4 first: they're the whole picture in plain words. Sections 5 to 11 are the reference. Section 12 is the move to Next.js and section 13 is how to move hosts. Section 14 is the dated decision log; add to it whenever something is decided. The code-level map is [CODEBASE.md](CODEBASE.md). Running it (Cloudflare, sign-in, backups, rollback, costs) is [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md). The entry point for all docs is [docs/INDEX.md](docs/INDEX.md).

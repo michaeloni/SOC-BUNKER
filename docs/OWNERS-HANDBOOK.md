@@ -2,7 +2,7 @@
 
 For Michael and Josh, for when Claude isn't around. Plain steps, no jargon where it can be avoided.
 
-Last updated: Dec 20, 2026 (v0.8.0). The code-level docs are the [Bible](../BUNKER_BIBLE.md) and [CODEBASE.md](../CODEBASE.md); start at [INDEX.md](INDEX.md).
+Last updated: Dec 21, 2026 (v0.9.0). The code-level docs are the [Bible](../BUNKER_BIBLE.md) and [CODEBASE.md](../CODEBASE.md); start at [INDEX.md](INDEX.md).
 
 ---
 

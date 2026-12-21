@@ -1,9 +1,17 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.8.0';
+export const APP_VERSION = '0.9.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.9.0',
+    date: '2026-12-21',
+    items: [
+      'The move to Next.js is finished: every tool, save and download now runs on it, and the old Hono code is gone. Nothing looks or works differently.',
+      'On a phone, short pages (like “Confirm this change” and “Not here”) no longer stretch the top bar.',
+    ],
+  },
   {
     version: '0.8.0',
     date: '2026-12-20',

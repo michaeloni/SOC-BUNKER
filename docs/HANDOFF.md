@@ -239,7 +239,7 @@ Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, bu
   with an R2 BACKUPS binding (temporary test config, not committed): `/healthz`, `/no-access`, 404, pages OK, CSP nonce, noindex,
   "Back up now" writes a file, `/__scheduled` writes "Nightly backup saved"; browser flows for Deal Desk, pool, Radar, Promo clean.
 - Still to check, by Michael, on Cloudflare with real data: a real settled Deal Desk show, People, backups to the real R2 bucket,
-  `/no-access` and `/healthz`. Open decision: bump to v0.9.0 with a What's new line, tag, and open a pull request (nothing merged to `main`).
+  `/no-access` and `/healthz`. Version bumped to v0.9.0 with a What's new line (Michael's go). Still open: tag `v0.9.0` and open a pull request (nothing merged to `main`).
 - Done (Michael's go): the phone dead space. A short page (Confirm page, "Not here") no longer stretches the top bar: the page grid
   is `grid-template-rows:auto 1fr` under 900px (`public/css/app.css`). Checked at 375/600/899/1280, dark and light: top bar 64px on
   every page, menu opens as before, desktop untouched.

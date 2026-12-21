@@ -8,7 +8,7 @@ It lives at `bunker.sonsofcrisis.com` and runs on Cloudflare's free plan.
 **Owners: read [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md).** It covers the accounts, costs, backups, rolling back
 a bad update, and handing the app to a developer. Nothing here depends on Claude; Claude is just one way to make changes.
 
-## What's in it today (v0.8.0)
+## What's in it today (v0.9.0)
 
 - Shows board as the home page, a page per show, and a trail at the top of each tool linking the same show everywhere.
 - Runs on Next.js (moving over tool by tool; see the Bible, section 12).

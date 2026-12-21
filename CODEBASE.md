@@ -1,6 +1,6 @@
 # BUNKER — Codebase Documentation
 
-> **Status (2026-12-21, v0.8.0).** BUNKER now runs entirely on Next.js on Cloudflare (branch `nextjs`; `main` is still the old Hono version until Michael says go). Hono is gone: there is no `src/` folder and no bridge. The plain-language reference is [BUNKER_BIBLE.md](BUNKER_BIBLE.md); running the app is [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md); the entry point for all docs is [docs/INDEX.md](docs/INDEX.md).
+> **Status (2026-12-21, v0.9.0).** BUNKER now runs entirely on Next.js on Cloudflare (branch `nextjs`; `main` is still the old Hono version until Michael says go). Hono is gone: there is no `src/` folder and no bridge. The plain-language reference is [BUNKER_BIBLE.md](BUNKER_BIBLE.md); running the app is [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md); the entry point for all docs is [docs/INDEX.md](docs/INDEX.md).
 
 ---
 
