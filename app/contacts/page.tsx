@@ -29,8 +29,8 @@ export default async function ContactsToday() {
         <Card>
           <p>No contacts yet.</p>
           <p className="faint">
-            Add your first one, or load the starter list: about 27 people and places from our notes (THE.TEAM, Cheer Up
-            Charlies, the Feb 27 venues, the collectives). Anything we haven’t checked is marked Unconfirmed.
+            Add your first one, or load the starter list: about 22 people and places from our notes (THE.TEAM, Cheer Up
+            Charlies, the Feb 27 venues, local promoters and collectives). Anything we haven’t checked is marked Unconfirmed.
           </p>
           <form method="post" action="/contacts/starter" className="btns mt">
             <button className="btn pri">Load the starter list</button>

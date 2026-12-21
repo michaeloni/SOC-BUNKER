@@ -181,16 +181,11 @@ export const starter = async (c: Ctx) => {
     ['Live Nation Texas', 'promoter', 'Live Nation', 'Promoter', '', 'new', '', 'Reference; radius clauses come from them.', 0, null],
     ['C3 Presents', 'promoter', 'C3 Presents', 'Promoter', '', 'new', '', 'Reference; radius clauses come from them.', 0, null],
     ['Onebeepresents', 'collective', 'Onebeepresents', 'Collective', '', 'new', '', 'Promo partner.', 0, null],
-    ['MoonBaby', 'collective', 'MoonBaby', 'Collective', '', 'new', '', 'Promo partner.', 0, null],
-    ['EthernetVomit', 'collective', 'EthernetVomit', 'Collective', '', 'new', '', 'Promo partner.', 0, null],
-    ['SuperHellaRad', 'collective', 'SuperHellaRad', 'Collective', '', 'new', '', 'Promo partner.', 0, null],
-    ['TrueStatus', 'collective', 'TrueStatus', 'Collective', '', 'new', '', 'Promo partner.', 0, null],
+    ['MoonBaby', 'promoter', 'MoonBaby', 'Promoter', '', 'new', '', 'Promo partner.', 0, null],
+    ['EthernetVomit', 'promoter', 'EthernetVomit', 'Promoter', '', 'new', '', 'Promo partner.', 0, null],
+    ['SuperHellaRad', 'promoter', 'SuperHellaRad', 'Promoter', '', 'new', '', 'Promo partner.', 0, null],
     ['Yowen', 'artist', '', 'DJ', '', 'worked', '', 'On the Dec 19 lineup.', 0, null],
-    ['Yomme', 'artist', '', 'DJ', '', 'new', '', '', 0, null],
-    ['Will', 'crew', 'SONSOFCRISIS street team', 'Street team', '', 'worked', '', 'Street team friend.', 0, null],
-    ['Justus', 'crew', 'SONSOFCRISIS street team', 'Street team', '', 'worked', '', 'Street team friend.', 0, null],
-    ['Mason', 'crew', 'SONSOFCRISIS street team', 'Street team', '', 'worked', '', 'Street team friend.', 0, null],
-    ['Austin', 'crew', 'SONSOFCRISIS street team', 'Street team', '', 'worked', '', 'Street team friend.', 0, null],
+    ['Yomme Studios', 'other', 'Yomme Studios', 'Store', '', 'new', '', 'Store in Austin.', 0, null],
   ];
   const stmts = starter.map(([name, kind, org, role, covers, rel, owner, notes, unc, fu]) =>
     db
