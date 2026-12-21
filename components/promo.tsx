@@ -82,7 +82,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
               <input type="hidden" name="tab" value="show" />
               <label className="f">
                 <span>Short name</span>
-                <span className="affix has-pre">
+                <span className="prefixed">
                   <span className="pre">{base.replace(/^https?:\/\//, '')}</span>
                   <input className="in" name="slug" defaultValue={slug} pattern="[A-Za-z0-9\-]{2,40}" title="Letters, numbers and dashes, 2 to 40 characters" placeholder={defaultSlug(e.date) || 'mar06'} />
                 </span>
@@ -91,10 +91,21 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
                 Ticket link
                 <input className="in" type="url" name="ticket_url" defaultValue={p.ticket_url} placeholder="https://" />
               </label>
-              <label className="f wide-field">
-                <span>Partner crews (comma separated)</span>
-                <input className="in" name="partners" defaultValue={p.partners} placeholder="e.g. MoonBaby, TrueStatus" />
-              </label>
+              {/* Not a <label>: a click on its text would press the first chip's remove button. */}
+              <div className="f wide-field">
+                <span id="partners-label">Partner crews</span>
+                <div className="chips" data-chips>
+                  {p.partners.split(',').map((s) => s.trim()).filter(Boolean).map((n) => (
+                    <span className="chip" key={n}>
+                      <span className="chip-t">{n}</span>
+                      <button type="button" className="chip-x" aria-label={`Remove ${n}`}>×</button>
+                    </span>
+                  ))}
+                  {/* Typed text that isn't a chip yet is still saved (partners_new). */}
+                  <input className="chip-in" name="partners_new" aria-labelledby="partners-label" placeholder="Add a crew, then Enter" autoComplete="off" />
+                  <input type="hidden" name="partners" defaultValue={p.partners} />
+                </div>
+              </div>
               <label className="f check-f wide-field">
                 <input type="checkbox" name="announced" value="1" defaultChecked={!!p.announced} />
                 <span>Announced: the show is public, so captions and links are no longer drafts</span>

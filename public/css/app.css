@@ -165,7 +165,7 @@ html.settled .main .card{animation:none}
 
 .form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end}
 .form-end{display:flex;align-items:end}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+label.f,div.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
 label.f.inline{flex-direction:row;align-items:center;gap:10px}
 .in{min-height:40px;width:100%;border-radius:var(--ri);border:1px solid var(--line2);background:var(--raised);padding:0 12px;font-size:14px;color:var(--ink)}
 select.in{padding-right:34px}
@@ -174,7 +174,25 @@ select.in{padding-right:34px}
 .affix{position:relative;display:block;flex:1}
 .affix .pre,.affix .post{position:absolute;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
 .affix .pre{left:14px}.affix .post{right:14px}
-.affix.has-pre .in{padding-left:28px}.affix.has-post .in{padding-right:32px}
+.affix.has-pre .in{padding-left:28px}
+/* A long prefix (a web address): the text sits after it, in one box that looks like an input. */
+.prefixed{display:flex;align-items:center;min-height:40px;border-radius:var(--ri);border:1px solid var(--line2);background:var(--raised);padding-left:12px;transition:border-color .15s,box-shadow .15s}
+.prefixed .pre{flex:none;color:var(--faint);font-size:14px;white-space:nowrap}
+.prefixed .in{border:0;background:none;padding-left:1px;min-width:0;min-height:38px}
+.prefixed .in:focus{box-shadow:none}
+.prefixed:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+/* Chips: Partner crews. app.js adds and removes them and keeps the hidden partners field in step. */
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;padding:5px 6px;border-radius:var(--ri);border:1px solid var(--line2);background:var(--raised);cursor:text;transition:border-color .15s,box-shadow .15s}
+.chips:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 11px;border-radius:var(--rb);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;max-width:100%;animation:chip-in .18s ease-out}
+.chip-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-x{width:20px;height:20px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:inherit;opacity:.6;font-size:15px;line-height:1;cursor:pointer}
+.chip-x:hover,.chip-x:focus-visible{opacity:1;background:var(--red);color:#fff;outline:none}
+.chip-in{flex:1;min-width:140px;height:28px;border:0;background:none;color:var(--ink);font-size:14px;padding:0 6px}
+.chip-in:focus{outline:none}
+.chip-in::placeholder{color:var(--faint)}
+@keyframes chip-in{from{opacity:0;transform:scale(.9)}}
+@media (prefers-reduced-motion:reduce){.chip{animation:none}}.affix.has-post .in{padding-right:32px}
 .sw2{display:flex;align-items:center;gap:12px;min-height:40px;color:var(--ink);flex:1}
 .sw2 input[type=checkbox]{appearance:none;width:48px;height:28px;border-radius:var(--rb);background:var(--line2);position:relative;cursor:pointer;margin:0;flex:none;transition:background .2s}
 .sw2 input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:var(--rb);background:#fff;transition:transform .2s}

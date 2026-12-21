@@ -46,10 +46,11 @@ export const save = async (c: Ctx) => {
     }
     const t = str(f, 'ticket_url', 500);
     next.ticket_url = /^https?:\/\//i.test(t) ? t : '';
-    next.partners = str(f, 'partners', 500)
+    next.partners = `${str(f, 'partners', 500)},${str(f, 'partners_new', 200)}`
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
+      .filter((s, i, all) => all.findIndex((x) => x.toLowerCase() === s.toLowerCase()) === i)
       .join(', ');
     next.announced = f.get('announced') ? 1 : 0;
   }

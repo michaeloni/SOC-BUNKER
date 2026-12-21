@@ -204,6 +204,57 @@
     if (s && s.form) s.form.requestSubmit ? s.form.requestSubmit() : s.form.submit();
   });
 
+  // ---------- Chips (Promo kit → Partner crews) ----------
+  // Enter or a comma turns the typed text into a chip; × or Backspace on an empty box removes one.
+  // The hidden "partners" field always holds the chips, comma separated, which is what gets saved.
+  const chipSync = (box) => {
+    const h = box.querySelector('input[name=partners]');
+    h.value = [...box.querySelectorAll('.chip-t')].map((t) => t.textContent).join(', ');
+    h.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const chipAdd = (box, text) => {
+    const inp = box.querySelector('.chip-in');
+    for (const n of text.split(',').map((s) => s.trim()).filter(Boolean)) {
+      if ([...box.querySelectorAll('.chip-t')].some((t) => t.textContent.toLowerCase() === n.toLowerCase())) continue;
+      const c = document.createElement('span');
+      c.className = 'chip';
+      const t = document.createElement('span');
+      t.className = 'chip-t';
+      t.textContent = n;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'chip-x';
+      x.setAttribute('aria-label', 'Remove ' + n);
+      x.textContent = '×';
+      c.append(t, x);
+      box.insertBefore(c, inp);
+    }
+    inp.value = '';
+    chipSync(box);
+  };
+  document.addEventListener('keydown', (e) => {
+    const inp = e.target.closest && e.target.closest('[data-chips] .chip-in');
+    if (!inp) return;
+    const box = inp.closest('[data-chips]');
+    if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) { e.preventDefault(); chipAdd(box, inp.value); }
+    else if (e.key === ',') e.preventDefault();
+    else if (e.key === 'Backspace' && !inp.value) {
+      const last = [...box.querySelectorAll('.chip')].pop();
+      if (last) { last.remove(); chipSync(box); }
+    }
+  });
+  document.addEventListener('input', (e) => {
+    const inp = e.target.closest && e.target.closest('[data-chips] .chip-in');
+    if (inp && inp.value.includes(',')) chipAdd(inp.closest('[data-chips]'), inp.value);
+  });
+  document.addEventListener('click', (e) => {
+    const x = e.target.closest('[data-chips] .chip-x');
+    const box = e.target.closest('[data-chips]');
+    if (!box) return;
+    if (x) { const b = x.closest('[data-chips]'); x.closest('.chip').remove(); chipSync(b); b.querySelector('.chip-in').focus(); }
+    else if (e.target === box) box.querySelector('.chip-in').focus();
+  });
+
   // ---------- Pop-up messages ----------
   // The server sends the message after a save as a banner (.flash[data-toast]). With
   // JavaScript on, it becomes a pop-up: OK ones fade after a few seconds, errors stay until closed.

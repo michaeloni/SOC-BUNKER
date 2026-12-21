@@ -251,6 +251,11 @@ development keeps using the existing local copy of his data (local data is store
   lines are kept but unlinked (`event_id` NULL), so pool history and balance don't change (`lib/saves/deals.ts` `remove`).
 - Promo short name: `pattern="[A-Za-z0-9\-]{2,40}"` (capitals allowed because the save lowercases) plus a `title`,
   so the browser check works.
+- Promo short name: the address prefix and the typed text share one box (`.prefixed` in `app.css`), so a long prefix
+  no longer covers the text. `.affix` stays for short prefixes like `$`.
+- Promo partner crews: a chip input (`[data-chips]`, code in `public/js/app.js` "Chips"). The hidden `partners` field
+  holds the chips comma separated; text typed but not yet a chip is sent as `partners_new` and added on save
+  (duplicates ignored, any case). It's a `div.f`, not a `label`, so clicking the title can't press a chip's ×.
 - Tour radar: the watchlist and sweep column moves under the table below 1360px wide (was 1100), so the filters and
   the table fit at laptop width (`public/css/app.css`).
 
