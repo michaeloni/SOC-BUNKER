@@ -114,39 +114,6 @@ async function load(c: Context<AppEnv>): Promise<Deal | null> {
   return Number.isInteger(id) ? getDeal(c.env.DB, id) : null;
 }
 
-deals.get('/:id{[0-9]+}', async (c) => {
-  const d = await load(c);
-  if (!d) return c.notFound();
-  const q = c.req.query('view') as View;
-  const view = VIEWS.includes(q) ? q : 'offer';
-  return render(
-    c,
-    { title: d.name || 'Untitled event', nav: 'deal-desk', help: editorHelp, scripts: ['/js/deals.js'] },
-    <>
-      {await showTrail(c.env.DB, d.id, 'deal')}
-      <FlashBanner flash={takeFlash(c)} />
-      <Editor
-        d={d}
-        view={view}
-        canUnlock={isOwner(c)}
-        letter={<LetterDoc d={d} org={c.env.ORG_NAME} email={letterEmail(d, c.env.ORG_NAME)} />}
-        statements={<StatementsDoc d={d} org={c.env.ORG_NAME} />}
-      />
-      {(d.status === 'draft' || d.status === 'sent') && (
-        <details class="card danger-zone">
-          <summary>Delete this event</summary>
-          <form method="post" action={`/deals/${d.id}/delete`} class="btns mt">
-            <p class="faint">Only drafts can be deleted. The change log keeps a note that it existed.</p>
-            <button class="btn danger" type="submit" data-confirm="Delete this event? This can’t be undone." data-confirm-ok="Delete" data-danger>
-              Delete event
-            </button>
-          </form>
-        </details>
-      )}
-    </>,
-  );
-});
-
 /** Applies the posted form to a deal, keeping whatever is frozen. */
 function applyForm(f: FormData, prev: Deal): Deal {
   const next = readForm(f, prev);

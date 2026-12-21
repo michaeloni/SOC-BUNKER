@@ -35,7 +35,7 @@ export function FlashBanner({ flash }: { flash: Flash }) {
   const html =
     `<div class="flash ${flash.kind === 'ok' ? 'flash-ok' : 'flash-err'}" role="${flash.kind === 'err' ? 'alert' : 'status'}" data-toast="${flash.kind}"` +
     `${flash.field ? ` data-field="${esc(flash.field)}"` : ''}><span class="flash-text">${esc(flash.text)}</span>${undo}</div>`;
-  return <div className="flash-slot" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className="flash-slot" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /** "3 hours ago" style dates, with the exact time on hover. React copy of When in src/views/parts.tsx. */

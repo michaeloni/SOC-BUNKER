@@ -28,7 +28,7 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 | Contacts | Built and checked; last design look at screenshots left (see below) |
 | Tour radar | Done (see below) |
 | Promo kit | Done (see below) |
-| Deal Desk | In progress, 3 stages: (1) list + pool ledger DONE, (2) editor, (3) letter/statements/preview + delete Hono.  Check every number to the cent against v0.7.0 |
+| Deal Desk | In progress, 3 stages: (1) list + pool ledger DONE, (2) editor DONE, (3) letter/statements/preview + delete Hono.  Check every number to the cent against v0.7.0 |
 | Admin | To do |
 | Help (every tool's ? panel uses it, so it goes last), then delete Hono | To do |
 
@@ -103,6 +103,17 @@ to `lib/format.ts`. Hono keeps `new`, `sample`, `pool/entry` through bridge rout
 commit before (Hono): `/deals` and `/deals/pool` identical for owner and crew.
 Plan for stage 2/3: port the editor to React but render it with `renderToStaticMarkup` into a plain-HTML
 island (so `public/js/deals.js` owns that DOM and React never hydrates it); `Shell` gets a `scripts` option.
+
+## Deal Desk: stage 2 done (editor)
+
+`app/deals/[id]/page.tsx`; markup in `components/deals/editor.tsx` and `print.tsx` (React ports of src/deals/editor.tsx
+and print.tsx). The editor is written out as plain HTML by `components/deals/island.tsx` (uses
+`react-dom/server.edge`, because Next blocks `react-dom/server` in server components) so React never hydrates
+it; `DealsScript` loads `public/js/deals.js` after hydration. Hono keeps the 8 saves and the letter/statements
+`preview` POST (bridge route files). Compared to the commit before: all 5 views of 11 events (draft, sent,
+locked, settled, cancelled; every backer kind; both tax modes; pool shares on/off; over capacity; odd characters)
+have no differences; 38 live-number dumps (typing, tabs, add/remove rows, letter/statements preview) are identical.
+`FlashBanner` and `#toasts` got `suppressHydrationWarning` (dev-only warning when app.js lifts the banner early).
 
 ## How each tool moves (pattern from Shows and Contacts)
 

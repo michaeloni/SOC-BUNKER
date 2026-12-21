@@ -168,7 +168,7 @@ export function Shell(p: ShellProps) {
         </dialog>
       )}
       {/* app.js fills this before React starts; innerHTML keeps React from checking it. */}
-      <div className="toasts" id="toasts" aria-live="polite" dangerouslySetInnerHTML={{ __html: '' }} />
+      <div className="toasts" id="toasts" aria-live="polite" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '' }} />
     </>
   );
 }

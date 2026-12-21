@@ -16,7 +16,7 @@ export function isNextPage(pathname: string): boolean {
     // Promo kit pages only; its saves and QR codes are still Hono's.
     /^\/promo(\/[0-9]+)?$/.test(pathname) ||
     // Deal Desk pages; its saves are still Hono's.
-    /^\/deals(\/pool)?$/.test(pathname)
+    /^\/deals(\/pool|\/[0-9]+)?$/.test(pathname)
   );
 }
 
