@@ -1,3 +1,6 @@
-// Answered by the Hono Deal Desk code through the bridge until the saves move to Next.js.
+import { act } from '../../../../lib/actions';
+import { poolEntry } from '../../../../lib/saves/deals';
+
 export const dynamic = 'force-dynamic';
-export { legacy as POST } from '../../../../lib/legacy';
+
+export const POST = act('tools', poolEntry);

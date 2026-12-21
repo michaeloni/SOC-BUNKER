@@ -1,3 +1,6 @@
-// Answered by the Hono Deal Desk code through the bridge until this moves to Next.js.
+import { act } from '../../../../lib/actions';
+import { statement } from '../../../../lib/saves/deals';
+
 export const dynamic = 'force-dynamic';
-export { legacy as GET } from '../../../../lib/legacy';
+
+export const GET = act('tools', statement, ['id']);

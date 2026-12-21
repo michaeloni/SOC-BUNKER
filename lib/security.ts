@@ -57,7 +57,19 @@ export const SECURITY_HEADERS: Record<string, string> = {
  * Content-Security-Policy header and puts it on its scripts) and adds the headers to the reply.
  */
 export async function withSecurity(req: Request, next: (req: Request) => Promise<Response>): Promise<Response> {
-  if (!isNextPage(new URL(req.url).pathname)) return next(req);
+  if (!isNextPage(new URL(req.url).pathname)) {
+    // Saves, downloads and redirects (route files, and Hono's answers): same headers as the pages, with a policy that needs no nonce.
+    const res = await next(req);
+    const out = new Response(res.body, res);
+    if (!out.headers.has('Content-Security-Policy')) {
+      out.headers.set(
+        'Content-Security-Policy',
+        "default-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; frame-ancestors 'none'",
+      );
+    }
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, v);
+    return out;
+  }
   const nonce = btoa(crypto.randomUUID());
   const csp = cspFor(nonce);
   const headers = new Headers(req.headers);

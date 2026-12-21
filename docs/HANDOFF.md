@@ -220,9 +220,27 @@ Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, bu
   is moved line for line. Saves live in `lib/saves/<tool>.ts`; each route file is `export const POST = act('tools', fn, ['id'])`.
   `c.notFound()` redirects (303) to `/not-here`, which Next draws as the 404 "Not here" page.
 - Stage 1 done: Contacts saves (`lib/saves/contacts.ts`; `src/contacts` deleted).
-- Replay check (scratchpad `h/run.sh`): the same requests (good, bad, unknown ids, no/foreign Origin, multipart, text/plain, JSON)
-  against the old version and the new one, each on its own copy of the database: statuses, redirects, message cookies, file
-  bytes and every table must match. Contacts: identical except the expected `/not-here` redirect and 405 for a GET on a POST address.
+- Stage 2 done: Tour radar saves (`lib/saves/radar.ts`). Stage 3 done: Promo kit saves and QR codes (`lib/saves/promo.ts`).
+- Stage 4 done: Admin saves, downloads and backup (`lib/saves/admin{People,Settings,Data}.ts`, `lib/backup.ts` holds `exportAll`,
+  `toCsv`, `nightlyBackup`). The settings save sends a money/pool change to a React page, `/admin/settings/confirm?key=&value=`
+  (`app/admin/settings/confirm/page.tsx`), instead of answering with a page; "Yes, change it" posts back with `confirm=yes`.
+  That also makes the settings forms save in place again (the earlier `data-full` fix is no longer needed and is gone).
+- Stage 5 done: Deal Desk saves (`lib/saves/deals.ts`; the money logic is untouched: same code, moved line for line).
+- `lib/security.ts` now also puts the security headers and a no-nonce CSP on saves, downloads and redirects (Hono used to).
+- Replay check (scratchpad `h/run.sh`): the same requests (good, bad, unknown ids, no/foreign Origin, multipart, text/plain,
+  JSON, owner and crew) against the old version and the new one, each on its own copy of the database: statuses, redirects,
+  message cookies, file bytes (CSV, JSON, QR) and every table (events, pool ledger, change log, ...) must match. Result for
+  Contacts, Radar, Promo, Admin and the Deal Desk (53 requests incl. lock, unlock, settle, reopen, delete; owner and crew):
+  identical, except the expected differences below. Also browser-checked, and run in the real Cloudflare build.
+- Expected differences from the old behaviour: (1) a save for something that doesn't exist redirects (303) to `/not-here`,
+  which Next draws as the 404 "Not here" page (was a 404 page at the same address); (2) the money/pool setting confirm step
+  (above); (3) a GET on a save address is 405 (it was already 405 for the moved ones).
+- Still to do (the cutover, waits for Michael's Cloudflare check with real data): `/no-access` and `/healthz` as Next, delete
+  `app/[...path]`, `lib/legacy.ts`, `src/index.tsx` (then `scheduled` in `custom-worker.ts` calls `lib/backup.ts`), drop
+  `isNextPage()`, move the leftover non-Hono code from `src/` into `lib/`, remove `hono` and the Hono JSX setting, rewrite the
+  docs that describe the bridge, tidy old comments that say "Hono".
+- Open (look change, needs Michael's go): on a phone, a short page (the Confirm page, "Not here") shows empty space inside the
+  top bar, because the page grid stretches its first row. Existing in every short page; fix is `align-content:start` on `.shell`.
 
 ## Next: delete Hono (original plan)
 

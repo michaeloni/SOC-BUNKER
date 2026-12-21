@@ -12,7 +12,6 @@ import { requireUser } from './lib/auth';
 import { render } from './lib/page';
 import { BarePage } from './views/layout';
 import { Card } from './views/parts';
-import deals from './deals';
 import { nightlyBackup } from '../lib/backup';
 
 const app = new Hono<AppEnv>();
@@ -83,7 +82,6 @@ app.use('*', requireUser);
 
 // '/help' and its guides are Next.js pages now: app/help/ (the guides are in components/help.tsx).
 
-app.route('/deals', deals);
 
 app.notFound((c) => {
   const user = c.get('user');

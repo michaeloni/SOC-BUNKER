@@ -1,14 +1,9 @@
-/** @jsxImportSource hono/jsx */
 // Deal Desk saves: new and practice events, saving, locking, settling, reopening, marking sent, deleting
 // and the pool ledger entry. The pages are in app/deals. Owners and crew can use it.
 
-import { Hono } from 'hono';
-import type { Context } from 'hono';
-import type { AppEnv } from '../lib/types';
-import { requireCap } from '../lib/auth';
-import { flash } from '../lib/page';
-import { logStatement } from '../lib/db';
-import { poolBalance } from '../../lib/data/deals';
+import { flash, type Ctx } from '../actions';
+import { logStatement } from '../../src/lib/db';
+import { poolBalance } from '../data/deals';
 import * as M from '../../public/js/dealmath.js';
 import {
   STATUS_INFO,
@@ -23,33 +18,30 @@ import {
   DEFAULT_COSTS,
   type Deal,
   type EventRow,
-} from './store';
-import { lucySample } from './sample';
-
-const deals = new Hono<AppEnv>();
-deals.use('*', requireCap('tools'));
+} from '../../src/deals/store';
+import { lucySample } from '../../src/deals/sample';
 
 const TOOL = 'deal-desk';
 const VIEWS = ['offer', 'settle', 'backers', 'letter', 'statements'];
-const isOwner = (c: Context<AppEnv>) => c.get('user').role === 'owner';
-const who = (c: Context<AppEnv>) => c.get('user').email;
+const isOwner = (c: Ctx) => c.get('user').role === 'owner';
+const who = (c: Ctx) => c.get('user').email;
 
-deals.post('/new', async (c) => {
+export const newEvent = async (c: Ctx) => {
   const d = blankDeal(await newDealDefaults(c.env.DB));
   const r = await insertStatement(c.env.DB, d, who(c)).run();
   const id = r.meta.last_row_id;
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: id, action: 'create', summary: 'Started a new event', eventId: String(id) }).run();
   return c.redirect(`/deals/${id}`, 303);
-});
+};
 
-deals.post('/sample', async (c) => {
+export const sample = async (c: Ctx) => {
   const existing = await c.env.DB.prepare('SELECT id FROM events WHERE is_sample = 1 LIMIT 1').first<{ id: number }>();
   if (existing) return c.redirect(`/deals/${existing.id}`, 303);
   const r = await insertStatement(c.env.DB, lucySample() as unknown as Deal, who(c), true).run();
   const id = r.meta.last_row_id;
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: id, action: 'create', summary: 'Loaded the practice event', eventId: String(id) }).run();
   return c.redirect(`/deals/${id}`, 303);
-});
+};
 
 // ---------- Pool ledger ----------
 
@@ -59,7 +51,7 @@ function ledgerStatement(db: D1Database, e: { eventId: number | null; label: str
     .bind(e.eventId, e.label, e.detail ?? '', Math.round(e.amount * 100) / 100, e.kind, e.by);
 }
 
-deals.post('/pool/entry', async (c) => {
+export const poolEntry = async (c: Ctx) => {
   if (!isOwner(c)) return c.redirect('/no-access?why=role', 302);
   const f = await c.req.formData();
   const label = String(f.get('label') ?? '').trim().slice(0, 120);
@@ -74,21 +66,21 @@ deals.post('/pool/entry', async (c) => {
   ]);
   flash(c, 'ok', 'Added to the ledger.');
   return c.redirect('/deals/pool', 303);
-});
+};
 
 // ---------- One event ----------
 
-async function load(c: Context<AppEnv>): Promise<Deal | null> {
+async function load(c: Ctx): Promise<Deal | null> {
   const id = Number(c.req.param('id'));
   return Number.isInteger(id) ? getDeal(c.env.DB, id) : null;
 }
 
-function backTo(c: Context<AppEnv>, id: number, f?: FormData) {
+function backTo(c: Ctx, id: number, f?: FormData) {
   const v = String(f?.get('view') ?? '');
   return c.redirect(`/deals/${id}${VIEWS.includes(v) && v !== 'offer' ? `?view=${v}` : ''}`, 303);
 }
 
-deals.post('/:id{[0-9]+}/save', async (c) => {
+export const save = async (c: Ctx) => {
   const prev = await load(c);
   if (!prev) return c.notFound();
   const f = await c.req.formData();
@@ -114,9 +106,9 @@ deals.post('/:id{[0-9]+}/save', async (c) => {
     flash(c, 'ok', 'Saved.');
   } else flash(c, 'ok', 'No changes to save.');
   return backTo(c, prev.id, f);
-});
+};
 
-deals.post('/:id{[0-9]+}/lock', async (c) => {
+export const lock = async (c: Ctx) => {
   const prev = await load(c);
   if (!prev) return c.notFound();
   const f = await c.req.formData();
@@ -148,9 +140,9 @@ deals.post('/:id{[0-9]+}/lock', async (c) => {
   await c.env.DB.batch(stmts);
   flash(c, 'ok', `Offer locked.${pool > 0 ? ` ${M.money(pool)} from the pool is recorded in the ledger.` : ''}`);
   return backTo(c, prev.id, f);
-});
+};
 
-deals.post('/:id{[0-9]+}/unlock', async (c) => {
+export const unlock = async (c: Ctx) => {
   const prev = await load(c);
   if (!prev) return c.notFound();
   if (!isOwner(c)) return c.redirect('/no-access?why=role', 302);
@@ -164,7 +156,7 @@ deals.post('/:id{[0-9]+}/unlock', async (c) => {
   await c.env.DB.batch(stmts);
   flash(c, 'ok', 'Offer unlocked. It’s a draft again.');
   return backTo(c, prev.id);
-});
+};
 
 function lockedPool(d: Deal): number {
   try {
@@ -175,7 +167,7 @@ function lockedPool(d: Deal): number {
   }
 }
 
-deals.post('/:id{[0-9]+}/settle', async (c) => {
+export const settle = async (c: Ctx) => {
   const prev = await load(c);
   if (!prev) return c.notFound();
   const f = await c.req.formData();
@@ -204,9 +196,9 @@ deals.post('/:id{[0-9]+}/settle', async (c) => {
   ]);
   flash(c, 'ok', `Settled. ${M.money(poolBack)} back to the pool is recorded in the ledger.`);
   return c.redirect(`/deals/${prev.id}?view=settle`, 303);
-});
+};
 
-deals.post('/:id{[0-9]+}/reopen', async (c) => {
+export const reopen = async (c: Ctx) => {
   const prev = await load(c);
   if (!prev) return c.notFound();
   if (!isOwner(c)) return c.redirect('/no-access?why=role', 302);
@@ -224,9 +216,9 @@ deals.post('/:id{[0-9]+}/reopen', async (c) => {
   ]);
   flash(c, 'ok', 'Settlement reopened. Lock it again when the numbers are right.');
   return c.redirect(`/deals/${prev.id}?view=settle`, 303);
-});
+};
 
-deals.post('/:id{[0-9]+}/sent', async (c) => {
+export const sent = async (c: Ctx) => {
   const prev = await load(c);
   if (!prev) return c.notFound();
   const f = await c.req.formData().catch(() => undefined);
@@ -250,9 +242,9 @@ deals.post('/:id{[0-9]+}/sent', async (c) => {
     flash(c, 'ok', changes.length ? 'Saved and marked as sent.' : 'Marked as sent.');
   }
   return backTo(c, prev.id, f);
-});
+};
 
-deals.post('/:id{[0-9]+}/delete', async (c) => {
+export const remove = async (c: Ctx) => {
   const prev = await load(c);
   if (!prev) return c.notFound();
   if (prev.status !== 'draft' && prev.status !== 'sent') {
@@ -274,12 +266,11 @@ deals.post('/:id{[0-9]+}/delete', async (c) => {
   ]);
   flash(c, 'ok', `Deleted ${prev.name}.`);
   return c.redirect('/deals', 303);
-});
+};
 
 // ---------- Offer letter and statements ----------
 
 // The old printable pages now live in the editor's tabs.
-deals.get('/:id{[0-9]+}/letter', (c) => c.redirect(`/deals/${c.req.param('id')}?view=letter`, 301));
-deals.get('/:id{[0-9]+}/statement', (c) => c.redirect(`/deals/${c.req.param('id')}?view=statements`, 301));
+export const letter = (c: Ctx) => c.redirect(`/deals/${c.req.param('id')}?view=letter`, 301);
+export const statement = (c: Ctx) => c.redirect(`/deals/${c.req.param('id')}?view=statements`, 301);
 
-export default deals;
