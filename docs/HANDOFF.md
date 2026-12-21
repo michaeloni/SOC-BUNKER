@@ -357,7 +357,7 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
 ## Polish (branch `polish`)
 
 - Tour radar watchlist empty state: `.watch-empty` adds 16px under the "Add the starter artists" button so it no longer touches the add-an-artist box. Other empty states checked: their buttons already sit on `.mt`.
-- `public/brand/soc-logo-light.svg` and `.png` (800px, transparent): off-white (#F2F2EE) logo for the Cloudflare Access sign-in page. It needs a Bypass rule in Access for `/brand/` to be reachable before sign-in.
+- `public/brand/soc-logo-light.svg` and `.png` (800px, transparent): off-white (#F2F2EE) logo for the Cloudflare Access sign-in page. The sign-in page loads the copy on the public site, https://sonsofcrisis.com/soc-logo-light.png (experiment001 `public/`, added with Michael's OK), so BUNKER's login wall needs no exception.
 - Hover tips (Michael OK'd the mockup https://claude.ai/artifact/V4tkNeaYSqrEGHDxMmSZW8): one shared box in `public/js/app.js`
   ("Hover tips") for anything with `data-tip` (empty `data-tip` uses the aria-label) and every icon-only button
   (`.ibtn[aria-label]` except the phone menu button, `button.x[aria-label]`). Hover: 350ms pause. Keyboard focus: at
