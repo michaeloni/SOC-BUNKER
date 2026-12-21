@@ -13,9 +13,9 @@ Use his git identity for commits: `git -c user.name=michaeloni commit ...`.
 ## Where things stand
 
 BUNKER now runs entirely on Next.js (OpenNext on Cloudflare, same D1 database, same
-Cloudflare Access sign-in) on the branch `nextjs`. **Hono is gone** (cutover done 2026-12-21):
-no `src/`, no bridge, no `hono` package. `main` is still the old Hono version and stays the
-fallback (also tagged `v0.7.0-hono`). Merged into `main` on 2026-12-21 with Michael's OK (no version tag yet). See BUNKER_BIBLE.md section 12 and CODEBASE.md "How a request is answered".
+Cloudflare Access sign-in). **Hono is gone** (cutover done 2026-12-21): no `src/`, no bridge, no
+`hono` package. Merged into `main` on 2026-12-21 with Michael's OK, so `main` and `nextjs` are the same
+(no version tag yet). The old Hono version is kept as the tag `v0.7.0-hono` for rolling back. See BUNKER_BIBLE.md section 12 and CODEBASE.md "How a request is answered".
 
 | Step | Status |
 |---|---|
