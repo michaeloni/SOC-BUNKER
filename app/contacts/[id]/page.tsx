@@ -113,7 +113,7 @@ export default async function ContactPage({ params }: Props) {
       </div>
 
       <div className="contact-layout">
-        <div>
+        <div className="stack">
           <Card title="Log a touch" className={x.follow_up && x.follow_up <= today ? 'due-card' : ''}>
             {x.follow_up && (
               <form method="post" action={`/contacts/${x.id}/followup-done`} className="fu-line">

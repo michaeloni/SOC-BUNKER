@@ -366,3 +366,4 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
   above. Words: `Term` in `components/parts.tsx` (dotted underline, focusable); `Field` and `sel` in the Deal Desk editor
   take a `tip`. `Card` titles accept JSX. The old CSS-only `.info` tip is gone; the (i) dots use the same box. Each
   money tip was checked against `public/js/dealmath.js`. Version 0.9.1.
+- Contact page: the left column wrapper is `.stack` (14px gap, the shared rule for cards stacked in a column), so Log a touch and Write a message no longer touch. A scan of every tool page at 1400px and 390px (cards, forms, buttons and inputs less than 8px apart) found no other real cases: the rest were closed `<details>` and settings rows with dividers.

@@ -10,6 +10,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     items: [
       'Tips: hover over an icon button or a word with a dotted line under it (Gross, Break-even, Tax rate, a backer’s Most profit and more) for a one-line explanation. On a phone, press and hold.',
       'Touring near us: the “Add the starter artists” button no longer touches the add-an-artist box.',
+      'Contacts: the Log a touch and Write a message cards on a contact’s page have the same gap as every other card.',
     ],
   },
   {
