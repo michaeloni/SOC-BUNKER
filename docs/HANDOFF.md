@@ -259,6 +259,12 @@ development keeps using the existing local copy of his data (local data is store
 - Tour radar: the watchlist and sweep column moves under the table below 1360px wide (was 1100), so the filters and
   the table fit at laptop width (`public/css/app.css`).
 
+## Contacts › People: sort and filters (branch `contacts-sort-filter`)
+
+Filters `rel`, `due` (late / week / none), `covers` (one artist, whole-name match) and `sort` + `dir` live in the
+address with the old `q`, `kind`, `owner`, `view`. Sorts are a fixed list (`SORTS` in `lib/data/contacts.ts`);
+empty values go last either way. Table headers are sort links (`.th-sort`); the Sort menu does the same on phones and in cards.
+
 ## Waiting on Michael
 
 Cloudflare setup, Ticketmaster/SeatGeek keys and Resend, link tracking on the site,

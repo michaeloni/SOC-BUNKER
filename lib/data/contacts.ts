@@ -135,7 +135,33 @@ export async function loadToday(db: D1Database, today: string) {
   return { total: list.length, due, soon, gone, quiet, noAgent };
 }
 
-export type PeopleQuery = { q: string; kind: Kind | ''; owner: string; view: 'cards' | 'table'; archived: boolean };
+// Sorting and the extra filters on People. Each sort is a fixed SQL order (never built from the address).
+// Empty values (no company, no follow-up...) always go last, whichever way it's sorted.
+export const SORTS = {
+  name: { label: 'Name', sql: 'name COLLATE NOCASE' },
+  kind: { label: 'Type', sql: 'kind' },
+  org: { label: 'Company', sql: "NULLIF(org, '') COLLATE NOCASE" },
+  covers: { label: 'Covers', sql: "NULLIF(covers, '') COLLATE NOCASE" },
+  rel: { label: 'Relationship', sql: "CASE relationship WHEN 'worked' THEN 0 WHEN 'talking' THEN 1 WHEN 'new' THEN 2 ELSE 3 END" },
+  last: { label: 'Last talked', sql: 'last_touch' },
+  fu: { label: 'Follow-up', sql: 'follow_up' },
+} as const;
+export type Sort = keyof typeof SORTS;
+export const DUES = { late: 'Due or late', week: 'Due in 7 days', none: 'No follow-up set' } as const;
+export type Due = keyof typeof DUES;
+
+export type PeopleQuery = {
+  q: string;
+  kind: Kind | '';
+  owner: string;
+  rel: Rel | '';
+  due: Due | '';
+  covers: string;
+  sort: Sort | '';
+  dir: 'asc' | 'desc';
+  view: 'cards' | 'table';
+  archived: boolean;
+};
 
 /** Reads the People filters from the address, the same way the old page did. */
 export function peopleQuery(sp: Record<string, string | string[] | undefined>): PeopleQuery {
@@ -144,16 +170,24 @@ export function peopleQuery(sp: Record<string, string | string[] | undefined>): 
     return (Array.isArray(v) ? v[0] : v) ?? '';
   };
   const kind = one('kind');
+  const rel = one('rel');
+  const due = one('due');
+  const sort = one('sort');
   return {
     q: one('q').trim().slice(0, 80),
     kind: (KINDS as readonly string[]).includes(kind) ? (kind as Kind) : '',
     owner: one('owner').trim().slice(0, 40),
+    rel: (RELS as readonly string[]).includes(rel) ? (rel as Rel) : '',
+    due: due in DUES ? (due as Due) : '',
+    covers: one('covers').trim().slice(0, 60),
+    sort: sort in SORTS ? (sort as Sort) : '',
+    dir: one('dir') === 'desc' ? 'desc' : 'asc',
     view: one('view') === 'table' ? 'table' : 'cards',
     archived: one('archived') === '1',
   };
 }
 
-export async function loadPeople(db: D1Database, p: PeopleQuery) {
+export async function loadPeople(db: D1Database, p: PeopleQuery, today: string) {
   const where = ['archived = ?'];
   const args: (string | number)[] = [p.archived ? 1 : 0];
   if (p.q) {
@@ -168,11 +202,37 @@ export async function loadPeople(db: D1Database, p: PeopleQuery) {
     where.push('owner = ?');
     args.push(p.owner);
   }
-  const [rows, owners] = await Promise.all([
-    db.prepare(`SELECT * FROM contacts WHERE ${where.join(' AND ')} ORDER BY org COLLATE NOCASE, name COLLATE NOCASE`).bind(...args).all<Contact>(),
+  if (p.rel) {
+    where.push('relationship = ?');
+    args.push(p.rel);
+  }
+  if (p.due === 'late') {
+    where.push('follow_up IS NOT NULL AND follow_up <= ?');
+    args.push(today);
+  } else if (p.due === 'week') {
+    where.push('follow_up IS NOT NULL AND follow_up <= ?');
+    args.push(addDays(today, 7));
+  } else if (p.due === 'none') where.push('follow_up IS NULL');
+  if (p.covers) {
+    // Whole artist names in the comma separated covers list, any case.
+    where.push("(',' || REPLACE(LOWER(covers), ', ', ',') || ',') LIKE ?");
+    args.push(`%,${p.covers.toLowerCase()},%`);
+  }
+  const s = p.sort ? SORTS[p.sort].sql : '';
+  const order = s ? `${s} IS NULL, ${s} ${p.dir === 'desc' ? 'DESC' : 'ASC'}, name COLLATE NOCASE` : 'org COLLATE NOCASE, name COLLATE NOCASE';
+  const [rows, owners, covers] = await Promise.all([
+    db.prepare(`SELECT * FROM contacts WHERE ${where.join(' AND ')} ORDER BY ${order}`).bind(...args).all<Contact>(),
     db.prepare("SELECT DISTINCT owner FROM contacts WHERE owner != '' ORDER BY owner").all<{ owner: string }>(),
+    db.prepare("SELECT covers FROM contacts WHERE covers != ''").all<{ covers: string }>(),
   ]);
-  return { list: rows.results, owners: owners.results.map((o) => o.owner) };
+  // Every artist anyone covers, for the Covers filter.
+  const artists = new Map<string, string>();
+  for (const r of covers.results) for (const a of r.covers.split(',').map((x) => x.trim()).filter(Boolean)) if (!artists.has(a.toLowerCase())) artists.set(a.toLowerCase(), a);
+  return {
+    list: rows.results,
+    owners: owners.results.map((o) => o.owner),
+    artists: [...artists.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })),
+  };
 }
 
 /** People who cover an artist: exact matches in the covers list first, else anything close. */

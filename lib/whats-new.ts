@@ -14,6 +14,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
       'Promo kit: the short name box checks letters, numbers and dashes as you type, and what you type now sits after sonsofcrisis.com/ instead of on top of it.',
       'The save bar at the bottom of the Deal Desk (like “Settled and locked.”) and the pop-up messages are easy to read again, also over the white letter and statements.',
       'The light and dark switch always switches now. Before, when the browser skipped its fade, the click could do nothing.',
+      'Contacts › People: filter by relationship, follow-up (due or late, due this week, none set) and the artist someone covers, and sort by any column. In the table, click a column name to sort; click again to flip it. On a phone, use the Sort menu and the arrow next to it.',
       'Promo kit: partner crews are chips. Type a crew and press Enter or a comma; × (or Backspace) removes one.',
       'Tour radar: on a laptop screen the filters and the date table fit without scrolling sideways; the watchlist sits below them.',
     ],

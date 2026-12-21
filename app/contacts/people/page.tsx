@@ -6,7 +6,7 @@ import { Card, FlashBanner } from '../../../components/parts';
 import { PersonCard, Tabs, contactsHelp } from '../../../components/contacts';
 import { frame } from '../../../lib/frame';
 import { pageTitle, takeFlash } from '../../../lib/session';
-import { KINDS, KIND_LABEL, REL_INFO, loadPeople, peopleQuery } from '../../../lib/data/contacts';
+import { DUES, KINDS, KIND_LABEL, RELS, REL_INFO, SORTS, loadPeople, peopleQuery, type Sort } from '../../../lib/data/contacts';
 import { fmtDate } from '../../../lib/format';
 import { todayCentral } from '../../../lib/radar/flags';
 
@@ -22,12 +22,39 @@ export default async function People({ searchParams }: Props) {
   const { db, ...f } = await frame('tools');
   const p = peopleQuery(await searchParams);
   const today = todayCentral();
-  const [{ list, owners }, flash] = await Promise.all([loadPeople(db, p), takeFlash()]);
+  const [{ list, owners, artists }, flash] = await Promise.all([loadPeople(db, p, today), takeFlash()]);
+  // Everything on the page lives in the address, so a filtered, sorted list can be bookmarked or shared.
+  const cur: Record<string, string> = {
+    q: p.q,
+    kind: p.kind,
+    owner: p.owner,
+    rel: p.rel,
+    due: p.due,
+    covers: p.covers,
+    sort: p.sort,
+    dir: p.sort && p.dir === 'desc' ? 'desc' : '',
+    view: p.view === 'table' ? 'table' : '',
+    archived: p.archived ? '1' : '',
+  };
   const qs = (o: Record<string, string>) => {
-    const s = new URLSearchParams({ ...(p.q && { q: p.q }), ...(p.kind && { kind: p.kind }), ...(p.owner && { owner: p.owner }), ...(p.view === 'table' && { view: 'table' }), ...o });
+    const s = new URLSearchParams({ ...cur, ...o });
     for (const [k, v] of [...s]) if (!v) s.delete(k);
     const out = s.toString();
     return `/contacts/people${out ? `?${out}` : ''}`;
+  };
+  const filtered = !!(p.q || p.kind || p.owner || p.rel || p.due || p.covers);
+  // A column header sorts by it; pressing it again flips the order.
+  const sortHead = (k: Sort) => {
+    const on = p.sort === k;
+    const href = qs({ sort: k, dir: on && p.dir === 'asc' ? 'desc' : '' });
+    return (
+      <th aria-sort={on ? (p.dir === 'asc' ? 'ascending' : 'descending') : undefined}>
+        <a className={`th-sort${on ? ' on' : ''}`} href={href}>
+          {SORTS[k].label}
+          <span className="th-arrow" aria-hidden="true">{on ? (p.dir === 'asc' ? '↑' : '↓') : '↕'}</span>
+        </a>
+      </th>
+    );
   };
   return (
     <Shell {...f} title="Contacts" nav="contacts" help={contactsHelp}>
@@ -43,6 +70,30 @@ export default async function People({ searchParams }: Props) {
             </option>
           ))}
         </select>
+        <select className="in" name="rel" data-autosubmit="" aria-label="Relationship" defaultValue={p.rel}>
+          <option value="">Relationship</option>
+          {RELS.map((r) => (
+            <option key={r} value={r}>
+              {REL_INFO[r].label}
+            </option>
+          ))}
+        </select>
+        <select className="in" name="due" data-autosubmit="" aria-label="Follow-up" defaultValue={p.due}>
+          <option value="">Follow-up</option>
+          {Object.entries(DUES).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+        {artists.length > 0 && (
+          <select className="in" name="covers" data-autosubmit="" aria-label="Covers artist" defaultValue={p.covers}>
+            <option value="">Covers</option>
+            {artists.map((a) => (
+              <option key={a} value={a}>{`Covers ${a}`}</option>
+            ))}
+          </select>
+        )}
         {owners.length > 0 && (
           <select className="in" name="owner" data-autosubmit="" aria-label="Owner" defaultValue={p.owner}>
             <option value="">Anyone’s</option>
@@ -51,8 +102,26 @@ export default async function People({ searchParams }: Props) {
             ))}
           </select>
         )}
+        <select className="in" name="sort" data-autosubmit="" aria-label="Sort by" defaultValue={p.sort}>
+          <option value="">Sort</option>
+          {(Object.keys(SORTS) as Sort[]).map((k) => (
+            <option key={k} value={k}>{`Sort: ${SORTS[k].label.toLowerCase()}`}</option>
+          ))}
+        </select>
+        {p.sort && (
+          <a className="btn" href={qs({ dir: p.dir === 'asc' ? 'desc' : '' })} aria-label={p.dir === 'asc' ? 'Sorted A to Z, oldest first. Flip it' : 'Sorted Z to A, newest first. Flip it'}>
+            {p.dir === 'asc' ? '↑' : '↓'}
+          </a>
+        )}
         {p.view === 'table' && <input type="hidden" name="view" defaultValue="table" />}
+        {p.sort && p.dir === 'desc' && <input type="hidden" name="dir" defaultValue="desc" />}
+        {p.archived && <input type="hidden" name="archived" defaultValue="1" />}
         <button className="btn">Search</button>
+        {filtered && (
+          <a className="btn" href={qs({ q: '', kind: '', owner: '', rel: '', due: '', covers: '' })}>
+            Clear filters
+          </a>
+        )}
         <span className="seg" role="group" aria-label="Layout">
           <a className="seg-item" href={qs({ view: '' })} aria-current={p.view === 'cards' ? 'page' : undefined}>
             Cards
@@ -82,13 +151,13 @@ export default async function People({ searchParams }: Props) {
           <table className="stack-mobile">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Company</th>
-                <th>Covers</th>
-                <th>Relationship</th>
-                <th>Last talked</th>
-                <th>Follow-up</th>
+                {sortHead('name')}
+                {sortHead('kind')}
+                {sortHead('org')}
+                {sortHead('covers')}
+                {sortHead('rel')}
+                {sortHead('last')}
+                {sortHead('fu')}
               </tr>
             </thead>
             <tbody>
