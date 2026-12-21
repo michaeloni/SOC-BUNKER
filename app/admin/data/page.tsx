@@ -1,5 +1,5 @@
 // Admin · Data and backups: download everything, and see how the data is protected.
-// Data: loadDataPage() in lib/data/admin.ts. The downloads, "Back up now" and the nightly backup are still Hono's (src/admin/data.tsx).
+// Data: loadDataPage() in lib/data/admin.ts. The downloads and "Back up now" are in lib/saves/adminData.ts; the backup itself in lib/backup.ts.
 
 import type { Metadata } from 'next';
 import { Shell } from '../../../components/Shell';

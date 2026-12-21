@@ -1,15 +1,11 @@
-/** @jsxImportSource hono/jsx */
 // Admin · People saves. The page itself is React: app/admin/people (data in lib/data/admin.ts).
-import { Hono } from 'hono';
-import type { AppEnv } from '../lib/types';
-import { flash } from '../lib/page';
-import { SEATS } from '../../lib/data/admin';
-import { INVITABLE_ROLES, MIN_OWNERS, ROLE_INFO, isRole } from '../lib/roles';
-import { activeOwnerCount, logStatement, personById } from '../lib/db';
+import { flash, type Ctx } from '../actions';
+import { SEATS } from '../data/admin';
+import { INVITABLE_ROLES, MIN_OWNERS, ROLE_INFO, isRole } from '../../src/lib/roles';
+import { activeOwnerCount, logStatement, personById } from '../../src/lib/db';
 
-const app = new Hono<AppEnv>();
 
-app.post('/add', async (c) => {
+export const add = async (c: Ctx) => {
   const me = c.get('user');
   const f = await c.req.formData();
   const email = String(f.get('email') ?? '').trim().toLowerCase();
@@ -50,9 +46,9 @@ app.post('/add', async (c) => {
   ]);
   flash(c, 'ok', `${name || email} added as ${ROLE_INFO[role].label}. Send them the app’s address to sign in.`);
   return c.redirect('/admin/people');
-});
+};
 
-app.post('/:id', async (c) => {
+export const update = async (c: Ctx) => {
   const me = c.get('user');
   const db = c.env.DB;
   const person = await personById(db, Number(c.req.param('id')));
@@ -106,9 +102,10 @@ app.post('/:id', async (c) => {
   await db.batch(stmts);
   flash(c, 'ok', 'Saved.');
   return c.redirect('/admin/people');
-});
+};
 
-app.post('/:id/:state{on|off}', async (c) => {
+export const state = async (c: Ctx) => {
+  if (!['on', 'off'].includes(c.req.param('state'))) return c.notFound();
   const me = c.get('user');
   const db = c.env.DB;
   const person = await personById(db, Number(c.req.param('id')));
@@ -153,6 +150,5 @@ app.post('/:id/:state{on|off}', async (c) => {
       : `${person.name || person.email} is turned off. It takes effect on their next click.`,
   );
   return c.redirect('/admin/people');
-});
+};
 
-export default app;

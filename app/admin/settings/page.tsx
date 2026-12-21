@@ -1,7 +1,6 @@
 // Admin · Settings: the shared numbers every tool uses, in five groups.
-// Money and pool settings post as a normal page load (data-full): their answer is the "Confirm this change" page,
-// which app.js can't show in place (it would reload that address with GET and land on "Not here").
-// Data: loadSettings() in lib/data/admin.ts. Saves (and the "Confirm this change" page) are still Hono's (src/admin/settings.tsx).
+// Saves are answered by lib/saves/adminSettings.ts. A money or pool setting goes on to the "Confirm this change" page.
+// Data: loadSettings() in lib/data/admin.ts.
 
 import type { Metadata } from 'next';
 import { Shell } from '../../../components/Shell';
@@ -32,7 +31,7 @@ export default async function AdminSettings() {
               {settings
                 .filter((s) => s.grp === g.key)
                 .map((s) => (
-                  <form key={s.key} method="post" action={`/admin/settings/${encodeURIComponent(s.key)}`} className="setting" data-full={s.sensitive ? true : undefined}>
+                  <form key={s.key} method="post" action={`/admin/settings/${encodeURIComponent(s.key)}`} className="setting">
                     <div className="setting-text">
                       <label htmlFor={`s-${s.key.replace('.', '-')}`}>
                         <b>{s.label}</b>

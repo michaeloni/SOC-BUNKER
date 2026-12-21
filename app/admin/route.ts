@@ -1,3 +1,5 @@
-// Answered by the Hono Admin code through the bridge until the saves move to Next.js.
+import { act } from '../../lib/actions';
+
 export const dynamic = 'force-dynamic';
-export { legacy as GET } from '../../lib/legacy';
+
+export const GET = act('admin', (c) => c.redirect('/admin/people'));

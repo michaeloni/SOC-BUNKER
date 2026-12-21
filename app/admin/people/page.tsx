@@ -1,5 +1,5 @@
 // Admin · People: seats used, add someone, and a card for each person.
-// Data: loadPeople() in lib/data/admin.ts. Saves are still answered by Hono (src/admin/people.tsx).
+// Data: loadPeople() in lib/data/admin.ts. Saves are in lib/saves/adminPeople.ts.
 
 import type { Metadata } from 'next';
 import { Shell } from '../../../components/Shell';

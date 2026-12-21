@@ -1,3 +1,6 @@
-// Answered by the Hono Admin code through the bridge until the saves move to Next.js.
+import { act } from '../../../../lib/actions';
+import { update } from '../../../../lib/saves/adminPeople';
+
 export const dynamic = 'force-dynamic';
-export { legacy as POST } from '../../../../lib/legacy';
+
+export const POST = act('admin', update);

@@ -1,5 +1,5 @@
 // Admin: the data behind the people, settings, change log and data pages. No markup here: app/admin draws it.
-// Saves, downloads and the nightly backup are still Hono's (src/admin).
+// Saves and downloads are in lib/saves/admin*.ts; the backup is lib/backup.ts.
 
 import type { Person } from '../../src/lib/types';
 import { allSettings } from '../../src/lib/db';
