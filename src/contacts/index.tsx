@@ -9,7 +9,7 @@ import type { AppEnv } from '../lib/types';
 import { requireCap } from '../lib/auth';
 import { flash } from '../lib/page';
 import { logStatement } from '../lib/db';
-import { fmtDate } from '../deals/editor';
+import { fmtDate } from '../../lib/format';
 import { addDays, todayCentral } from '../radar/flags';
 import { CHANNELS, CHANNEL_LABEL, getContact as findContact, readContact, str, validDate, type Channel, type Contact, type Kind, type Rel } from '../../lib/data/contacts';
 

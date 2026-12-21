@@ -2,7 +2,7 @@
 // A show is a Deal Desk event; around it hang its radar date (radar_dates.event_id), its promo
 // kit (promo.event_id) and its people (the agent who covers the artist, street team links,
 // contact notes tagged with the show). No markup here: app/ draws it, and so does the Hono
-// trail (src/shows/index.tsx) until the Deal Desk, Promo kit and Tour radar move.
+// trail (components/trail.tsx).
 
 import { fmtDate } from '../format';
 import { STATUS_INFO, unpack, type EventRow, type Status } from '../../src/deals/store';

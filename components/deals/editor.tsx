@@ -349,15 +349,15 @@ export function Editor({ d, view, canUnlock, letter, statements }: { d: Deal; vi
 
           <Card className="span-3" title="Break-even">
             <svg className="gauge" viewBox="0 0 200 116" aria-hidden="true">
-              <path d="M16 106a84 84 0 0 1 168 0" fill="none" stroke="var(--raised)" stroke-width="16" stroke-linecap="round" />
+              <path d="M16 106a84 84 0 0 1 168 0" fill="none" stroke="var(--raised)" strokeWidth="16" strokeLinecap="round" />
               <path
                 d="M16 106a84 84 0 0 1 168 0"
                 fill="none"
                 stroke={beShare <= 0.6 ? 'var(--accent)' : 'var(--amber)'}
-                stroke-width="16"
-                stroke-linecap="round"
+                strokeWidth="16"
+                strokeLinecap="round"
                 pathLength="100"
-                stroke-dasharray={`${Math.min(1, beShare) * 100} 100`}
+                strokeDasharray={`${Math.min(1, beShare) * 100} 100`}
                 data-out="gauge"
               />
             </svg>

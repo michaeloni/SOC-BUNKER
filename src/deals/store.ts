@@ -330,3 +330,16 @@ export function diffSummary(a: Deal, b: Deal): string[] {
   for (const k of Object.keys(cb)) if (!named.has(k) && String(ca[k] ?? '') !== String(cb[k] ?? '')) out.push(k.replace(/_/g, ' '));
   return out;
 }
+
+/** Applies the posted form to a deal, keeping whatever is frozen. */
+export function applyForm(f: FormData, prev: Deal): Deal {
+  const next = readForm(f, prev);
+  if (prev.status === 'locked') {
+    for (const k of OFFER_FIELDS) (next as any)[k] = prev[k];
+    // Ticket tiers are part of the offer: only the sold counts can change.
+    next.tiers = prev.tiers.map((t, i) => ({ ...t, sold: next.tiers[i]?.sold ?? t.sold }));
+    // Budgets are frozen; actual costs, who paid and receipts can change. New costs start with no budget.
+    next.costs = next.costs.map((c, i) => (i < prev.costs.length ? { ...c, name: prev.costs[i].name, budget: prev.costs[i].budget } : { ...c, budget: 0 }));
+  }
+  return next;
+}

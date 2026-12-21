@@ -8,7 +8,8 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server.edge';
 
-export const html = (node: ReactNode) => renderToStaticMarkup(<>{node}</>);
+// React adds <link rel="preload"> hints for images; they aren't part of the markup, so they're dropped.
+export const html = (node: ReactNode) => renderToStaticMarkup(<>{node}</>).replace(/<link rel="preload"[^>]*\/>/g, '');
 
 export function Island({ children }: { children: ReactNode }) {
   return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html(children) }} />;

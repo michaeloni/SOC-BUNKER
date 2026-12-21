@@ -126,13 +126,14 @@ SOC-BUNKER/
 │   ├── shows/[id]/page.tsx   one show's page
 │   ├── contacts/             Contacts pages (saves are route files into Hono)
 │   ├── radar/                Tour radar: board, date page, digest (saves are route files into Hono)
+│   ├── deals/                Deal Desk: list, pool ledger, editor, letter preview (saves are route files into Hono)
 │   ├── promo/                Promo kit: event list and the 7-tab kit (saves and QR are route files into Hono)
 │   └── [...path]/route.ts    every address not moved yet, answered by Hono
-├── components/               Shell.tsx (page frame), parts.tsx, contacts.tsx, radar.tsx, promo.tsx, trail.tsx
+├── components/               Shell.tsx (page frame), parts.tsx, contacts.tsx, radar.tsx, promo.tsx, trail.tsx, deals/ (editor, letter, statements)
 ├── lib/                      Shared code for the Next.js side
 │   ├── session.ts            sign-in, bindings, colour mode for pages
 │   ├── security.ts           security headers for Next.js pages
-│   ├── data/                 shows.ts, contacts.ts, radar.ts, promo.ts (queries and labels, no markup)
+│   ├── data/                 shows.ts, contacts.ts, radar.ts, promo.ts, deals.ts (queries and labels, no markup)
 │   └── legacy.ts             the bridge into the Hono app
 ├── src/                      The Hono app (each tool moves out of here, one by one)
 │   ├── index.tsx             Hono routes and security headers
@@ -209,7 +210,7 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 | Tool | Address | For | Where the code is |
 |---|---|---|---|
 | Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `app/page.tsx`, `app/shows/`, `lib/data/shows.ts` (Next.js) |
-| Deal Desk | `/deals`, `/deals/:id` | Offers, tickets, costs, backers, settlement, offer letter, statements, the pool | `src/deals/` |
+| Deal Desk | `/deals`, `/deals/:id` | Offers, tickets, costs, backers, settlement, offer letter, statements, the pool | `app/deals/`, `components/deals/`, `lib/data/deals.ts` (Next.js); saves and the maths in `src/deals/` (`store.ts`) and `public/js/dealmath.js` |
 | Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `app/radar/`, `lib/data/radar.ts` (Next.js); saves in `src/radar/`, flag rules in `src/radar/flags.ts` |
 | Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `app/contacts/`, `lib/data/contacts.ts` (Next.js); saves in `src/contacts/` |
 | Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline, street team, budget | `app/promo/`, `lib/data/promo.ts` (Next.js); saves and QR codes in `src/promo/`, copy and timeline in `src/promo/content.ts` |

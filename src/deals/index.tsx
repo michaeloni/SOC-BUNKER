@@ -1,20 +1,19 @@
 /** @jsxImportSource hono/jsx */
-// Deal Desk routes: the event list, the editor, locking, settling, letters,
-// statements and the pool ledger. Owners and crew can use it.
+// Deal Desk saves: new and practice events, saving, locking, settling, reopening, marking sent, deleting
+// and the pool ledger entry. The pages are in app/deals. Owners and crew can use it.
 
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import type { AppEnv } from '../lib/types';
 import { requireCap } from '../lib/auth';
-import { render, flash, takeFlash } from '../lib/page';
+import { flash } from '../lib/page';
 import { logStatement } from '../lib/db';
-import { FlashBanner } from '../views/parts';
 import { poolBalance } from '../../lib/data/deals';
 import * as M from '../../public/js/dealmath.js';
 import {
   STATUS_INFO,
   getDeal,
-  readForm,
+  applyForm,
   updateStatement,
   insertStatement,
   diffSummary,
@@ -22,48 +21,18 @@ import {
   blankDeal,
   defaultPool,
   DEFAULT_COSTS,
-  OFFER_FIELDS,
   type Deal,
   type EventRow,
 } from './store';
 import { lucySample } from './sample';
-import { Editor, fmtDate, type View } from './editor';
-import { showTrail } from '../shows';
-import { LetterDoc, letterEmail, StatementsDoc } from './print';
 
 const deals = new Hono<AppEnv>();
 deals.use('*', requireCap('tools'));
 
 const TOOL = 'deal-desk';
-const VIEWS: View[] = ['offer', 'settle', 'backers', 'letter', 'statements'];
+const VIEWS = ['offer', 'settle', 'backers', 'letter', 'statements'];
 const isOwner = (c: Context<AppEnv>) => c.get('user').role === 'owner';
 const who = (c: Context<AppEnv>) => c.get('user').email;
-
-const editorHelp = {
-  title: 'Deal Desk',
-  guide: '/help/deal-desk/build-an-offer',
-  body: (
-    <>
-      <p>
-        <b>Offer</b>: the show, the venue, the tickets and the artist deal. The numbers at the top update as you type.
-      </p>
-      <p>
-        <b>Settlement</b>: on the night, enter tickets sold and what each cost really was. It tells you what to pay the
-        artist and who gets what.
-      </p>
-      <p>
-        <b>Pool and backers</b>: who puts money in and what they get back. Each backer can have their own deal.
-      </p>
-      <p>
-        Nothing is saved until you press <b>Save</b>. <b>Lock offer</b> freezes the deal terms once the artist agrees.
-      </p>
-      <p>
-        <a href="/help/deal-desk/health-checks">What the health checks mean</a> ·{' '}
-        <a href="/help/deal-desk/math">How the math works</a>
-      </p>
-    </>
-  ),
-};
 
 deals.post('/new', async (c) => {
   const d = blankDeal(await newDealDefaults(c.env.DB));
@@ -114,22 +83,9 @@ async function load(c: Context<AppEnv>): Promise<Deal | null> {
   return Number.isInteger(id) ? getDeal(c.env.DB, id) : null;
 }
 
-/** Applies the posted form to a deal, keeping whatever is frozen. */
-function applyForm(f: FormData, prev: Deal): Deal {
-  const next = readForm(f, prev);
-  if (prev.status === 'locked') {
-    for (const k of OFFER_FIELDS) (next as any)[k] = prev[k];
-    // Ticket tiers are part of the offer: only the sold counts can change.
-    next.tiers = prev.tiers.map((t, i) => ({ ...t, sold: next.tiers[i]?.sold ?? t.sold }));
-    // Budgets are frozen; actual costs, who paid and receipts can change. New costs start with no budget.
-    next.costs = next.costs.map((c, i) => (i < prev.costs.length ? { ...c, name: prev.costs[i].name, budget: prev.costs[i].budget } : { ...c, budget: 0 }));
-  }
-  return next;
-}
-
 function backTo(c: Context<AppEnv>, id: number, f?: FormData) {
   const v = String(f?.get('view') ?? '');
-  return c.redirect(`/deals/${id}${VIEWS.includes(v as View) && v !== 'offer' ? `?view=${v}` : ''}`, 303);
+  return c.redirect(`/deals/${id}${VIEWS.includes(v) && v !== 'offer' ? `?view=${v}` : ''}`, 303);
 }
 
 deals.post('/:id{[0-9]+}/save', async (c) => {
@@ -325,14 +281,5 @@ deals.post('/:id{[0-9]+}/delete', async (c) => {
 // The old printable pages now live in the editor's tabs.
 deals.get('/:id{[0-9]+}/letter', (c) => c.redirect(`/deals/${c.req.param('id')}?view=letter`, 301));
 deals.get('/:id{[0-9]+}/statement', (c) => c.redirect(`/deals/${c.req.param('id')}?view=statements`, 301));
-
-/** The letter or statements drawn from what's in the form right now, saved or not (nothing is stored). */
-deals.post('/:id{[0-9]+}/preview/:doc{letter|statements}', async (c) => {
-  const prev = await load(c);
-  if (!prev) return c.notFound();
-  const d = prev.status === 'settled' || prev.status === 'cancelled' ? prev : applyForm(await c.req.formData(), prev);
-  const org = c.env.ORG_NAME;
-  return c.html(c.req.param('doc') === 'letter' ? <LetterDoc d={d} org={org} email={letterEmail(d, org)} /> : <StatementsDoc d={d} org={org} />);
-});
 
 export default deals;

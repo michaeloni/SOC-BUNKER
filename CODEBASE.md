@@ -17,7 +17,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Contacts | `contacts/page.tsx` (Today), `people/`, `covers/`, `new/`, `[id]/` pages; `add/`, `starter/`, `export.csv/` route files | Data from `lib/data/contacts.ts`, markup shared in `components/contacts.tsx`. The route files hand saves to Hono |
 | Tour radar | `radar/page.tsx` (board), `radar/dates/[id]/page.tsx` (one date), `radar/digest/page.tsx`; `route.ts` files under `artists/`, `starter/`, `dates/`, `dates/[id]/{save,pass,cancel,reopen,pipeline,delete}/`, `sweep/` | Data from `lib/data/radar.ts`, shared bits in `components/radar.tsx`, the show trail in `components/trail.tsx`. The route files hand saves to Hono |
 | Promo kit | `promo/page.tsx` (event list), `promo/[id]/page.tsx` (one kit, 7 tabs by `?tab=`); route files `promo/[id]/{save,check,links,links/[lid]/remove}/route.ts` (POST) and `promo/[id]/qr/[tag]/route.ts` (GET) | Data from `lib/data/promo.ts`, tab markup in `components/promo.tsx`. The route files hand saves and QR codes to Hono |
-| Deal Desk (in progress) | `deals/page.tsx` (list), `deals/pool/page.tsx` (ledger); route files `deals/new`, `deals/sample`, `deals/pool/entry` (POST) | Data from `lib/data/deals.ts`. The editor (`/deals/:id`) is still Hono's until stage 2 |
+| Deal Desk | `deals/page.tsx` (list), `deals/pool/page.tsx` (ledger), `deals/[id]/page.tsx` (editor, 5 views by `?view=`); route files `deals/new`, `deals/sample`, `deals/pool/entry`, `deals/[id]/{save,lock,unlock,settle,reopen,sent,delete}` (POST to Hono), `deals/[id]/{letter,statement}` (old redirects, GET to Hono) and `deals/[id]/preview/[doc]/route.tsx` (POST, Next: the letter/statements drawn from the unsaved form) | Data from `lib/data/deals.ts` and `src/deals/store.ts`; markup in `components/deals/`. The editor is written out as plain HTML (see below) |
 | Bridge | `[...path]/route.ts` | Every address without a Next.js page goes to Hono through `lib/legacy.ts`. A real page at an address wins over `[...path]` |
 
 ### `lib/` (shared Next.js code)
@@ -27,7 +27,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 - `data/shows.ts` — Shows data: `SHOW_SQL`, `stageOf()`, `loadBoard()`, `loadShowPage()` (every word on the show page, worked out once), `getShow()`, `shortDate()`.
 - `data/contacts.ts` — Contacts data: types, labels, queries, `readContact()`.
 - `data/radar.ts` — Tour radar data: `radarRules()`, `loadDates()`, `coverage()` (artist name → agent, used by Shows and Contacts too), the filters and `matches()`, `loadRadarPage()`, `loadDatePage()`, and the digest (`digestDay()`, `digestText()`, `loadDigest()`). Flag rules stay in `src/radar/flags.ts`.
-- `data/deals.ts` — Deal Desk list and pool ledger: `poolBalance()`, `loadDealList()`, `loadLedger()`.
+- `data/deals.ts` — Deal Desk list and pool ledger: `poolBalance()`, `loadDealList()`, `loadLedger()`. One event's data is `getDeal()` in `src/deals/store.ts`; the maths is `public/js/dealmath.js` (shared with the browser).
 - `format.ts` — `fmtDate()`.
 - `data/promo.ts` — Promo kit data: `TABS`, `TAB_HELP`, `linkBase()`, `slugOwner()`, `freeSlug()`, `loadPromo()` (also creates the kit row the first time a kit opens), `loadPromoList()`, `loadPromoPage()`. Copy, timeline and flyer specs stay in `src/promo/content.ts`.
 - `data/shows.ts` also has `loadTrail()` for the trail on radar, deal and promo pages of a show.
@@ -38,7 +38,6 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Area | Where | Notes |
 |---|---|---|
 | Entry | `index.tsx` | Security headers (CSP, no framing), the save check (`csrf`), no-index, colour mode cookie; `/`, `/help`, `/no-access`, `/healthz`; mounts each tool. Exports `app` and `scheduled` |
-| Shows trail | `shows/index.tsx` | Only `showTrail()` now, used by the Deal Desk pages (the radar date and Promo kit pages use `components/trail.tsx`). Reads `lib/data/shows.ts` |
 | Deal Desk | `deals/index.tsx` (routes), `editor.tsx` (the event page and its tabs), `print.tsx` (offer letter, statements), `store.ts` (reading, saving, `applyForm`, `diffSummary`, statuses), `sample.ts` (the practice event) | Maths in `public/js/dealmath.js`, shared with the browser |
 | Tour radar | `radar/index.tsx` (saves only), `radar/flags.ts` | Flag rules: act now, too late, coming up, SXSW, Texas run |
 | Contacts | `contacts/index.tsx` | Saves only |
@@ -50,6 +49,9 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 ### `components/`
 
 - `Shell.tsx` — the page frame for Next.js pages (menu, header, ? panel, footer, pop-up area). A copy of the Hono frame in `src/views/layout.tsx`: change both together until the last tool moves.
+
+- `deals/editor.tsx`, `deals/print.tsx` — the Deal Desk editor and the offer letter / statements (React). `deals/island.tsx` writes them out as plain HTML (`html()`, `<Island>`) using `react-dom/server.edge` (Next blocks `react-dom/server` in server components), so React never hydrates the editor: `public/js/deals.js` rewrites numbers, clones the row `<template>`s and swaps in the preview, which would otherwise make React redraw the page. `deals/DealsScript.tsx` loads `deals.js` after hydration. `html()` also drops React's image-preload `<link>` hints.
+- `promo.tsx`, `radar.tsx`, `contacts.tsx`, `trail.tsx`, `parts.tsx` — per-tool pieces. `parts.tsx` has `Card`, `FlashBanner`, `When`.
 
 ### `public/` (served as is)
 

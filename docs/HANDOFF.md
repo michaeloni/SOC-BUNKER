@@ -28,8 +28,8 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 | Contacts | Built and checked; last design look at screenshots left (see below) |
 | Tour radar | Done (see below) |
 | Promo kit | Done (see below) |
-| Deal Desk | In progress, 3 stages: (1) list + pool ledger DONE, (2) editor DONE, (3) letter/statements/preview + delete Hono.  Check every number to the cent against v0.7.0 |
-| Admin | To do |
+| Deal Desk | Done in 3 stages (see below). Check the money against his real events before `main` |
+| Admin | **Next** |
 | Help (every tool's ? panel uses it, so it goes last), then delete Hono | To do |
 
 Autosave gets built during the move (planned, not started).
@@ -73,7 +73,6 @@ Notes for the next session:
   Fixing it changes the look, so mock it up and wait for his "go".
 - Existing, not from this move: the shared "Not here" page logs a React "script tag" console error
   (also on `/shows/999` and `/contacts/9999`).
-- The Hono `showTrail()` is still used by the Deal Desk and Promo kit; delete it when those move.
 
 ## Promo kit: what's done and what's left
 
@@ -93,27 +92,39 @@ Notes:
 - Existing, unchanged: the Short name input's `pattern="[a-z0-9-]{2,40}"` is an invalid regex in current
   browsers (they log it and skip the check; the server still checks). Fix is `[a-z0-9\-]{2,40}`; it makes the
   browser check start working, so it's his call.
-- The Hono `showTrail()` is now used only by the Deal Desk; delete it when the Deal Desk moves.
-- The Deal Desk's offer letter and statements pages, print views and `/deals/pool` all need to match to the cent.
 
-## Deal Desk: stage 1 done (list and pool ledger)
+## Deal Desk: done (list, pool ledger, editor, letter and statements, preview)
 
-`lib/data/deals.ts`, `app/deals/page.tsx`, `app/deals/pool/page.tsx`, `When` in `components/parts.tsx`, `fmtDate` moved
-to `lib/format.ts`. Hono keeps `new`, `sample`, `pool/entry` through bridge route files. Compared to the
-commit before (Hono): `/deals` and `/deals/pool` identical for owner and crew.
-Plan for stage 2/3: port the editor to React but render it with `renderToStaticMarkup` into a plain-HTML
-island (so `public/js/deals.js` owns that DOM and React never hydrates it); `Shell` gets a `scripts` option.
+Where: `lib/data/deals.ts`, `app/deals/` (list, `pool`, `[id]`, and `[id]/preview/[doc]`, which is a Next route handler),
+`components/deals/` (editor, print, island, DealsScript), `lib/format.ts` (`fmtDate`), `When` in `components/parts.tsx`.
+Hono's `src/deals/index.tsx` is saves only (`new`, `sample`, `pool/entry`, `:id/save|lock|unlock|settle|reopen|sent|delete`),
+reached through bridge route files; `applyForm()` moved into `src/deals/store.ts` so the preview and the saves share it.
+`src/deals/editor.tsx`, `print.tsx` and `src/shows/` (Hono `showTrail`) are deleted.
 
-## Deal Desk: stage 2 done (editor)
+How the editor works: the React editor is written out as plain HTML by `components/deals/island.tsx`
+(`react-dom/server.edge`; Next blocks `react-dom/server` in server components) so React never hydrates it, and
+`public/js/deals.js` (loaded by `DealsScript` after hydration) owns that DOM as before. Anything new in the
+editor must keep that: no client state in it.
 
-`app/deals/[id]/page.tsx`; markup in `components/deals/editor.tsx` and `print.tsx` (React ports of src/deals/editor.tsx
-and print.tsx). The editor is written out as plain HTML by `components/deals/island.tsx` (uses
-`react-dom/server.edge`, because Next blocks `react-dom/server` in server components) so React never hydrates
-it; `DealsScript` loads `public/js/deals.js` after hydration. Hono keeps the 8 saves and the letter/statements
-`preview` POST (bridge route files). Compared to the commit before: all 5 views of 11 events (draft, sent,
-locked, settled, cancelled; every backer kind; both tax modes; pool shares on/off; over capacity; odd characters)
-have no differences; 38 live-number dumps (typing, tabs, add/remove rows, letter/statements preview) are identical.
-`FlashBanner` and `#toasts` got `suppressHydrationWarning` (dev-only warning when app.js lifts the banner early).
+Checked against the commit before each stage (Hono, through the bridge) on one shared local database with 14 events
+(draft, sent, locked, settled, cancelled; every backer kind; both tax modes; pool shares on/off; over capacity;
+odd characters): all 5 views of every event show no differences (text, links, classes, form fields); 38 live-number
+dumps (typing, tab switches, add/remove tier/cost/backer, letter and statements preview from unsaved edits) are
+identical; 17 preview responses are identical (modified forms, settled/cancelled, 404s, the 403 without an Origin);
+saves (save, mark sent, lock, unlock, relock, settle, reopen, delete) give the same messages and statuses and the
+same ledger lines. Also run in the real Cloudflare build (`opennextjs-cloudflare build` + `wrangler dev`) under
+the real CSP: same pages, same live numbers, preview works, console clean.
+
+Notes for the next session:
+- Needs Michael's real events: compare a real settled show's numbers in this build and in the old one before `main`.
+- Existing bug (also in v0.7.0): deleting a draft fails with a 500 (FOREIGN KEY) once the event has pool-ledger lines
+  (lock then unlock writes two) or a promo kit row (opening the Promo kit creates one). Fix: delete or detach those rows
+  in the same batch, or mark the event cancelled instead. Not changed here (it changes behavior): his call.
+- `preview` re-implements Hono's `csrf()` check (Origin must match Host). Any new Next route that accepts a POST needs it.
+- `FlashBanner` and `#toasts` have `suppressHydrationWarning`: app.js lifts the banner before React finishes, and the
+  heavier Deal Desk page made React's dev-only warning show up.
+- Existing, unchanged: tour radar table clipping at 1280, the "Not here" page's console error, the Promo short-name
+  `pattern` regex, the duplicate "Deleted." message (pop-up and banner).
 
 ## How each tool moves (pattern from Shows and Contacts)
 
