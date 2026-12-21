@@ -4,7 +4,9 @@
 
 import { allSettings } from '../db';
 import { todayCentral } from '../radar/flags';
+import { loadPlans, planFor } from '../promo/plans';
 import {
+
   allLinks,
   defaultSlug,
   type Promo,
@@ -80,38 +82,41 @@ export async function loadPromo(db: D1Database, id: number) {
   return { e, p };
 }
 
-export type ListRow = { id: number; name: string; artist: string; date: string; venue_name: string; status: string; is_sample: number; slug: string | null; announced: number | null };
+export type ListRow = { id: number; name: string; artist: string; date: string; venue_name: string; status: string; is_sample: number; slug: string | null; announced: number | null; plan_id: number | null };
 
 export async function loadPromoList(db: D1Database) {
   const today = todayCentral();
   const rows = (
     await db
       .prepare(
-        `SELECT e.id, e.name, e.artist, e.date, e.venue_name, e.status, e.is_sample, p.slug, p.announced
+        `SELECT e.id, e.name, e.artist, e.date, e.venue_name, e.status, e.is_sample, p.slug, p.announced, p.plan_id
          FROM events e LEFT JOIN promo p ON p.event_id = e.id
          WHERE e.status != 'cancelled' ORDER BY CASE WHEN e.date >= ? THEN 0 ELSE 1 END, e.date`,
       )
       .bind(today)
       .all<ListRow>()
   ).results;
-  return { rows, today };
+  const plans = await loadPlans(db);
+  return { rows: rows.map((r) => ({ ...r, steps: planFor(plans, r.plan_id).steps })), today };
 }
 
 export async function loadPromoPage(db: D1Database, id: number) {
   const data = await loadPromo(db, id);
   if (!data) return null;
   const { e, p } = data;
-  const [base, extra, checks, crews] = await Promise.all([
+  const [base, extra, checks, crews, plans] = await Promise.all([
     linkBase(db),
     db.prepare('SELECT id, tag, label, kind, detail FROM promo_links WHERE event_id = ? ORDER BY kind, id').bind(e.id).all<PromoLink>(),
     db.prepare('SELECT key, done_by FROM promo_checks WHERE event_id = ?').bind(e.id).all<{ key: string; done_by: string }>(),
-    // Crews and collectives in Contacts: suggested in Partner crews, and a partner with the same name links to them.
+    // Crews, collectives and promoters in Contacts: suggested in Partner crews, and a partner with the same name links to them.
     db.prepare('SELECT id, name, kind FROM contacts WHERE archived = 0 ORDER BY name COLLATE NOCASE').all<{ id: number; name: string; kind: string }>(),
+    loadPlans(db),
   ]);
+  const { plan, steps } = planFor(plans, p.plan_id);
   const done = new Map(checks.results.map((x) => [x.key, x.done_by]));
   const links = allLinks(p, extra.results);
   const slug = p.slug || defaultSlug(e.date);
   const tiers: { price: number }[] = JSON.parse(e.tiers_json || '[]');
-  return { e, p, base, extra: extra.results, done, links, slug, tiers, today: todayCentral(), draft: !p.announced, crews: crews.results.filter((c) => c.kind === 'collective' || c.kind === 'crew'), people: crews.results };
+  return { e, p, base, extra: extra.results, done, links, slug, tiers, plans, plan, steps, today: todayCentral(), draft: !p.announced, crews: crews.results.filter((c) => c.kind === 'collective' || c.kind === 'crew' || c.kind === 'promoter'), people: crews.results };
 }
 export type PromoPage = NonNullable<Awaited<ReturnType<typeof loadPromoPage>>>;

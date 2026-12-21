@@ -9,7 +9,7 @@ import { frame } from '../../lib/frame';
 import { pageTitle, takeFlash } from '../../lib/session';
 import { loadPromoList } from '../../lib/data/promo';
 import { fmtDate } from '../../lib/format';
-import { TIMELINE, addDays } from '../../lib/promo/content';
+import { addDays } from '../../lib/promo/content';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +23,10 @@ export default async function PromoList() {
   return (
     <Shell {...f} title="Promo kit" nav="promo" help={promoListHelp}>
       <FlashBanner flash={flash} />
-      <p className="lead">Links, QR codes, captions, flyers and the promo timeline for every show. Pick an event.</p>
+      <p className="lead">
+        Links, QR codes, captions, flyers and the promo timeline for every show. Pick an event, or change the timeline steps in{' '}
+        <a href="/promo/plans">Promo plans</a>.
+      </p>
       {rows.length === 0 ? (
         <Card>
           <p className="faint">No events yet. Start one in the Deal Desk and its promo kit appears here.</p>
@@ -34,7 +37,7 @@ export default async function PromoList() {
       ) : (
         <div className="deal-list">
           {rows.map((r) => {
-            const next = r.date ? TIMELINE.find((s) => addDays(r.date, s.offset) >= today) : undefined;
+            const next = r.date ? r.steps.find((s) => addDays(r.date, s.offset) >= today) : undefined;
             return (
               <a key={r.id} className="card link-card deal-card" href={`/promo/${r.id}`}>
                 <div className="deal-card-top">

@@ -9,7 +9,6 @@ import {
   FLYER_SIZES,
   STREET_KIT,
   STREET_RULES,
-  TIMELINE,
   addDays,
   campaign,
   captions,
@@ -17,6 +16,7 @@ import {
   eventLink,
 } from '../lib/promo/content';
 import type { PromoPage, Tab } from '../lib/data/promo';
+import { whenText } from '../lib/promo/plans';
 
 export const promoListHelp = {
   title: 'Promo kit',
@@ -53,7 +53,7 @@ function Tick({ eventId, k, done, label, tab }: { eventId: number; k: string; do
 }
 
 export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
-  const { e, p, base, extra, done, links, slug, tiers, today, draft, crews, people } = d;
+  const { e, p, base, extra, done, links, slug, tiers, today, draft, crews, people, plans, plan, steps } = d;
   const crewId = new Map(crews.map((c) => [c.name.toLowerCase(), c.id]));
   const link = (tag?: string) => (slug ? eventLink(base, slug, tag) : '');
 
@@ -310,10 +310,41 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
           </div>
         </>
       );
-    case 'timeline':
+    case 'timeline': {
+      const picker = (
+        <div className="plan-bar">
+          {plans.length > 1 ? (
+            <form method="post" action={`/promo/${e.id}/plan`} className="plan-pick">
+              <label className="f">
+                Promo plan
+                <select className="in" name="plan_id" defaultValue={plan?.id ?? ''}>
+                  {plans.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                      {x.is_default ? ' (default)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="btn" type="submit">
+                Use this plan
+              </button>
+            </form>
+          ) : (
+            <p className="small muted">
+              Promo plan: <b>{plan?.name ?? 'Standard'}</b>
+            </p>
+          )}
+          <a className="btn sm" href="/promo/plans">
+            Edit promo plans
+          </a>
+        </div>
+      );
       return e.date ? (
+        <>
+        {picker}
         <ol className="promo-timeline">
-          {TIMELINE.map((s) => {
+          {steps.map((s) => {
             const day = addDays(e.date, s.offset);
             const isDone = done.has(`step:${s.key}`);
             const late = !isDone && day < today;
@@ -325,7 +356,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
                   <div className="pt-head">
                     <b>{s.title}</b>
                     <span className={`small ${late ? 'neg strong' : 'faint'}`}>
-                      {fmtDate(day)} · {s.offset === 0 ? 'show day' : s.offset < 0 ? `${-s.offset} days before` : `${s.offset} day after`}
+                      {fmtDate(day)} · {whenText(s.offset)}
                       {late ? ' · late' : ''}
                     </span>
                   </div>
@@ -336,11 +367,16 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
             );
           })}
         </ol>
+        </>
       ) : (
-        <Card>
-          <p className="neg">Set the show date in the Deal Desk to see the timeline.</p>
-        </Card>
+        <>
+          {picker}
+          <Card>
+            <p className="neg">Set the show date in the Deal Desk to see the timeline.</p>
+          </Card>
+        </>
       );
+    }
     case 'street': {
       const team = extra.filter((l) => l.kind === 'street');
       return (

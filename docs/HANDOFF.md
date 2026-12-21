@@ -345,3 +345,10 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
 - Contact page card "Write a message" (app/contacts/[id]/page.tsx) gets templates and deals from lib/data/messages.ts; public/js/messages.js fills {placeholders} live (loaded by components/PageScript.tsx). Missing values show as [word] with a note. Copy uses app.js [data-copy]; Email is a mailto. Nothing is sent.
 - Start picks: agents/managers start on the first agent message, venues on a venue one; the deal is the one where the contact is an artist's agent, else one with an artist they represent, else (venues) one at that venue.
 - Admin › Messages (owners) edits, adds and deletes them; saves in lib/saves/adminMessages.ts, all logged with old and new wording.
+
+## Promo plans (branch `multi-artist`)
+- Migration 0013 adds `promo_plans` (name, steps_json, is_default) seeded with "Afterparty, 5 weeks" (the old fixed TIMELINE), and `promo.plan_id` (NULL = default plan). Remote needs `npm run db:migrate:remote`.
+- lib/promo/plans.ts: `cleanSteps` (keys kept, new ones from the title, sorted by day), `loadPlans`, `planFor` (kit's plan, else default, else TIMELINE), `whenText`. Ticks are `promo_checks` "step:<key>", so a renamed step keeps its tick.
+- /promo/plans page (tools role) with saves in lib/saves/promoPlans.ts (add as a copy, save, make default, delete; the default can't be deleted, its shows fall back). Row add/remove in public/js/promo-plans.js copies the hidden `[data-step-proto]` row (a `<template>` caused hydration mismatches).
+- A show picks its plan on the Timeline tab (`setPlan` in lib/saves/promo.ts, route /promo/[id]/plan). The promo list's "Next step" uses each kit's plan.
+- Contacts starter list trimmed to 22 (Michael's call, 2026-12-21); partner crew suggestions include promoters.

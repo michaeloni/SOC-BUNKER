@@ -155,3 +155,18 @@ export const qr = async (c: Ctx) => {
   return new Response(svg, { headers });
 };
 
+
+/** Which promo plan this show's timeline follows. Ticks stay: a step in both plans keeps its tick. */
+export const setPlan = async (c: Ctx) => {
+  const data = await load(c);
+  if (!data) return c.notFound();
+  const id = Number((await c.req.formData()).get('plan_id'));
+  const plan = Number.isInteger(id) ? await c.env.DB.prepare('SELECT id, name FROM promo_plans WHERE id = ?').bind(id).first<{ id: number; name: string }>() : null;
+  if (!plan) return c.redirect(back(data.e.id, 'timeline'), 303);
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE promo SET plan_id = ? WHERE event_id = ?').bind(plan.id, data.e.id),
+    logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'promo', entityId: data.e.id, action: 'update', summary: `Promo plan set to “${plan.name}”`, eventId: String(data.e.id) }),
+  ]);
+  flash(c, 'ok', `The timeline now follows “${plan.name}”.`);
+  return c.redirect(back(data.e.id, 'timeline'), 303);
+};

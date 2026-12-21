@@ -8,6 +8,8 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     version: '0.9.0',
     date: '2026-12-21',
     items: [
+      'Promo kit: promo plans. The timeline steps are yours to change in Promo kit › Promo plans: rename steps, change their days, add or remove them, and keep more than one plan (a shorter club-night plan, say). Pick a plan at the top of a show’s Timeline tab; ticks on steps you keep stay ticked.',
+      'Contacts: tidied the starter list (no street team or TrueStatus; MoonBaby, EthernetVomit and SuperHellaRad are promoters; Yomme Studios is a store). Promoters now come up as partner crew suggestions in the promo kit.',
       'Contacts: every contact has Write a message. Pick an agent first offer, a follow-up or a venue hold request, and the deal it’s about; names, date, venue, capacity and the offer fill in. Copy it or open it in your email. Nothing is sent from BUNKER. Owners edit the wording in Admin › Messages.',
       'Deal Desk templates: New event can start from a template (the first one is “Afterparty, 450 cap”, from the Dec 19 offer), and any deal can be saved as one with Save as template at the bottom of its page. A template keeps the ticket tiers, cost budgets, fees, venue and the kind of artist deal, never names, fees, dates or backers. Rename or delete them under Deal templates on the Deal Desk page.',
       'Deal Desk: the Artists card has depth. Each act sits on its own panel with its billing number, name, role and what they get at a sellout; the lead act is marked in lime.',

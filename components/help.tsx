@@ -721,6 +721,33 @@ export const HELP: HelpPage[] = [
     ),
   },
   {
+    slug: 'promo-kit/plans',
+    title: 'Promo plans',
+    section: 'Promo kit',
+    summary: 'Change the promo steps, keep a few named timelines, and pick one per show.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>
+          A promo plan is the list of steps on a show’s <b>Timeline</b> tab, each so many days before or after the show.
+          BUNKER starts with “Afterparty, 5 weeks”, the timeline the promo kit has always used.
+        </p>
+        <h2>Change a plan</h2>
+        <p>
+          Open <b>Edit promo plans</b> on any Timeline tab (or go to Promo kit › Promo plans). Change a step’s name, days or what to
+          do, add steps with <b>+ Add step</b>, remove them with ×, then <b>Save plan</b>. Steps are put in date order. Every show on
+          that plan shows the change right away, and ticks on the steps you kept stay ticked.
+        </p>
+        <h2>More than one plan</h2>
+        <p>
+          <b>Add a plan</b> starts as a copy of another, so a shorter club-night plan is a copy with steps taken out. Pick a plan at
+          the top of a show’s Timeline tab. Shows that never picked one follow the <b>default</b>; <b>Make default</b> changes which.
+          Deleting a plan moves its shows to the default. Every change is in the Change log.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: 'whats-new',
     title: 'What’s new',
     section: 'About the app',

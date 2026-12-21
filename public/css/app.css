@@ -807,3 +807,22 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
 .ph-list dt code{font-size:12.5px;color:var(--accent-ink);white-space:nowrap}
 .ph-list dd{margin:0;color:var(--muted)}
 @media (max-width:700px){.ph-list{grid-template-columns:1fr}}
+/* Promo plans: the plan picker on a show's Timeline tab, and the plan editor. */
+.plan-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.plan-pick{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.plan-pick .f{min-width:240px}
+.plan-form{display:grid;gap:14px}
+.plan-name{max-width:420px}
+.step-list{display:grid;gap:10px}
+.step-row{display:grid;grid-template-columns:minmax(0,2fr) 90px minmax(0,1.3fr) 40px;gap:10px 12px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--raised)}
+.step-row .in{background:var(--card)}
+.step-text{grid-column:1/-1}
+.step-text textarea{resize:vertical;font:inherit;line-height:1.45}
+.step-x{align-self:end;margin-bottom:4px}
+@media (max-width:700px){
+  .step-row{grid-template-columns:80px minmax(0,1fr) 40px}
+  .step-title{grid-column:1/3;grid-row:1}
+  .step-x{grid-column:3;grid-row:1}
+  .step-days{grid-column:1;grid-row:2}
+  .step-when{grid-column:2/4;grid-row:2}
+}

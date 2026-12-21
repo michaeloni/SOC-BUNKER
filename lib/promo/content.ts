@@ -26,6 +26,7 @@ export type Promo = {
   social_pct: number;
   print_pct: number;
   partners: string;
+  plan_id: number | null;
 };
 export type PromoLink = { id: number; tag: string; label: string; kind: 'channel' | 'street' | 'partner'; detail: string };
 
