@@ -50,6 +50,40 @@
   // Help panel, filters, confirm, print and copy. All delegated, so they keep working on
   // parts of the page that were swapped in after a save.
   const panel = () => document.getElementById('help-panel');
+  // The help panel slides in from the right and back out. Closing waits for the slide, but never longer than 300ms,
+  // so it still closes if the browser cuts the animation short. Reduced motion: no slide.
+  const openHelp = () => {
+    const p = panel();
+    if (!p) return;
+    p.classList.remove('out');
+    if (!p.open) p.showModal();
+  };
+  const closeHelp = () => {
+    const p = panel();
+    if (!p || !p.open || p.classList.contains('out')) return;
+    if (calm.matches) return p.close();
+    p.classList.add('out');
+    let done = false;
+    const end = () => {
+      if (done) return;
+      done = true;
+      p.removeEventListener('animationend', onEnd);
+      if (p.classList.contains('out')) {
+        p.classList.remove('out');
+        p.close();
+      }
+    };
+    const onEnd = (e) => { if (e.target === p) end(); };
+    p.addEventListener('animationend', onEnd);
+    setTimeout(end, 300);
+  };
+  // Escape: slide out too, instead of the dialog's instant close.
+  document.addEventListener('cancel', (e) => {
+    if (e.target === panel()) {
+      e.preventDefault();
+      closeHelp();
+    }
+  }, true);
   const flashBtn = (b) => {
     const was = b.textContent;
     b.textContent = 'Copied';
@@ -158,8 +192,8 @@
 
   document.addEventListener('click', (e) => {
     const t = e.target;
-    if (t.closest('[data-help-open]')) return panel()?.showModal();
-    if (t.closest('[data-help-close]') || t === panel()) return panel()?.close();
+    if (t.closest('[data-help-open]')) return openHelp();
+    if (t.closest('[data-help-close]') || t === panel()) return closeHelp();
     if (t.closest('[data-print]')) return window.print();
     const pd = t.closest('[data-print-doc]');
     if (pd) return printDoc(pd.dataset.printDoc);

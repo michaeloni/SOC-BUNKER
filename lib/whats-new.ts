@@ -11,6 +11,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
       'Tips: hover over an icon button or a word with a dotted line under it (Gross, Break-even, Tax rate, a backer’s Most profit and more) for a one-line explanation. On a phone, press and hold.',
       'Touring near us: the “Add the starter artists” button no longer touches the add-an-artist box.',
       'Contacts: the Log a touch and Write a message cards on a contact’s page have the same gap as every other card.',
+      'The help panel slides in from the right while the page dims, and slides back out when you close it (×, Esc or a tap outside). On a phone the menu eases open. No motion if your device is set to reduce motion.',
     ],
   },
   {

@@ -97,8 +97,10 @@ html[data-mode=dark] .theme-toggle .moon,html[data-mode=light] .theme-toggle .su
   .side{top:8px;z-index:20;height:auto;padding:10px 12px;gap:0;border-radius:16px}
   .side .menu-btn{display:grid}
   .nav{display:none;padding-top:14px;gap:16px}
-  .side.open .nav{display:flex;max-height:calc(100vh - 80px);overflow:auto}
+  .side.open .nav{display:flex;max-height:calc(100vh - 80px);overflow:auto;animation:menu-in .2s cubic-bezier(.2,.8,.2,1)}
 }
+@keyframes menu-in{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.side.open .nav{animation:none}}
 
 /* ---------- Cards and layout ---------- */
 .bento{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr));margin-bottom:14px}
@@ -279,6 +281,14 @@ td.empty{color:var(--faint);text-align:center;padding:32px}
   background:var(--glass);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);color:var(--ink);box-shadow:var(--shadow)}
 .help-panel[open]{display:flex;flex-direction:column;gap:16px}
 .help-panel::backdrop{background:rgba(0,0,0,.35)}
+/* Slide in from the right while the page dims; .out (public/js/app.js closeHelp) slides it back. */
+.help-panel[open]{animation:panel-in .26s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.help-panel[open]::backdrop{animation:fade-in .26s ease}
+.help-panel.out{animation:panel-out .2s cubic-bezier(.4,0,1,1) forwards}
+.help-panel.out::backdrop{animation:fade-out .2s ease forwards}
+@keyframes panel-in{from{transform:translateX(100%)}}
+@keyframes panel-out{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.help-panel[open],.help-panel[open]::backdrop,.help-panel.out,.help-panel.out::backdrop{animation:none}}
 .help-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .help-head h2{margin:0;font:800 19px/1.05 var(--tf);font-stretch:125%;letter-spacing:-.02em}
 .help-body{overflow:auto}
