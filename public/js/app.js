@@ -504,3 +504,15 @@
     }
   });
 })();
+
+// Pop-up menus made from <details class="pick-menu"> (New event): close on a click outside or Escape.
+document.addEventListener('click', (e) => {
+  for (const m of document.querySelectorAll('details.pick-menu[open]')) if (!m.contains(e.target)) m.open = false;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  for (const m of document.querySelectorAll('details.pick-menu[open]')) {
+    m.open = false;
+    m.querySelector('summary')?.focus();
+  }
+});

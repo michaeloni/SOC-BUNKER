@@ -769,3 +769,29 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
 }
 .letter-pick{width:auto;min-width:200px}
 .artist-body .artist-say{margin-top:16px}
+
+/* Deal Desk: New event picker and deal templates. */
+.new-event{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.pick-menu{position:relative}
+.pick-menu>summary{list-style:none;cursor:pointer}
+.pick-menu>summary::-webkit-details-marker{display:none}
+.pick-list{position:absolute;z-index:30;top:calc(100% + 8px);left:0;width:min(440px,calc(100vw - 48px));padding:6px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--card);box-shadow:var(--shadow);display:grid;gap:2px}
+.pick-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:10px 12px;border:0;border-radius:var(--ri);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pick-item:hover,.pick-item:focus-visible{background:var(--hover)}
+.pick-item span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.tpl-list{list-style:none;margin:6px 0 0;padding:0;display:grid}
+.tpl-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.tpl-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 280px}
+.tpl-main span{font-size:12.5px;line-height:1.4}
+.tpl-edit>summary{list-style:none}
+.tpl-edit>summary::-webkit-details-marker{display:none}
+.tpl-edit[open]{flex-basis:100%;order:3}
+.tpl-edit[open]>summary{display:none}
+.tpl-rename{display:flex;gap:8px;max-width:480px}
+.tpl-rename .in{flex:1}
+.save-tpl{margin-top:28px}
+.save-tpl+.danger-zone{margin-top:14px}
+.save-tpl>summary{cursor:pointer;font-weight:600}
+.tpl-save-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.tpl-save-row .f{flex:1 1 260px}
+.mt-lg{margin-top:28px}

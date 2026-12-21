@@ -83,6 +83,25 @@ export default async function DealPage({ params, searchParams }: Props) {
           lookup={lookup}
         />
       </Island>
+      <details className="card save-tpl">
+        <summary>Save as template</summary>
+        <form method="post" action={`/deals/${d.id}/template`} className="tpl-save mt">
+          <p className="faint">
+            Keeps the ticket tiers and prices, cost budgets, fees and tax, venue, and the kind of deal each act gets (role, guarantee vs %
+            or flat fee, and the %). Leaves out the event name, date, artist names, guarantees, fees, deposits, agents, backers and
+            anything sold or spent. It uses the last saved version of this deal.
+          </p>
+          <div className="tpl-save-row">
+            <label className="f">
+              Template name
+              <input className="in" name="template_name" placeholder="Afterparty, 450 cap" maxLength={80} required />
+            </label>
+            <button className="btn pri" type="submit">
+              Save as template
+            </button>
+          </div>
+        </form>
+      </details>
       {(d.status === 'draft' || d.status === 'sent') && (
         <details className="card danger-zone">
           <summary>Delete this event</summary>

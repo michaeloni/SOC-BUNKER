@@ -332,3 +332,10 @@ Letters: `forArtist(d, i)` in components/deals/print.tsx; one letter per artist 
 `[data-letter-pick]`, emails `#offer-email-<i>`); a hidden letter isn't printed (app.js drops `[hidden]`).
 Statements: one settlement page per artist. Locked offers freeze the artist rows except agent name and email.
 Touring near us tracks its own watchlist, not deal artists, so it didn't need a change.
+
+## Deal templates (branch `multi-artist`)
+- Migration 0011 adds `deal_templates` (name unique, `body_json`, `uses`) and seeds "Afterparty, 450 cap" from the Dec 19 offer, so it's there on a fresh online database too. Remote needs `npm run db:migrate:remote`.
+- What a template may hold is in lib/deals/templates.ts (`cleanBody`, `toTemplate`, `fromTemplate`): tiers (no sold), cost budgets (no actuals or payers), fee and tax, SOC Fund rule, venue name, address, capacity and terms, city, age, and per act only role, pay type and %. Never names, guarantees, fees, bonuses, deposits, agents, dates, backers or notes.
+- New event (lib/saves/deals.ts `newEvent`) takes an optional `template` id from the picker on /deals and counts a use. Save, rename and delete are in lib/saves/templates.ts, routes /deals/[id]/template and /deals/templates/[tid]/rename|delete. All are logged.
+- The picker is a `<details class="pick-menu">`; app.js closes it on an outside click or Escape.
+- Also on this branch: the Artists card restyle (row header with number, name, role badge and pay at a sellout; `data-lead`/`data-top`), and the break-even gauge (`breakEvenView` in dealmath.js: no arc at 0%, a plain message when there's nothing to cover, VIP note only with a VIP tier).

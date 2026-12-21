@@ -20,6 +20,7 @@ import {
   type EventRow,
 } from '../deals/store';
 import { lucySample } from '../deals/sample';
+import { cleanBody, fromTemplate } from '../deals/templates';
 
 const TOOL = 'deal-desk';
 const VIEWS = ['offer', 'settle', 'backers', 'letter', 'statements'];
@@ -32,11 +33,26 @@ export const buyerFor = (c: Ctx) => {
   return name ? [name, org].filter(Boolean).join(', ') : '';
 };
 
+/** A blank event, or one started from a deal template (form field "template" = its id). */
 export const newEvent = async (c: Ctx) => {
-  const d = blankDeal(await newDealDefaults(c.env.DB), { buyer: buyerFor(c) });
+  const f = await c.req.formData().catch(() => null);
+  const tid = Number(f?.get('template') ?? 0);
+  const t = tid > 0 ? await c.env.DB.prepare('SELECT id, name, body_json FROM deal_templates WHERE id = ?').bind(tid).first<{ id: number; name: string; body_json: string }>() : null;
+  let body: unknown = {};
+  if (t) {
+    try {
+      body = JSON.parse(t.body_json);
+    } catch {}
+  }
+  const d = blankDeal(await newDealDefaults(c.env.DB), { ...(t ? fromTemplate(cleanBody(body)) : {}), buyer: buyerFor(c) });
   const r = await insertStatement(c.env.DB, d, who(c)).run();
   const id = r.meta.last_row_id;
-  await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: id, action: 'create', summary: 'Started a new event', eventId: String(id) }).run();
+  const summary = t ? `Started a new event from the template “${t.name}”` : 'Started a new event';
+  await c.env.DB.batch([
+    logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: id, action: 'create', summary, eventId: String(id) }),
+    ...(t ? [c.env.DB.prepare('UPDATE deal_templates SET uses = uses + 1 WHERE id = ?').bind(t.id)] : []),
+  ]);
+  if (t) flash(c, 'ok', `Started from “${t.name}”. Add the artist, their pay, the date and who’s backing it.`);
   return c.redirect(`/deals/${id}`, 303);
 };
 

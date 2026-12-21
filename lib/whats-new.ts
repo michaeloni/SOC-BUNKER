@@ -8,6 +8,9 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     version: '0.9.0',
     date: '2026-12-21',
     items: [
+      'Deal Desk templates: New event can start from a template (the first one is “Afterparty, 450 cap”, from the Dec 19 offer), and any deal can be saved as one with Save as template at the bottom of its page. A template keeps the ticket tiers, cost budgets, fees, venue and the kind of artist deal, never names, fees, dates or backers. Rename or delete them under Deal templates on the Deal Desk page.',
+      'Deal Desk: the Artists card has depth. Each act sits on its own panel with its billing number, name, role and what they get at a sellout; the lead act is marked in lime.',
+      'Deal Desk: the break-even gauge shows no stray dots at 0%. With no costs or artist pay yet it says so instead of “Ticket 0 of 100”, and “with VIP sold out” only shows when there’s a VIP tier.',
       'Deal Desk: more than one artist per show. Each act gets a row with role, pay (flat fee, or guarantee vs % of net), deposit and agent. Flat fees come off first; each % is of the net after them. Every artist gets their own offer letter and settlement page, and the Excel sheets and 1099 check list each one. Shows made before this read as one headliner with exactly the same numbers.',
       'Deal Desk fills in from Contacts: pick a venue and its address, capacity and terms fill in; pick an artist and their agent and email fill in, and the offer letter is addressed to them. A new venue or agent can be added to Contacts right from the deal. Only empty boxes are filled, with Undo, and nothing saves until you press Save.',
       'Backers: someone from an earlier deal gets a Use last terms button. It changes their terms only when pressed, never the amount they put in.',

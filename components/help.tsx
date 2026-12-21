@@ -286,6 +286,18 @@ export const HELP: HelpPage[] = [
           and the SOC Fund’s money in is written to the fund ledger. Owners can unlock it; the ledger gets a matching reversal.
         </p>
         <p>The profit-by-sell-through chart is for us only. It never appears on the letter.</p>
+        <h2>Templates</h2>
+        <p>
+          <b>+ New event</b> on the Deal Desk page offers a blank event or a template. A template fills in the ticket tiers and
+          prices, cost budgets, fees and tax, venue, and the kind of deal each act gets (role, guarantee vs % or flat fee, and the %).
+          You add the artist names, their guarantees or fees, the date and the backers, so old numbers never slip into a new offer.
+        </p>
+        <p>
+          To make one, open a deal and use <b>Save as template</b> at the bottom of the page (it uses the last saved version). Rename
+          or delete templates under <b>Deal templates</b> on the Deal Desk page. Events already started from a template keep their
+          numbers. “Afterparty, 450 cap” comes with BUNKER: the Dec 19 tiers and costs, with the venue’s terms marked as not yet
+          confirmed in writing.
+        </p>
         <h2>More than one artist</h2>
         <p>
           The <b>Artists</b> card has a row for each act, in billing order: name, role (headliner, co-headliner, support or DJ),
