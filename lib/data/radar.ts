@@ -3,7 +3,7 @@
 // The flag rules live in src/radar/flags.ts so the board, the digest and the help agree.
 
 import { allSettings } from '../../src/lib/db';
-import { fmtDate } from '../../src/deals/editor';
+import { fmtDate } from '../format';
 import {
   SWEEP_SOURCES,
   addDays,

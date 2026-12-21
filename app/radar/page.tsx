@@ -8,7 +8,7 @@ import { radarHelp } from '../../components/radar';
 import { frame } from '../../lib/frame';
 import { pageTitle, takeFlash } from '../../lib/session';
 import { FILTERS, loadRadarPage, type Filter } from '../../lib/data/radar';
-import { fmtDate } from '../../src/deals/editor';
+import { fmtDate } from '../../lib/format';
 import { FLAG_INFO, SOURCES, SOURCE_LABEL, SWEEP_SOURCES, weeksOut } from '../../src/radar/flags';
 
 export const dynamic = 'force-dynamic';

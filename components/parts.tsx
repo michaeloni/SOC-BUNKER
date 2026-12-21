@@ -2,7 +2,7 @@
 // same markup, so app.css and app.js treat them the same.
 
 import type { ReactNode } from 'react';
-import type { Flash } from '../src/views/parts';
+import { ago, formatExact, type Flash } from '../src/views/parts';
 
 export function Card(p: { title?: string; className?: string; children: ReactNode; action?: ReactNode }) {
   return (
@@ -36,4 +36,14 @@ export function FlashBanner({ flash }: { flash: Flash }) {
     `<div class="flash ${flash.kind === 'ok' ? 'flash-ok' : 'flash-err'}" role="${flash.kind === 'err' ? 'alert' : 'status'}" data-toast="${flash.kind}"` +
     `${flash.field ? ` data-field="${esc(flash.field)}"` : ''}><span class="flash-text">${esc(flash.text)}</span>${undo}</div>`;
   return <div className="flash-slot" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** "3 hours ago" style dates, with the exact time on hover. React copy of When in src/views/parts.tsx. */
+export function When({ iso }: { iso: string | null }) {
+  if (!iso) return <span className="faint">Never</span>;
+  return (
+    <time dateTime={iso} title={formatExact(iso)}>
+      {ago(iso)}
+    </time>
+  );
 }

@@ -10,7 +10,7 @@ import { ShowTrail } from '../../../components/trail';
 import { cf, getMode, pageTitle, requireCap, takeFlash } from '../../../lib/session';
 import { TABS, TAB_HELP, loadPromoPage, type Tab } from '../../../lib/data/promo';
 import { loadTrail } from '../../../lib/data/shows';
-import { fmtDate } from '../../../src/deals/editor';
+import { fmtDate } from '../../../lib/format';
 
 export const dynamic = 'force-dynamic';
 

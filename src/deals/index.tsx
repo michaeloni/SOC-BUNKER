@@ -8,7 +8,8 @@ import type { AppEnv } from '../lib/types';
 import { requireCap } from '../lib/auth';
 import { render, flash, takeFlash } from '../lib/page';
 import { logStatement } from '../lib/db';
-import { Card, FlashBanner, When } from '../views/parts';
+import { FlashBanner } from '../views/parts';
+import { poolBalance } from '../../lib/data/deals';
 import * as M from '../../public/js/dealmath.js';
 import {
   STATUS_INFO,
@@ -64,87 +65,6 @@ const editorHelp = {
   ),
 };
 
-// ---------- List ----------
-
-deals.get('/', async (c) => {
-  const rows = (
-    await c.env.DB.prepare(
-      "SELECT * FROM events ORDER BY CASE status WHEN 'cancelled' THEN 1 ELSE 0 END, date DESC, id DESC",
-    ).all<EventRow>()
-  ).results;
-  const balance = await poolBalance(c.env.DB);
-  const hasSample = rows.some((r) => r.is_sample);
-  return render(
-    c,
-    {
-      title: 'Deal Desk',
-      nav: 'deal-desk',
-      help: {
-        title: 'Deal Desk',
-        guide: '/help/deal-desk/build-an-offer',
-        body: (
-          <>
-            <p>Every show gets one event here: its offer, its settlement, and who put money in.</p>
-            <p>
-              Press <b>New event</b> to start one. <b>Load the practice event</b> adds the Lucy Bedroque Dec 19 numbers to
-              play with; it’s marked Practice and you can delete it.
-            </p>
-          </>
-        ),
-      },
-    },
-    <>
-      <FlashBanner flash={takeFlash(c)} />
-      <div class="bento">
-        <Card class="span-8" title="Events">
-          <p class="lead-sm">Offers and settlements for every show.</p>
-          <form method="post" action="/deals/new" class="btns">
-            <button class="btn pri" type="submit">
-              + New event
-            </button>
-            {!hasSample && (
-              <button class="btn" type="submit" formaction="/deals/sample">
-                Load the practice event
-              </button>
-            )}
-          </form>
-        </Card>
-        <Card class="span-4" title="Pool balance" action={<a href="/deals/pool">Ledger</a>}>
-          <div class="big num">{M.money(balance)}</div>
-          <div class="sub">Money the SOC pool has on hand, from the ledger.</div>
-        </Card>
-      </div>
-      {rows.length === 0 ? (
-        <Card>
-          <p class="faint">No events yet. Start one, or load the practice event to see how it works.</p>
-        </Card>
-      ) : (
-        <div class="deal-list">
-          {rows.map((r) => {
-            const d = { ...r, tiers: JSON.parse(r.tiers_json), costs: JSON.parse(r.costs_json), backers: JSON.parse(r.backers_json) } as Deal;
-            const settled = r.status === 'settled';
-            const result = settled ? M.settle(d).profit : M.run(d).profit;
-            return (
-              <a class="card link-card deal-card" href={`/deals/${r.id}`}>
-                <div class="deal-card-top">
-                  <span class={`pill ${STATUS_INFO[r.status].pill}`}>{STATUS_INFO[r.status].label}</span>
-                  {r.is_sample ? <span class="pill p-out">Practice</span> : null}
-                </div>
-                <b>{r.name || 'Untitled event'}</b>
-                <p>{[r.date && fmtDate(r.date), r.venue_name].filter(Boolean).join(' · ') || 'No date or venue yet'}</p>
-                <div class="deal-card-num">
-                  <small>{settled ? 'Into the pool' : 'Pool at sellout'}</small>
-                  <span class={`num${result < 0 ? ' neg' : ''}`}>{M.money(result)}</span>
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      )}
-    </>,
-  );
-});
-
 deals.post('/new', async (c) => {
   const d = blankDeal(await newDealDefaults(c.env.DB));
   const r = await insertStatement(c.env.DB, d, who(c)).run();
@@ -164,123 +84,11 @@ deals.post('/sample', async (c) => {
 
 // ---------- Pool ledger ----------
 
-type LedgerRow = { id: number; at: string; event_id: number | null; label: string; detail: string; amount: number; kind: string; created_by: string; event_name: string | null };
-
-async function poolBalance(db: D1Database): Promise<number> {
-  const r = await db.prepare('SELECT COALESCE(SUM(amount), 0) AS b FROM pool_ledger').first<{ b: number }>();
-  return r?.b ?? 0;
-}
-
 function ledgerStatement(db: D1Database, e: { eventId: number | null; label: string; detail?: string; amount: number; kind: string; by: string }) {
   return db
     .prepare('INSERT INTO pool_ledger (event_id, label, detail, amount, kind, created_by) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(e.eventId, e.label, e.detail ?? '', Math.round(e.amount * 100) / 100, e.kind, e.by);
 }
-
-deals.get('/pool', async (c) => {
-  const rows = (
-    await c.env.DB.prepare(
-      'SELECT l.*, e.name AS event_name FROM pool_ledger l LEFT JOIN events e ON e.id = l.event_id ORDER BY l.at DESC, l.id DESC LIMIT 300',
-    ).all<LedgerRow>()
-  ).results;
-  const balance = await poolBalance(c.env.DB);
-  return render(
-    c,
-    {
-      title: 'Pool ledger',
-      nav: 'deal-desk',
-      help: {
-        title: 'Pool ledger',
-        guide: '/help/deal-desk/pool-ledger',
-        body: (
-          <>
-            <p>Every dollar in and out of the SOC pool, newest first. The balance is the sum of every line.</p>
-            <p>Locking an offer records the pool’s money going in. Locking a settlement records what comes back.</p>
-            <p>Owners can add a line by hand, for example the money the pool starts with. Lines can’t be edited; add a correcting line instead.</p>
-          </>
-        ),
-      },
-    },
-    <>
-      <FlashBanner flash={takeFlash(c)} />
-      <p class="crumbs">
-        <a href="/deals">Deal Desk</a> · Pool ledger
-      </p>
-      <div class="bento">
-        <Card class="span-4" title="Balance">
-          <div class="big num">{M.money(balance)}</div>
-          <div class="sub">{rows.length} lines</div>
-        </Card>
-        {isOwner(c) && (
-          <Card class="span-8" title="Add a line">
-            <form method="post" action="/deals/pool/entry" class="form">
-              <label class="f">
-                What it is
-                <input class="in" name="label" required maxlength={120} placeholder="Starting balance" />
-              </label>
-              <label class="f">
-                Amount (− for money out)
-                <span class="affix has-pre">
-                  <span class="pre">$</span>
-                  <input class="in num" name="amount" required inputmode="decimal" placeholder="2000" />
-                </span>
-              </label>
-              <label class="f">
-                Note
-                <input class="in" name="detail" maxlength={300} />
-              </label>
-              <div class="form-end">
-                <button class="btn pri" type="submit">
-                  Add
-                </button>
-              </div>
-            </form>
-          </Card>
-        )}
-      </div>
-      <div class="tbox">
-        <table class="stack-mobile">
-          <thead>
-            <tr>
-              <th>When</th>
-              <th>What</th>
-              <th>Event</th>
-              <th>By</th>
-              <th style="text-align:right">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && (
-              <tr>
-                <td class="empty" colspan={5}>
-                  Nothing yet. Lock an offer, or add the pool’s starting balance.
-                </td>
-              </tr>
-            )}
-            {rows.map((r) => (
-              <tr>
-                <td data-label="When">
-                  <When iso={r.at} />
-                </td>
-                <td data-label="What">
-                  {r.label}
-                  {r.detail && <small class="faint"> · {r.detail}</small>}
-                </td>
-                <td data-label="Event">{r.event_id ? <a href={`/deals/${r.event_id}`}>{r.event_name ?? `#${r.event_id}`}</a> : <span class="faint">—</span>}</td>
-                <td data-label="By" class="faint">
-                  {r.created_by}
-                </td>
-                <td data-label="Amount" class={`num r${r.amount < 0 ? ' neg' : ''}`}>
-                  {M.money2(r.amount)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>,
-  );
-});
 
 deals.post('/pool/entry', async (c) => {
   if (!isOwner(c)) return c.redirect('/no-access?why=role', 302);

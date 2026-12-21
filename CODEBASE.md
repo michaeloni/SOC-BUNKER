@@ -17,6 +17,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Contacts | `contacts/page.tsx` (Today), `people/`, `covers/`, `new/`, `[id]/` pages; `add/`, `starter/`, `export.csv/` route files | Data from `lib/data/contacts.ts`, markup shared in `components/contacts.tsx`. The route files hand saves to Hono |
 | Tour radar | `radar/page.tsx` (board), `radar/dates/[id]/page.tsx` (one date), `radar/digest/page.tsx`; `route.ts` files under `artists/`, `starter/`, `dates/`, `dates/[id]/{save,pass,cancel,reopen,pipeline,delete}/`, `sweep/` | Data from `lib/data/radar.ts`, shared bits in `components/radar.tsx`, the show trail in `components/trail.tsx`. The route files hand saves to Hono |
 | Promo kit | `promo/page.tsx` (event list), `promo/[id]/page.tsx` (one kit, 7 tabs by `?tab=`); route files `promo/[id]/{save,check,links,links/[lid]/remove}/route.ts` (POST) and `promo/[id]/qr/[tag]/route.ts` (GET) | Data from `lib/data/promo.ts`, tab markup in `components/promo.tsx`. The route files hand saves and QR codes to Hono |
+| Deal Desk (in progress) | `deals/page.tsx` (list), `deals/pool/page.tsx` (ledger); route files `deals/new`, `deals/sample`, `deals/pool/entry` (POST) | Data from `lib/data/deals.ts`. The editor (`/deals/:id`) is still Hono's until stage 2 |
 | Bridge | `[...path]/route.ts` | Every address without a Next.js page goes to Hono through `lib/legacy.ts`. A real page at an address wins over `[...path]` |
 
 ### `lib/` (shared Next.js code)
@@ -26,6 +27,8 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 - `data/shows.ts` — Shows data: `SHOW_SQL`, `stageOf()`, `loadBoard()`, `loadShowPage()` (every word on the show page, worked out once), `getShow()`, `shortDate()`.
 - `data/contacts.ts` — Contacts data: types, labels, queries, `readContact()`.
 - `data/radar.ts` — Tour radar data: `radarRules()`, `loadDates()`, `coverage()` (artist name → agent, used by Shows and Contacts too), the filters and `matches()`, `loadRadarPage()`, `loadDatePage()`, and the digest (`digestDay()`, `digestText()`, `loadDigest()`). Flag rules stay in `src/radar/flags.ts`.
+- `data/deals.ts` — Deal Desk list and pool ledger: `poolBalance()`, `loadDealList()`, `loadLedger()`.
+- `format.ts` — `fmtDate()`.
 - `data/promo.ts` — Promo kit data: `TABS`, `TAB_HELP`, `linkBase()`, `slugOwner()`, `freeSlug()`, `loadPromo()` (also creates the kit row the first time a kit opens), `loadPromoList()`, `loadPromoPage()`. Copy, timeline and flyer specs stay in `src/promo/content.ts`.
 - `data/shows.ts` also has `loadTrail()` for the trail on radar, deal and promo pages of a show.
 - `legacy.ts` — the bridge. Gets the Cloudflare bindings with `getCloudflareContext()`, fixes the request's host (`next dev` reports every address as localhost, which would fail the save check) and calls the Hono app.

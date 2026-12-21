@@ -8,6 +8,7 @@ import type { Backer, Deal } from './store';
 import { STATUS_INFO } from './store';
 import type { Child } from 'hono/jsx';
 import { Card } from '../views/parts';
+import { fmtDate } from '../../lib/format';
 
 export type View = 'offer' | 'settle' | 'backers' | 'letter' | 'statements';
 
@@ -860,8 +861,4 @@ export function WhatIf({ d }: { d: Deal }) {
   );
 }
 
-export function fmtDate(iso: string): string {
-  const d = new Date(`${iso}T12:00:00Z`);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
+export { fmtDate };

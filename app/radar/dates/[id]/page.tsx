@@ -10,7 +10,7 @@ import { ShowTrail } from '../../../../components/trail';
 import { cf, getMode, pageTitle, requireCap, takeFlash } from '../../../../lib/session';
 import { loadDatePage } from '../../../../lib/data/radar';
 import { loadTrail } from '../../../../lib/data/shows';
-import { fmtDate } from '../../../../src/deals/editor';
+import { fmtDate } from '../../../../lib/format';
 import { FLAG_INFO, SOURCES, SOURCE_LABEL } from '../../../../src/radar/flags';
 
 export const dynamic = 'force-dynamic';

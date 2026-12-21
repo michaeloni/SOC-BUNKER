@@ -8,7 +8,7 @@ import { PersonCard, Tabs, contactsHelp } from '../../components/contacts';
 import { frame } from '../../lib/frame';
 import { pageTitle, takeFlash } from '../../lib/session';
 import { loadToday } from '../../lib/data/contacts';
-import { fmtDate } from '../../src/deals/editor';
+import { fmtDate } from '../../lib/format';
 import { todayCentral } from '../../src/radar/flags';
 
 export const dynamic = 'force-dynamic';

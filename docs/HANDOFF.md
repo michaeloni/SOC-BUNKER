@@ -28,7 +28,7 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 | Contacts | Built and checked; last design look at screenshots left (see below) |
 | Tour radar | Done (see below) |
 | Promo kit | Done (see below) |
-| Deal Desk | **Next**. Check every number to the cent against v0.7.0 |
+| Deal Desk | In progress, 3 stages: (1) list + pool ledger DONE, (2) editor, (3) letter/statements/preview + delete Hono.  Check every number to the cent against v0.7.0 |
 | Admin | To do |
 | Help (every tool's ? panel uses it, so it goes last), then delete Hono | To do |
 
@@ -95,6 +95,14 @@ Notes:
   browser check start working, so it's his call.
 - The Hono `showTrail()` is now used only by the Deal Desk; delete it when the Deal Desk moves.
 - The Deal Desk's offer letter and statements pages, print views and `/deals/pool` all need to match to the cent.
+
+## Deal Desk: stage 1 done (list and pool ledger)
+
+`lib/data/deals.ts`, `app/deals/page.tsx`, `app/deals/pool/page.tsx`, `When` in `components/parts.tsx`, `fmtDate` moved
+to `lib/format.ts`. Hono keeps `new`, `sample`, `pool/entry` through bridge route files. Compared to the
+commit before (Hono): `/deals` and `/deals/pool` identical for owner and crew.
+Plan for stage 2/3: port the editor to React but render it with `renderToStaticMarkup` into a plain-HTML
+island (so `public/js/deals.js` owns that DOM and React never hydrates it); `Shell` gets a `scripts` option.
 
 ## How each tool moves (pattern from Shows and Contacts)
 

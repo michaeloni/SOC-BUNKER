@@ -3,7 +3,7 @@
 // pages; the saves are still in src/contacts/index.tsx (Hono) until they move.
 
 import { allSettings } from '../../src/lib/db';
-import { fmtDate } from '../../src/deals/editor';
+import { fmtDate } from '../format';
 import { coverage, loadDates, radarRules } from './radar';
 import { addDays, flagsFor } from '../../src/radar/flags';
 

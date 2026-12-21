@@ -11,7 +11,7 @@ import { ContactForm, contactsHelp } from '../../../components/contacts';
 import { frame } from '../../../lib/frame';
 import { cf, pageTitle, takeFlash } from '../../../lib/session';
 import { CHANNELS, CHANNEL_LABEL, KIND_LABEL, REL_INFO, dueText, getContact, lastTalked, loadContactPage, nameInitials } from '../../../lib/data/contacts';
-import { fmtDate } from '../../../src/deals/editor';
+import { fmtDate } from '../../../lib/format';
 import { todayCentral } from '../../../src/radar/flags';
 
 export const dynamic = 'force-dynamic';

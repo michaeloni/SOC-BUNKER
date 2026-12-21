@@ -14,7 +14,9 @@ export function isNextPage(pathname: string): boolean {
     // Tour radar pages only; its saves are still Hono's.
     /^\/radar(\/digest|\/dates\/[0-9]+)?$/.test(pathname) ||
     // Promo kit pages only; its saves and QR codes are still Hono's.
-    /^\/promo(\/[0-9]+)?$/.test(pathname)
+    /^\/promo(\/[0-9]+)?$/.test(pathname) ||
+    // Deal Desk pages; its saves are still Hono's.
+    /^\/deals(\/pool)?$/.test(pathname)
   );
 }
 

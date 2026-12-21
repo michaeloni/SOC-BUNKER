@@ -4,7 +4,7 @@
 // contact notes tagged with the show). No markup here: app/ draws it, and so does the Hono
 // trail (src/shows/index.tsx) until the Deal Desk, Promo kit and Tour radar move.
 
-import { fmtDate } from '../../src/deals/editor';
+import { fmtDate } from '../format';
 import { STATUS_INFO, unpack, type EventRow, type Status } from '../../src/deals/store';
 import * as M from '../../public/js/dealmath.js';
 import { coverage, loadDates, radarRules } from './radar';

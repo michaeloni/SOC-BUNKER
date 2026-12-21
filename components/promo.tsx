@@ -1,7 +1,7 @@
 // Pieces of the Promo kit pages (app/promo). Same markup as the Hono version had.
 
 import { Card } from './parts';
-import { fmtDate } from '../src/deals/editor';
+import { fmtDate } from '../lib/format';
 import { money } from '../public/js/dealmath.js';
 import {
   FLYER_CHECKS,
