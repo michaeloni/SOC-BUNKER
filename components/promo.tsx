@@ -52,7 +52,8 @@ function Tick({ eventId, k, done, label, tab }: { eventId: number; k: string; do
 }
 
 export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
-  const { e, p, base, extra, done, links, slug, tiers, today, draft } = d;
+  const { e, p, base, extra, done, links, slug, tiers, today, draft, crews } = d;
+  const crewId = new Map(crews.map((c) => [c.name.toLowerCase(), c.id]));
   const link = (tag?: string) => (slug ? eventLink(base, slug, tag) : '');
 
   switch (tab) {
@@ -95,14 +96,30 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
               <div className="f wide-field">
                 <span id="partners-label">Partner crews</span>
                 <div className="chips" data-chips>
-                  {p.partners.split(',').map((s) => s.trim()).filter(Boolean).map((n) => (
-                    <span className="chip" key={n}>
-                      <span className="chip-t">{n}</span>
-                      <button type="button" className="chip-x" aria-label={`Remove ${n}`}>×</button>
-                    </span>
-                  ))}
+                  {p.partners.split(',').map((s) => s.trim()).filter(Boolean).map((n) => {
+                    // A crew in Contacts links to its page; one that isn't offers to add it.
+                    const id = crewId.get(n.toLowerCase());
+                    return (
+                      <span className={`chip${id ? '' : ' chip-new'}`} key={n}>
+                        {id ? (
+                          <a className="chip-t" href={`/contacts/${id}`} target="_blank" rel="noopener" title="Open in Contacts (new tab)">{n}</a>
+                        ) : (
+                          <span className="chip-t">{n}</span>
+                        )}
+                        {!id && (
+                          <a className="chip-add" target="_blank" rel="noopener" href={`/contacts/new?kind=collective&name=${encodeURIComponent(n)}`} title={`Add ${n} to Contacts`} aria-label={`Add ${n} to Contacts`}>+</a>
+                        )}
+                        <button type="button" className="chip-x" aria-label={`Remove ${n}`}>×</button>
+                      </span>
+                    );
+                  })}
                   {/* Typed text that isn't a chip yet is still saved (partners_new). */}
-                  <input className="chip-in" name="partners_new" aria-labelledby="partners-label" placeholder="Add a crew, then Enter" autoComplete="off" />
+                  <input className="chip-in" name="partners_new" list="crew-list" aria-labelledby="partners-label" placeholder="Add a crew, then Enter" autoComplete="off" />
+                  <datalist id="crew-list">
+                    {crews.map((c) => (
+                      <option key={c.id} value={c.name} data-id={c.id} />
+                    ))}
+                  </datalist>
                   <input type="hidden" name="partners" defaultValue={p.partners} />
                 </div>
               </div>

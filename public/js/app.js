@@ -225,15 +225,28 @@
       if ([...box.querySelectorAll('.chip-t')].some((t) => t.textContent.toLowerCase() === n.toLowerCase())) continue;
       const c = document.createElement('span');
       c.className = 'chip';
-      const t = document.createElement('span');
+      // A crew already in Contacts (the suggestions list) links to it; a new one offers "Add to Contacts".
+      const known = [...box.querySelectorAll('datalist option')].find((o) => o.value.toLowerCase() === n.toLowerCase());
+      const t = document.createElement(known ? 'a' : 'span');
       t.className = 'chip-t';
-      t.textContent = n;
+      t.textContent = known ? known.value : n;
+      if (known) { t.href = '/contacts/' + known.dataset.id; t.target = '_blank'; t.rel = 'noopener'; t.title = 'Open in Contacts (new tab)'; }
+      else c.classList.add('chip-new');
+      const add = document.createElement('a');
+      if (!known) {
+        add.className = 'chip-add';
+        add.href = '/contacts/new?kind=collective&name=' + encodeURIComponent(n);
+        add.target = '_blank';
+        add.rel = 'noopener';
+        add.title = add.ariaLabel = 'Add ' + n + ' to Contacts';
+        add.textContent = '+';
+      }
       const x = document.createElement('button');
       x.type = 'button';
       x.className = 'chip-x';
       x.setAttribute('aria-label', 'Remove ' + n);
       x.textContent = '×';
-      c.append(t, x);
+      c.append(...(known ? [t, x] : [t, add, x]));
       box.insertBefore(c, inp);
     }
     inp.value = '';
@@ -252,7 +265,11 @@
   });
   document.addEventListener('input', (e) => {
     const inp = e.target.closest && e.target.closest('[data-chips] .chip-in');
-    if (inp && inp.value.includes(',')) chipAdd(inp.closest('[data-chips]'), inp.value);
+    if (!inp) return;
+    const box = inp.closest('[data-chips]');
+    // Picking a suggestion makes the chip straight away.
+    const picked = !e.inputType || e.inputType === 'insertReplacementText';
+    if (inp.value.includes(',') || (picked && [...box.querySelectorAll('datalist option')].some((o) => o.value === inp.value))) chipAdd(box, inp.value);
   });
   document.addEventListener('click', (e) => {
     const x = e.target.closest('[data-chips] .chip-x');

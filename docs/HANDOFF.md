@@ -265,6 +265,13 @@ Filters `rel`, `due` (late / week / none), `covers` (one artist, whole-name matc
 address with the old `q`, `kind`, `owner`, `view`. Sorts are a fixed list (`SORTS` in `lib/data/contacts.ts`);
 empty values go last either way. Table headers are sort links (`.th-sort`); the Sort menu does the same on phones and in cards.
 
+## Promo partner crews ↔ Contacts (branch `crews-contacts`)
+
+Partners stay a comma separated text field; the link is by name (any case) to active Contacts of type collective or crew
+(`crews` in `loadPromoPage`). Suggestions are a `<datalist id="crew-list">`; picking one makes a chip at once. Unknown
+names get a dashed chip with + → `/contacts/new?kind=collective&name=…` (the new-contact page reads `name` and `kind`).
+Renaming a contact breaks the link until the partner name matches again.
+
 ## Waiting on Michael
 
 Cloudflare setup, Ticketmaster/SeatGeek keys and Resend, link tracking on the site,

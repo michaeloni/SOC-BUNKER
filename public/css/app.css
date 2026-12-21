@@ -185,7 +185,12 @@ select.in{padding-right:34px}
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;padding:5px 6px;border-radius:var(--ri);border:1px solid var(--line2);background:var(--raised);cursor:text;transition:border-color .15s,box-shadow .15s}
 .chips:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 11px;border-radius:var(--rb);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;max-width:100%;animation:chip-in .18s ease-out}
-.chip-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit}
+a.chip-t{text-decoration:none}a.chip-t:hover{text-decoration:underline}
+/* Not in Contacts yet: outlined, with + to add it. */
+.chip-new{background:none;color:var(--ink);border:1px dashed var(--line2)}
+.chip-add{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--accent-ink);font-weight:700;text-decoration:none;font-size:15px;line-height:1}
+.chip-add:hover,.chip-add:focus-visible{background:var(--accent);color:var(--on-accent);outline:none}
 .chip-x{width:20px;height:20px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:inherit;opacity:.6;font-size:15px;line-height:1;cursor:pointer}
 .chip-x:hover,.chip-x:focus-visible{opacity:1;background:var(--red);color:#fff;outline:none}
 .chip-in{flex:1;min-width:140px;height:28px;border:0;background:none;color:var(--ink);font-size:14px;padding:0 6px}

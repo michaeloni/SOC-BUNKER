@@ -94,15 +94,17 @@ export async function loadPromoPage(db: D1Database, id: number) {
   const data = await loadPromo(db, id);
   if (!data) return null;
   const { e, p } = data;
-  const [base, extra, checks] = await Promise.all([
+  const [base, extra, checks, crews] = await Promise.all([
     linkBase(db),
     db.prepare('SELECT id, tag, label, kind, detail FROM promo_links WHERE event_id = ? ORDER BY kind, id').bind(e.id).all<PromoLink>(),
     db.prepare('SELECT key, done_by FROM promo_checks WHERE event_id = ?').bind(e.id).all<{ key: string; done_by: string }>(),
+    // Crews and collectives in Contacts: suggested in Partner crews, and a partner with the same name links to them.
+    db.prepare("SELECT id, name FROM contacts WHERE archived = 0 AND kind IN ('collective','crew') ORDER BY name COLLATE NOCASE").all<{ id: number; name: string }>(),
   ]);
   const done = new Map(checks.results.map((x) => [x.key, x.done_by]));
   const links = allLinks(p, extra.results);
   const slug = p.slug || defaultSlug(e.date);
   const tiers: { price: number }[] = JSON.parse(e.tiers_json || '[]');
-  return { e, p, base, extra: extra.results, done, links, slug, tiers, today: todayCentral(), draft: !p.announced };
+  return { e, p, base, extra: extra.results, done, links, slug, tiers, today: todayCentral(), draft: !p.announced, crews: crews.results };
 }
 export type PromoPage = NonNullable<Awaited<ReturnType<typeof loadPromoPage>>>;
