@@ -826,3 +826,5 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
   .step-days{grid-column:1;grid-row:2}
   .step-when{grid-column:2/4;grid-row:2}
 }
+/* Watchlist empty state: room between the starter button and the add-an-artist box. */
+.watch-empty{margin-bottom:16px}

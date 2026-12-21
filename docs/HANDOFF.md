@@ -353,3 +353,8 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
 - A show picks its plan on the Timeline tab (`setPlan` in lib/saves/promo.ts, route /promo/[id]/plan). The promo list's "Next step" uses each kit's plan.
 - Contacts starter list trimmed to 22 (Michael's call, 2026-12-21); partner crew suggestions include promoters.
 - Agent picker: deals.js `agentsFor(artist)` returns every agent covering the artist (managers only when there's no agent); with more than one, the fill note offers a button per agent instead of filling one. Starter list sets city '' for THE.TEAM agents and deadAir.
+
+## Polish (branch `polish`)
+
+- Tour radar watchlist empty state: `.watch-empty` adds 16px under the "Add the starter artists" button so it no longer touches the add-an-artist box. Other empty states checked: their buttons already sit on `.mt`.
+- `public/brand/soc-logo-light.svg`: off-white (#F2F2EE) logo for the Cloudflare Access sign-in page. It needs a Bypass rule in Access for `/brand/` to be reachable before sign-in.

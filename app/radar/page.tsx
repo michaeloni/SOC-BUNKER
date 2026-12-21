@@ -237,7 +237,7 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
         <aside className="radar-side">
           <Card title={`Watchlist · ${list.length}`}>
             {list.length === 0 ? (
-              <div>
+              <div className="watch-empty">
                 <p className="faint">No artists yet. Add the acts that fit the SONSOFCRISIS crowd.</p>
                 <form method="post" action="/radar/starter">
                   <button className="btn" type="submit">
