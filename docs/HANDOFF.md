@@ -33,18 +33,15 @@ Done (committed):
   (Tabs, PersonCard, ContactForm, help), `components/parts.tsx` (Card, FlashBanner).
 - Pages: `app/contacts/` Today, `people/`, `covers/`, `new/`, `[id]/`. All 37 Contacts pages
   match v0.7.0 (text, links, classes, form fields) in dev and in the Cloudflare build.
-- Saves stay in Hono (`src/contacts/index.tsx`, now saves only). Bridge route files:
-  `app/contacts/add|starter|export.csv/route.ts`. The add form posts to `/contacts/add`.
+- Saves are Next.js route handlers (`lib/saves/contacts.ts`, wrapped by `act()` in `lib/actions.ts`):
+  `app/contacts/add`, `starter`, `export.csv`, `[id]/save|touch|followup-done|archive`. The add form posts
+  to `/contacts/add` (a POST to `/contacts` would land on the page).
 - The "Saved." message: `takeFlash()` in `lib/session.ts`; `lib/security.ts` clears the cookie.
   FlashBanner and the `#toasts` box use `dangerouslySetInnerHTML` because app.js changes them
   before React starts (otherwise React error #418 and a full redraw).
 - Browser-checked in the Cloudflare build: add, log a touch, save, follow-up done, archive,
   undo, theme switch, ? panel. No overflow at 375/1280/1440. The test contact was removed;
   its 6 change-log lines stay (the log can't be deleted, by design).
-
-Left:
-- Look over the screenshots (phone and desktop, dark and light) for the design pass.
-- Docs: add the Contacts files to CODEBASE.md's code map and the Bible's file tree.
 
 ## Tour radar: what's done and what's left
 
@@ -60,7 +57,7 @@ all work; no console errors; no page overflow at 375/1280/1440, dark and light.
 Notes for the next session:
 - Not re-run in the Cloudflare build (`opennextjs-cloudflare build`), and the cloud container's local
   data was a fresh seed, not Michael's. Do one build-and-look on his machine before pushing to `main`.
-- Existing look, unchanged: at 1280 the date table's box scrolls sideways, so "Send to Deal Desk" and the
+- Fixed 2026-12-21: at 1280 the date table's box scrolled sideways, so "Send to Deal Desk" and the
   last filter tab ("Sent or passed") are partly cut off until scrolled. It was the same in the old version.
   Fixing it changes the look, so mock it up and wait for his "go".
 - Existing, not from this move: the shared "Not here" page logs a React "script tag" console error
@@ -81,7 +78,7 @@ console errors; no overflow at 375/1280/1440, dark and light.
 
 Notes:
 - Not re-run in the Cloudflare build; data was a fresh seed. Do one build-and-look on Michael's machine.
-- Existing, unchanged: the Short name input's `pattern="[a-z0-9-]{2,40}"` is an invalid regex in current
+- Fixed 2026-12-21: the Short name input's `pattern="[a-z0-9-]{2,40}"` is an invalid regex in current
   browsers (they log it and skip the check; the server still checks). Fix is `[a-z0-9\-]{2,40}`; it makes the
   browser check start working, so it's his call.
 
@@ -109,14 +106,13 @@ the real CSP: same pages, same live numbers, preview works, console clean.
 
 Notes for the next session:
 - Needs Michael's real events: compare a real settled show's numbers in this build and in the old one before `main`.
-- Existing bug (also in v0.7.0): deleting a draft fails with a 500 (FOREIGN KEY) once the event has pool-ledger lines
+- Fixed 2026-12-21 (was also in v0.7.0): deleting a draft failed with a 500 (FOREIGN KEY) once the event has pool-ledger lines
   (lock then unlock writes two) or a promo kit row (opening the Promo kit creates one). Fix: delete or detach those rows
   in the same batch, or mark the event cancelled instead. Not changed here (it changes behavior): his call.
 - `preview` re-implements Hono's `csrf()` check (Origin must match Host). Any new Next route that accepts a POST needs it.
 - `FlashBanner` and `#toasts` have `suppressHydrationWarning`: app.js lifts the banner before React finishes, and the
   heavier Deal Desk page made React's dev-only warning show up.
-- Existing, unchanged: tour radar table clipping at 1280, the "Not here" page's console error, the Promo short-name
-  `pattern` regex, the duplicate "Deleted." message (pop-up and banner).
+- Existing, unchanged: the "Not here" page's console error, the duplicate "Deleted." message (pop-up and banner).
 
 ## How each tool moves (pattern from Shows and Contacts)
 
@@ -248,6 +244,15 @@ Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, bu
 `wrangler.jsonc` now has the real D1 database id (`soc-bunker`, created by Michael, still empty: run
 `npm run db:migrate:remote` when setting it up). `preview_database_id` keeps the old placeholder id so local
 development keeps using the existing local copy of his data (local data is stored per id).
+
+## Fixes, 2026-12-21 (branch `fix/open-bugs`)
+
+- Deleting a draft: its promo kit (`promo`, `promo_links`, `promo_checks`) is deleted with it, and its pool ledger
+  lines are kept but unlinked (`event_id` NULL), so pool history and balance don't change (`lib/saves/deals.ts` `remove`).
+- Promo short name: `pattern="[A-Za-z0-9\-]{2,40}"` (capitals allowed because the save lowercases) plus a `title`,
+  so the browser check works.
+- Tour radar: the watchlist and sweep column moves under the table below 1360px wide (was 1100), so the filters and
+  the table fit at laptop width (`public/css/app.css`).
 
 ## Waiting on Michael
 

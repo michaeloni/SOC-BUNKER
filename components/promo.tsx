@@ -84,7 +84,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
                 <span>Short name</span>
                 <span className="affix has-pre">
                   <span className="pre">{base.replace(/^https?:\/\//, '')}</span>
-                  <input className="in" name="slug" defaultValue={slug} pattern="[a-z0-9-]{2,40}" placeholder={defaultSlug(e.date) || 'mar06'} />
+                  <input className="in" name="slug" defaultValue={slug} pattern="[A-Za-z0-9\-]{2,40}" title="Letters, numbers and dashes, 2 to 40 characters" placeholder={defaultSlug(e.date) || 'mar06'} />
                 </span>
               </label>
               <label className="f">
