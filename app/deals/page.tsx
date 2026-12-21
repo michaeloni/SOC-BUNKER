@@ -1,5 +1,5 @@
 // Deal Desk: every event with its pool result, and the pool balance.
-// Data: loadDealList() in lib/data/deals.ts. Saves are still answered by Hono (src/deals).
+// Data: loadDealList() in lib/data/deals.ts. Saves are route files under this tool (lib/saves).
 
 import type { Metadata } from 'next';
 import { Shell } from '../../components/Shell';
@@ -8,7 +8,7 @@ import { frame } from '../../lib/frame';
 import { fmtDate } from '../../lib/format';
 import { pageTitle, takeFlash } from '../../lib/session';
 import { loadDealList } from '../../lib/data/deals';
-import { STATUS_INFO, type Deal } from '../../src/deals/store';
+import { STATUS_INFO, type Deal } from '../../lib/deals/store';
 import * as M from '../../public/js/dealmath.js';
 
 export const dynamic = 'force-dynamic';

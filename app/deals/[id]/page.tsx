@@ -1,6 +1,6 @@
 // One event in the Deal Desk: Offer, Settlement, Pool and backers, Offer letter and Statements.
 // The editor is React markup written out as plain HTML (components/deals/island.tsx) because
-// public/js/deals.js drives it in the browser. Saves are still answered by Hono (src/deals).
+// public/js/deals.js drives it in the browser. Saves are route files under this tool (lib/saves).
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -13,8 +13,8 @@ import { Island } from '../../../components/deals/island';
 import { DealsScript } from '../../../components/deals/DealsScript';
 import { cf, getMode, pageTitle, requireCap, takeFlash } from '../../../lib/session';
 import { loadTrail } from '../../../lib/data/shows';
-import { getDeal } from '../../../src/deals/store';
-import { APP_VERSION } from '../../../src/lib/whats-new';
+import { getDeal } from '../../../lib/deals/store';
+import { APP_VERSION } from '../../../lib/whats-new';
 
 export const dynamic = 'force-dynamic';
 

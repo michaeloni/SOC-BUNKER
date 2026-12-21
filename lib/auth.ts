@@ -3,9 +3,7 @@
 // the People list and stop anyone who isn't on it or has been turned off.
 
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import type { MiddlewareHandler } from 'hono';
-import type { AppEnv, Bindings, Person } from './types';
-import { can, type Capability } from './roles';
+import type { Bindings, Person } from './types';
 import { logChange } from './db';
 
 const jwksCache = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
@@ -41,8 +39,8 @@ export async function signedInEmail(req: Request, env: Bindings): Promise<string
 export type SignIn = { person: Person } | { why: 'signin' | 'notlisted' | 'off' };
 
 /**
- * Who is this request? Checks Access, then the People list. Shared by the Hono pages
- * (requireUser below) and the Next.js pages (lib/session.ts).
+ * Who is this request? Checks Access, then the People list. Shared by the saves
+ * (lib/actions.ts) and the pages (lib/session.ts).
  */
 export async function signIn(req: Request, env: Bindings, waitUntil: (p: Promise<unknown>) => void): Promise<SignIn> {
   const email = await signedInEmail(req, env);
@@ -84,21 +82,4 @@ export async function signIn(req: Request, env: Bindings, waitUntil: (p: Promise
     waitUntil(db.prepare("UPDATE people SET last_seen_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?").bind(person.id).run());
   }
   return { person };
-}
-
-/** Signs the person in, or shows the "not on the list" page. */
-export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
-  const r = await signIn(c.req.raw, c.env, (p) => c.executionCtx.waitUntil(p));
-  if ('why' in r) return c.redirect(`/no-access?why=${r.why}`);
-  c.set('user', r.person);
-  await next();
-};
-
-/** Stops the request unless the person's role has this capability. */
-export function requireCap(cap: Capability): MiddlewareHandler<AppEnv> {
-  return async (c, next) => {
-    const user = c.get('user');
-    if (!user || !can(user.role, cap)) return c.redirect('/no-access?why=role');
-    await next();
-  };
 }

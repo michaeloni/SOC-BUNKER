@@ -4,8 +4,8 @@
 
 import * as M from '../../public/js/dealmath.js';
 import { Fragment, type ReactNode } from 'react';
-import type { Backer, Deal } from '../../src/deals/store';
-import { STATUS_INFO } from '../../src/deals/store';
+import type { Backer, Deal } from '../../lib/deals/store';
+import { STATUS_INFO } from '../../lib/deals/store';
 import { Card } from '../parts';
 import { fmtDate } from '../../lib/format';
 

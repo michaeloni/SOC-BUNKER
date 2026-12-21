@@ -1,6 +1,6 @@
 // Admin · Settings saves. A money or pool setting first goes to the "Confirm this change" page (app/admin/settings/confirm).
 import { flash, type Ctx } from '../actions';
-import { cleanSetting, logStatement, showSetting, type Setting } from '../../src/lib/db';
+import { cleanSetting, logStatement, showSetting, type Setting } from '../db';
 
 
 export const save = async (c: Ctx) => {

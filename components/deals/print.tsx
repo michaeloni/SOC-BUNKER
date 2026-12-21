@@ -3,7 +3,7 @@
 
 import { Fragment, type ReactNode } from 'react';
 import * as M from '../../public/js/dealmath.js';
-import type { Deal } from '../../src/deals/store';
+import type { Deal } from '../../lib/deals/store';
 import { fmtDate } from '../../lib/format';
 
 function Head({ org, kicker, title, sub }: { org: string; kicker: string; title: string; sub: string }) {

@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { Shell } from '../components/Shell';
 import { cf, currentUser, getMode, pageTitle } from '../lib/session';
 import { STAGES, loadBoard, STAGE_INDEX, type Stage } from '../lib/data/shows';
-import { can, ROLE_INFO } from '../src/lib/roles';
+import { can, ROLE_INFO } from '../lib/roles';
 
 export const dynamic = 'force-dynamic';
 

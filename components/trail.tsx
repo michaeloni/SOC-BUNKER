@@ -1,5 +1,4 @@
 // The show trail at the top of Tour radar, Deal Desk and Promo kit pages that belong to a show.
-// The Hono version (showTrail) is gone.
 
 import type { Trail } from '../lib/data/shows';
 

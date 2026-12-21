@@ -1,7 +1,8 @@
 // The one-time message after a save ("Saved."), carried in the `flash` cookie for 60 seconds.
-// Hono sets it (src/lib/page.tsx); Hono pages and Next.js pages (lib/session.ts) read it with this.
+// The saves (lib/actions.ts) set it; the pages (lib/session.ts) read it with this.
 
-import type { Flash } from '../views/parts';
+export type Undo = { action: string; fields?: Record<string, string>; label?: string };
+export type Flash = { kind: 'ok' | 'err'; text: string; field?: string; undo?: Undo } | null;
 
 export function parseFlash(raw: string | undefined): Flash {
   if (!raw) return null;

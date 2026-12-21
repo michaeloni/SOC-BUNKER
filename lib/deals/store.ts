@@ -1,6 +1,6 @@
 // Loading, saving and checking Deal Desk events.
 
-import { allSettings } from '../lib/db';
+import { allSettings } from '../db';
 
 export type Tier = { name: string; qty: number; price: number; vip: boolean; sold: number };
 export type Cost = { name: string; budget: number; actual: number; paid_by: string; receipt: boolean };

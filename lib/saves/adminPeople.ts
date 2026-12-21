@@ -1,8 +1,8 @@
 // Admin · People saves. The page itself is React: app/admin/people (data in lib/data/admin.ts).
 import { flash, type Ctx } from '../actions';
 import { SEATS } from '../data/admin';
-import { INVITABLE_ROLES, MIN_OWNERS, ROLE_INFO, isRole } from '../../src/lib/roles';
-import { activeOwnerCount, logStatement, personById } from '../../src/lib/db';
+import { INVITABLE_ROLES, MIN_OWNERS, ROLE_INFO, isRole } from '../roles';
+import { activeOwnerCount, logStatement, personById } from '../db';
 
 
 export const add = async (c: Ctx) => {

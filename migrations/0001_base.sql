@@ -2,7 +2,7 @@
 -- Migrations only ever add. To change something, write a new numbered file.
 
 -- People who can sign in. One role each.
--- Roles: owner, crew, partner, street_team, backer (see src/lib/roles.ts).
+-- Roles: owner, crew, partner, street_team, backer (see lib/roles.ts).
 CREATE TABLE people (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   email        TEXT    NOT NULL UNIQUE COLLATE NOCASE,

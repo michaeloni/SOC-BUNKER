@@ -1,6 +1,6 @@
-// Pieces shared by the Tour radar pages (app/radar). Same markup as the Hono version had.
+// Pieces shared by the Tour radar pages (app/radar).
 
-import { FLAG_INFO, type FlagKey } from '../src/radar/flags';
+import { FLAG_INFO, type FlagKey } from '../lib/radar/flags';
 
 export const radarHelp = {
   title: 'Tour radar',

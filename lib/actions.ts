@@ -1,4 +1,4 @@
-// How a save (or a download) is answered by Next.js: the same checks, in the same order, that Hono's
+// How a save (or a download) is answered: the same checks, in the same order, that the old Hono app's
 // middleware did, and a small `c` with the few things the save code uses (env, req, redirect, notFound,
 // body, get('user')) so each save's logic reads exactly as it did.
 //
@@ -7,10 +7,10 @@
 // the capability, else /no-access?why=role.
 
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import type { Bindings, Person } from '../src/lib/types';
-import { signIn } from '../src/lib/auth';
-import { can, type Capability } from '../src/lib/roles';
-import type { Undo } from '../src/views/parts';
+import type { Bindings, Person } from './types';
+import { signIn } from './auth';
+import { can, type Capability } from './roles';
+import type { Undo } from './flash';
 
 export type Ctx = {
   env: Bindings;
@@ -33,7 +33,7 @@ export type Ctx = {
 
 const FORMISH = /^\b(application\/x-www-form-urlencoded|multipart\/form-data|text\/(?:plain|ping))\b/i;
 
-/** The same rule as Hono's csrf(): form-like POSTs must be same-origin. */
+/** The same rule as the old Hono csrf(): form-like POSTs must be same-origin. */
 export function sameOriginOk(req: Request): boolean {
   if (/^(GET|HEAD|OPTIONS)$/.test(req.method)) return true;
   if (!FORMISH.test(req.headers.get('content-type') || 'text/plain')) return true;
@@ -48,7 +48,7 @@ type Handler = (c: Ctx) => Response | Promise<Response>;
 
 /**
  * Wraps a save (or download) in the checks above. `ids` names route parts that must be digits
- * (Hono's `:id{[0-9]+}`); anything else is "Not here".
+ * (the old Hono `:id{[0-9]+}`); anything else is "Not here".
  */
 export function act(cap: Capability, handler: Handler, ids: string[] = []) {
   return async (req: Request, { params }: Params): Promise<Response> => {
@@ -95,7 +95,7 @@ export function act(cap: Capability, handler: Handler, ids: string[] = []) {
   };
 }
 
-/** A redirect with a plain relative Location, as Hono sent it. */
+/** A redirect with a plain relative Location, as the old Hono app sent it. */
 function go(location: string, status: number): Response {
   return new Response(null, { status, headers: { Location: location } });
 }

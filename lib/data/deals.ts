@@ -1,8 +1,8 @@
 // Deal Desk: the data behind the event list and the pool ledger. No markup here: app/deals draws it.
-// Offers, settlements and the money rules are in src/deals/store.ts and public/js/dealmath.js,
-// shared with the browser. Saves are still answered by Hono (src/deals).
+// Offers, settlements and the money rules are in lib/deals/store.ts and public/js/dealmath.js,
+// shared with the browser. Saves are route files under this tool (lib/saves).
 
-import { type EventRow } from '../../src/deals/store';
+import { type EventRow } from '../deals/store';
 
 export type LedgerRow = { id: number; at: string; event_id: number | null; label: string; detail: string; amount: number; kind: string; created_by: string; event_name: string | null };
 

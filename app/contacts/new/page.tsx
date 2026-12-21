@@ -1,4 +1,4 @@
-// Contacts › Add a contact. The form posts to /contacts/add (Hono, through app/contacts/add/route.ts).
+// Contacts › Add a contact. The form posts to /contacts/add (route file app/contacts/add/route.ts).
 
 import type { Metadata } from 'next';
 import { Shell } from '../../../components/Shell';

@@ -1,13 +1,11 @@
 // The page frame for Next.js pages: menu, header, ? panel, footer and the pop-up area.
-// A React copy of src/views/layout.tsx (the Hono frame). Both must look the same until the
-// last tool moves; change them together. public/js/app.js drives the menu, the sun/moon
+// public/js/app.js drives the menu, the sun/moon
 // button and the ? panel through the data- attributes here.
-
 import type { ReactNode } from 'react';
-import type { Person } from '../src/lib/types';
-import { can, ROLE_INFO } from '../src/lib/roles';
-import { APP_VERSION } from '../src/lib/whats-new';
-import { initials } from '../src/views/initials';
+import type { Person } from '../lib/types';
+import { can, ROLE_INFO } from '../lib/roles';
+import { APP_VERSION } from '../lib/whats-new';
+import { initials } from '../lib/initials';
 
 export type NavKey = 'home' | 'deal-desk' | 'radar' | 'contacts' | 'promo' | 'help' | 'admin';
 

@@ -1,4 +1,4 @@
-// "Not here": an address with no page, in the app frame like the Hono version.
+// "Not here": an address with no page, drawn in the app frame.
 import { Shell } from '../components/Shell';
 import { cf, currentUser, getMode } from '../lib/session';
 

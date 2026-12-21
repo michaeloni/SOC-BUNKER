@@ -2,8 +2,8 @@
 // a feature isn't done until its help is written. Drawn by app/help/ (list and one guide).
 
 import type { ReactNode } from 'react';
-import { can, ROLE_INFO, ROLES, type Capability, type Role } from '../src/lib/roles';
-import { WHATS_NEW } from '../src/lib/whats-new';
+import { can, ROLE_INFO, ROLES, type Capability, type Role } from '../lib/roles';
+import { WHATS_NEW } from '../lib/whats-new';
 
 export type HelpPage = {
   slug: string; // the address after /help/

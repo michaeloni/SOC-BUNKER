@@ -9,7 +9,7 @@ import { frame } from '../../lib/frame';
 import { pageTitle, takeFlash } from '../../lib/session';
 import { loadPromoList } from '../../lib/data/promo';
 import { fmtDate } from '../../lib/format';
-import { TIMELINE, addDays } from '../../src/promo/content';
+import { TIMELINE, addDays } from '../../lib/promo/content';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,5 +1,5 @@
 // The pool ledger: every dollar in and out of the SOC pool, newest first.
-// Data: loadLedger() in lib/data/deals.ts. Saves are still answered by Hono (src/deals).
+// Data: loadLedger() in lib/data/deals.ts. Saves are route files under this tool (lib/saves).
 
 import type { Metadata } from 'next';
 import { Shell } from '../../../components/Shell';

@@ -1,16 +1,16 @@
 // Promo kit: the data behind the event list and each event's kit. No markup here: app/promo draws it.
-// Saves and QR codes are still answered by Hono (src/promo). Copy, timeline and flyer specs live in
-// src/promo/content.ts (plain data and functions) and are imported as they are.
+// Saves and QR codes are route files under app/promo (lib/saves/promo.ts). Copy, timeline and flyer specs live in
+// lib/promo/content.ts (plain data and functions) and are imported as they are.
 
-import { allSettings } from '../../src/lib/db';
-import { todayCentral } from '../../src/radar/flags';
+import { allSettings } from '../db';
+import { todayCentral } from '../radar/flags';
 import {
   allLinks,
   defaultSlug,
   type Promo,
   type PromoEvent,
   type PromoLink,
-} from '../../src/promo/content';
+} from '../promo/content';
 
 export const TABS = [
   { key: 'show', label: 'Show' },

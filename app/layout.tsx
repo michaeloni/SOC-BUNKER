@@ -1,9 +1,9 @@
 // The document around every Next.js page: <head> (fonts, styles, scripts) and colour mode.
-// Mirrors the <head> of src/views/layout.tsx. The frame inside <body> is components/Shell.tsx.
+// The frame inside <body> is components/Shell.tsx.
 
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { APP_VERSION } from '../src/lib/whats-new';
+import { APP_VERSION } from '../lib/whats-new';
 import { cf, getMode, getNonce } from '../lib/session';
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,7 +1,7 @@
 // Admin · Data saves: the downloads and "Back up now".
 import { flash, type Ctx } from '../actions';
 import { tableNames } from '../data/admin';
-import { logChange } from '../../src/lib/db';
+import { logChange } from '../db';
 import { exportAll, nightlyBackup, toCsv } from '../backup';
 
 

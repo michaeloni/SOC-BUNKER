@@ -1,8 +1,9 @@
-// Small shared pieces for Next.js pages. React copies of src/views/parts.tsx (Card, FlashBanner):
+// Small shared pieces for Next.js pages. Card, FlashBanner and so on:
 // same markup, so app.css and app.js treat them the same.
 
 import type { ReactNode } from 'react';
-import { ago, formatExact, type Flash } from '../src/views/parts';
+import { ago, formatExact } from '../lib/format';
+import type { Flash } from '../lib/flash';
 
 export function Card(p: { title?: string; className?: string; children: ReactNode; action?: ReactNode }) {
   return (
@@ -38,7 +39,7 @@ export function FlashBanner({ flash }: { flash: Flash }) {
   return <div className="flash-slot" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** "3 hours ago" style dates, with the exact time on hover. React copy of When in src/views/parts.tsx. */
+/** "3 hours ago" style dates, with the exact time on hover. */
 export function When({ iso }: { iso: string | null }) {
   if (!iso) return <span className="faint">Never</span>;
   return (

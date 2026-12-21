@@ -12,26 +12,18 @@ Use his git identity for commits: `git -c user.name=michaeloni commit ...`.
 
 ## Where things stand
 
-BUNKER is moving from Hono to Next.js (OpenNext on Cloudflare, same D1 database, same
-Cloudflare Access sign-in). The move happens **one tool at a time** on the branch `nextjs`.
-`main` is the old Hono version and stays the fallback (also tagged `v0.7.0-hono`).
-
-Tools not moved yet keep working: `app/[...path]/route.ts` hands their addresses to the
-old Hono app through `lib/legacy.ts`. A real Next.js page at an address wins over that.
-See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
+BUNKER now runs entirely on Next.js (OpenNext on Cloudflare, same D1 database, same
+Cloudflare Access sign-in) on the branch `nextjs`. **Hono is gone** (cutover done 2026-12-21):
+no `src/`, no bridge, no `hono` package. `main` is still the old Hono version and stays the
+fallback (also tagged `v0.7.0-hono`). Nothing is merged to `main` and no version tag is made
+until Michael says go. See BUNKER_BIBLE.md section 12 and CODEBASE.md "How a request is answered".
 
 | Step | Status |
 |---|---|
-| Next.js foundation + bridge | Done. All 120 pages byte-identical to v0.7.0 |
+| Next.js foundation | Done |
 | Docs (Bible, CODEBASE, INDEX) | Done |
-| Shows (home board, show pages) | Done |
-| Contacts | Built and checked; last design look at screenshots left (see below) |
-| Tour radar | Done (see below) |
-| Promo kit | Done (see below) |
-| Deal Desk | Done in 3 stages (see below). Check the money against his real events before `main` |
-| Admin | Done (see below) |
-| Help | Done (see below) |
-| Delete Hono (saves as Next route handlers, then `src/` and the bridge) | **Next**: plan it first (see below) |
+| Shows, Contacts, Tour radar, Promo kit, Deal Desk, Admin, Help | Done (see below) |
+| Delete Hono (saves as route handlers, `/no-access`, `/healthz`, backups, bridge and `src/` removed) | **Done, 2026-12-21.** Needs Michael's check on Cloudflare with real data |
 
 Autosave gets built during the move (planned, not started).
 
@@ -213,7 +205,7 @@ React text-node splits. The `?` panel links on Deal Desk, Radar, Admin, Contacts
 at 375/1280/1440 dark and light; console clean; also fine in the real Cloudflare build.
 Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, but the browser tab title is just "BUNKER".
 
-## Removing Hono: progress (stages 0 to 5 are built tool by tool; the cutover waits for Michael's Cloudflare check)
+## Removing Hono: done (stages 0 to 5 tool by tool, then the cutover)
 
 - Stage 0 done: `lib/actions.ts` (`act(cap, handler, ids)` runs the save check like Hono's csrf(), sign-in, role check; a small `c`
   with `env`, `req`, `redirect`, `notFound`, `body`, `get('user')`; `flash(c, ...)` sets the same cookie) so each save's logic
@@ -235,21 +227,22 @@ Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, bu
 - Expected differences from the old behaviour: (1) a save for something that doesn't exist redirects (303) to `/not-here`,
   which Next draws as the 404 "Not here" page (was a 404 page at the same address); (2) the money/pool setting confirm step
   (above); (3) a GET on a save address is 405 (it was already 405 for the moved ones).
-- Still to do (the cutover, waits for Michael's Cloudflare check with real data): `/no-access` and `/healthz` as Next, delete
-  `app/[...path]`, `lib/legacy.ts`, `src/index.tsx` (then `scheduled` in `custom-worker.ts` calls `lib/backup.ts`), drop
-  `isNextPage()`, move the leftover non-Hono code from `src/` into `lib/`, remove `hono` and the Hono JSX setting, rewrite the
-  docs that describe the bridge, tidy old comments that say "Hono".
+- Cutover done (Michael's go): `/healthz` (`app/healthz/route.ts`, plain `ok`) and `/no-access` (`app/no-access/route.tsx`, public, bare
+  HTML page; 401, or 403 for a role problem) are Next. Deleted `app/[...path]`, `lib/legacy.ts`, `isNextPage()`, all of `src/`, the
+  `hono` dependency and the Hono JSX setting. The code that was still needed moved to `lib/`: `auth`, `db`, `flash`, `roles`, `types`,
+  `whats-new`, `initials`, `deals/store.ts`, `deals/sample.ts`, `radar/flags.ts`, `promo/content.ts`; `ago`/`formatExact` are in `lib/format.ts`.
+  `custom-worker.ts` `scheduled` calls `nightlyBackup()` in `lib/backup.ts`. `lib/security.ts` puts the nonce CSP and the headers on
+  every response. The letter preview route uses `sameOriginOk` from `lib/actions.ts`.
+- Cutover checks: ~45 addresses old vs new (all tools, Help, Admin, confirm page, `/no-access` reasons, `/healthz`, 404s): same text
+  (only React's "v 0.8.0" text split differs); replays of Contacts 31, Radar 39, Promo 35, Admin 50, Deal Desk 53 (owner and crew)
+  requests: 0 differences in responses and in every table; `tsc` clean; real `opennextjs-cloudflare build` run under `wrangler dev`
+  with an R2 BACKUPS binding (temporary test config, not committed): `/healthz`, `/no-access`, 404, pages OK, CSP nonce, noindex,
+  "Back up now" writes a file, `/__scheduled` writes "Nightly backup saved"; browser flows for Deal Desk, pool, Radar, Promo clean.
+- Still to check, by Michael, on Cloudflare with real data: a real settled Deal Desk show, People, backups to the real R2 bucket,
+  `/no-access` and `/healthz`. Open decision: bump to v0.9.0 with a What's new line, tag, and open a pull request (nothing merged to `main`).
 - Done (Michael's go): the phone dead space. A short page (Confirm page, "Not here") no longer stretches the top bar: the page grid
   is `grid-template-rows:auto 1fr` under 900px (`public/css/app.css`). Checked at 375/600/899/1280, dark and light: top bar 64px on
   every page, menu opens as before, desktop untouched.
-
-## Next: delete Hono (original plan)
-
-Hono still does: every save (Deal Desk, Radar, Contacts, Promo, Admin; about 1,100 lines plus `src/deals/store.ts`), the QR
-codes, the Admin downloads and "Confirm this change" page, `/no-access`, `/healthz`, the "Not here" fallback for unmoved
-addresses, the save check (csrf: Origin must equal Host) and security headers, and `nightlyBackup()` for the Cloudflare timer.
-Plan in stages, tool by tool, each checked against the one before. The Deal Desk saves need the to-the-cent check again.
-Last: `custom-worker.ts` `scheduled`, `lib/legacy.ts`, `app/[...path]`, `src/`, the `hono` dependency.
 
 ## Waiting on Michael
 

@@ -2,7 +2,7 @@
 // and the pool ledger entry. The pages are in app/deals. Owners and crew can use it.
 
 import { flash, type Ctx } from '../actions';
-import { logStatement } from '../../src/lib/db';
+import { logStatement } from '../db';
 import { poolBalance } from '../data/deals';
 import * as M from '../../public/js/dealmath.js';
 import {
@@ -18,8 +18,8 @@ import {
   DEFAULT_COSTS,
   type Deal,
   type EventRow,
-} from '../../src/deals/store';
-import { lucySample } from '../../src/deals/sample';
+} from '../deals/store';
+import { lucySample } from '../deals/sample';
 
 const TOOL = 'deal-desk';
 const VIEWS = ['offer', 'settle', 'backers', 'letter', 'statements'];

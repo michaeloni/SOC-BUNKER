@@ -3,9 +3,9 @@
 
 import qrcode from 'qrcode-generator';
 import { flash, type Ctx } from '../actions';
-import { logStatement } from '../../src/lib/db';
+import { logStatement } from '../db';
 import { freeSlug, linkBase, loadPromo, slugOwner } from '../data/promo';
-import { allLinks, defaultSlug, eventLink, tagify, type Promo, type PromoLink } from '../../src/promo/content';
+import { allLinks, defaultSlug, eventLink, tagify, type Promo, type PromoLink } from '../promo/content';
 
 const TOOL = 'promo';
 const who = (c: Ctx) => c.get('user').email;

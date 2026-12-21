@@ -3,9 +3,9 @@
 // The automatic Ticketmaster/SeatGeek check plugs in later and writes into radar_dates.
 
 import { flash, type Ctx } from '../actions';
-import { logStatement } from '../../src/lib/db';
-import { blankDeal, insertStatement, newDealDefaults } from '../../src/deals/store';
-import { SOURCES, SWEEP_SOURCES, mondayOf, todayCentral, type RadarDate } from '../../src/radar/flags';
+import { logStatement } from '../db';
+import { blankDeal, insertStatement, newDealDefaults } from '../deals/store';
+import { SOURCES, SWEEP_SOURCES, mondayOf, todayCentral, type RadarDate } from '../radar/flags';
 
 const TOOL = 'radar';
 const who = (c: Ctx) => c.get('user').email;

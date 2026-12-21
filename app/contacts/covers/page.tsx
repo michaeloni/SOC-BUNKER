@@ -7,7 +7,7 @@ import { PersonCard, contactsHelp } from '../../../components/contacts';
 import { frame } from '../../../lib/frame';
 import { pageTitle } from '../../../lib/session';
 import { REL_INFO, loadCovers } from '../../../lib/data/contacts';
-import { todayCentral } from '../../../src/radar/flags';
+import { todayCentral } from '../../../lib/radar/flags';
 
 export const dynamic = 'force-dynamic';
 

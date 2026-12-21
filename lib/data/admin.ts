@@ -1,8 +1,8 @@
 // Admin: the data behind the people, settings, change log and data pages. No markup here: app/admin draws it.
 // Saves and downloads are in lib/saves/admin*.ts; the backup is lib/backup.ts.
 
-import type { Person } from '../../src/lib/types';
-import { allSettings } from '../../src/lib/db';
+import type { Person } from '../types';
+import { allSettings } from '../db';
 
 // Cloudflare Access's free plan allows 50 people across every role.
 export const SEATS = 50;

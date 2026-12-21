@@ -1,5 +1,5 @@
 // Contacts › Today: who needs a follow-up, who has gone quiet, and Act now shows with no agent.
-// Data: loadToday() in lib/data/contacts.ts. Saves are still answered by Hono (src/contacts).
+// Data: loadToday() in lib/data/contacts.ts. Saves are route files under this tool (lib/saves).
 
 import type { Metadata } from 'next';
 import { Shell } from '../../components/Shell';
@@ -9,7 +9,7 @@ import { frame } from '../../lib/frame';
 import { pageTitle, takeFlash } from '../../lib/session';
 import { loadToday } from '../../lib/data/contacts';
 import { fmtDate } from '../../lib/format';
-import { todayCentral } from '../../src/radar/flags';
+import { todayCentral } from '../../lib/radar/flags';
 
 export const dynamic = 'force-dynamic';
 

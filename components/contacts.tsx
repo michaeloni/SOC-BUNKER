@@ -1,4 +1,4 @@
-// Pieces shared by the Contacts pages (app/contacts). Same markup as the Hono version had.
+// Pieces shared by the Contacts pages (app/contacts).
 
 import { KINDS, KIND_LABEL, RELS, REL_INFO, dueText, lastTalked, nameInitials, type Contact } from '../lib/data/contacts';
 

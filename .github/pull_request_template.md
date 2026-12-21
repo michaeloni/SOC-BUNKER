@@ -10,6 +10,6 @@
 
 - [ ] `npm run check` passes
 - [ ] Help written: a page in `components/help.tsx` and a ? panel on any new screen
-- [ ] Line added to `src/lib/whats-new.ts` (and version bumped in `package.json`)
+- [ ] Line added to `lib/whats-new.ts` (and version bumped in `package.json`)
 - [ ] Database change? New numbered file in `migrations/`, none edited
 - [ ] Works on a phone and in light mode

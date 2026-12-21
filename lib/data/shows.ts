@@ -1,14 +1,14 @@
 // Shows: the data behind the board, each show's page and the trail in each tool.
 // A show is a Deal Desk event; around it hang its radar date (radar_dates.event_id), its promo
 // kit (promo.event_id) and its people (the agent who covers the artist, street team links,
-// contact notes tagged with the show). No markup here: app/ draws it, and so does the Hono
+// contact notes tagged with the show). No markup here: app/ draws it, and so does the
 // trail (components/trail.tsx).
 
 import { fmtDate } from '../format';
-import { STATUS_INFO, unpack, type EventRow, type Status } from '../../src/deals/store';
+import { STATUS_INFO, unpack, type EventRow, type Status } from '../deals/store';
 import * as M from '../../public/js/dealmath.js';
 import { coverage, loadDates, radarRules } from './radar';
-import { FLAG_INFO, addDays, flagsFor, todayCentral, type FlagKey } from '../../src/radar/flags';
+import { FLAG_INFO, addDays, flagsFor, todayCentral, type FlagKey } from '../radar/flags';
 
 export type Stage = 'spotted' | 'offer' | 'booked' | 'promo' | 'settled';
 export const STAGES: { key: Stage; label: string; empty: string }[] = [

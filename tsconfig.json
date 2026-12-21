@@ -11,8 +11,6 @@
     "types": [
       "./worker-configuration.d.ts"
     ],
-    // Next.js pages use React's JSX. The Hono files in src/ say so at their top
-    // (@jsxImportSource hono/jsx) until they move.
     "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,
@@ -38,7 +36,6 @@
     "next-env.d.ts",
     "app",
     "lib",
-    "src",
     "*.ts",
     "worker-configuration.d.ts",
     ".next/types/**/*.ts",

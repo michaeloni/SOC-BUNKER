@@ -1,4 +1,4 @@
-// Pieces of the Promo kit pages (app/promo). Same markup as the Hono version had.
+// Pieces of the Promo kit pages (app/promo).
 
 import { Card } from './parts';
 import { fmtDate } from '../lib/format';
@@ -14,7 +14,7 @@ import {
   captions,
   defaultSlug,
   eventLink,
-} from '../src/promo/content';
+} from '../lib/promo/content';
 import type { PromoPage, Tab } from '../lib/data/promo';
 
 export const promoListHelp = {

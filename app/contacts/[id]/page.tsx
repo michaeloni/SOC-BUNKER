@@ -1,6 +1,6 @@
 // One contact: log a touch, their timeline, who they cover, and their details.
-// Data: loadContactPage() in lib/data/contacts.ts. Every form here posts to Hono
-// (/contacts/:id/touch, /save, /followup-done, /archive) through the bridge.
+// Data: loadContactPage() in lib/data/contacts.ts. Every form here posts to a route file
+// (/contacts/:id/touch, /save, /followup-done, /archive).
 
 import { Fragment } from 'react';
 import type { Metadata } from 'next';
@@ -12,7 +12,7 @@ import { frame } from '../../../lib/frame';
 import { cf, pageTitle, takeFlash } from '../../../lib/session';
 import { CHANNELS, CHANNEL_LABEL, KIND_LABEL, REL_INFO, dueText, getContact, lastTalked, loadContactPage, nameInitials } from '../../../lib/data/contacts';
 import { fmtDate } from '../../../lib/format';
-import { todayCentral } from '../../../src/radar/flags';
+import { todayCentral } from '../../../lib/radar/flags';
 
 export const dynamic = 'force-dynamic';
 

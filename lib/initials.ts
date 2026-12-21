@@ -1,4 +1,4 @@
-import type { Person } from '../lib/types';
+import type { Person } from './types';
 
 /** Two letters for the round avatar. */
 export function initials(p: Pick<Person, 'name' | 'email'>): string {

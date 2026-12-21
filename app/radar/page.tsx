@@ -1,5 +1,5 @@
 // Tour radar: the board of tour dates with flags, the watchlist and the weekly manual sweep.
-// Data: loadRadarPage() in lib/data/radar.ts. Saves are still answered by Hono (src/radar).
+// Data: loadRadarPage() in lib/data/radar.ts. Saves are route files under this tool (lib/saves).
 
 import type { Metadata } from 'next';
 import { Shell } from '../../components/Shell';
@@ -9,7 +9,7 @@ import { frame } from '../../lib/frame';
 import { pageTitle, takeFlash } from '../../lib/session';
 import { FILTERS, loadRadarPage, type Filter } from '../../lib/data/radar';
 import { fmtDate } from '../../lib/format';
-import { FLAG_INFO, SOURCES, SOURCE_LABEL, SWEEP_SOURCES, weeksOut } from '../../src/radar/flags';
+import { FLAG_INFO, SOURCES, SOURCE_LABEL, SWEEP_SOURCES, weeksOut } from '../../lib/radar/flags';
 
 export const dynamic = 'force-dynamic';
 

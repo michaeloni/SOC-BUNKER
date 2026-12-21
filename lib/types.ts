@@ -17,10 +17,3 @@ export type Person = {
   created_at: string;
   last_seen_at: string | null;
 };
-
-export type Variables = {
-  user: Person;
-  mode: 'dark' | 'light';
-};
-
-export type AppEnv = { Bindings: Bindings; Variables: Variables };

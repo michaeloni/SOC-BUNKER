@@ -1,8 +1,8 @@
 // The whole-database export and the nightly backup. Used by the Admin downloads (lib/saves/admin.ts) and by the
 // Cloudflare timer (custom-worker.ts).
 
-import type { Bindings } from '../src/lib/types';
-import { logChange } from '../src/lib/db';
+import type { Bindings } from './types';
+import { logChange } from './db';
 import { tableNames } from './data/admin';
 
 /** The whole database as one JSON object: { exported_at, tables: { name: rows[] } }. */

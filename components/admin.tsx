@@ -1,8 +1,8 @@
 // Admin pieces shared by the four admin pages: the tab bar and each page's help panel.
-// React copies of AdminTabs (src/views/parts.tsx) and the help blocks in src/admin/*.tsx.
+// AdminTabs and the help blocks for the Admin pages.
 
-import type { Setting } from '../src/lib/db';
-import { MIN_OWNERS } from '../src/lib/roles';
+import type { Setting } from '../lib/db';
+import { MIN_OWNERS } from '../lib/roles';
 import { SEATS } from '../lib/data/admin';
 
 export type AdminTab = 'people' | 'settings' | 'log' | 'data';

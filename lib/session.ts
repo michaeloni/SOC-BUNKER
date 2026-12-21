@@ -5,11 +5,11 @@ import { cache } from 'react';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import type { Bindings, Person } from '../src/lib/types';
-import { signIn } from '../src/lib/auth';
-import { can, type Capability } from '../src/lib/roles';
-import { parseFlash } from '../src/lib/flash';
-import type { Flash } from '../src/views/parts';
+import type { Bindings, Person } from './types';
+import { signIn } from './auth';
+import { can, type Capability } from './roles';
+import { parseFlash } from './flash';
+import type { Flash } from './flash';
 
 /** Cloudflare's bindings (DB, settings) and the request's context. */
 export const cf = cache(async () => {
@@ -53,7 +53,7 @@ export async function getNonce(): Promise<string | undefined> {
 }
 
 /**
- * The one-time message after a save, set by the Hono saves. A page can't delete a cookie, so
+ * The one-time message after a save, set by the saves. A page can't delete a cookie, so
  * lib/security.ts clears it on the way out (not under `npm run dev`, where it lingers 60 seconds).
  */
 export async function takeFlash(): Promise<Flash> {

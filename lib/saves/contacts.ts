@@ -2,9 +2,9 @@
 // starter list. The pages are in app/contacts (data in lib/data/contacts.ts); the route files there call these. It only records conversations. It never sends anything to anyone.
 
 import { flash, type Ctx } from '../actions';
-import { logStatement } from '../../src/lib/db';
+import { logStatement } from '../db';
 import { fmtDate } from '../format';
-import { addDays, todayCentral } from '../../src/radar/flags';
+import { addDays, todayCentral } from '../radar/flags';
 import { CHANNELS, CHANNEL_LABEL, getContact as findContact, readContact, str, validDate, type Channel, type Contact, type Kind, type Rel } from '../data/contacts';
 
 const TOOL = 'contacts';

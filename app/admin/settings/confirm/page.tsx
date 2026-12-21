@@ -8,7 +8,7 @@ import { Card } from '../../../../components/parts';
 import { AdminTabs, settingsHelp } from '../../../../components/admin';
 import { frame } from '../../../../lib/frame';
 import { pageTitle } from '../../../../lib/session';
-import { cleanSetting, showSetting, type Setting } from '../../../../src/lib/db';
+import { cleanSetting, showSetting, type Setting } from '../../../../lib/db';
 
 export const dynamic = 'force-dynamic';
 

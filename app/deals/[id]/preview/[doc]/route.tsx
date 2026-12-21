@@ -3,16 +3,15 @@
 
 import { LetterDoc, StatementsDoc, letterEmail } from '../../../../../components/deals/print';
 import { html } from '../../../../../components/deals/island';
+import { sameOriginOk } from '../../../../../lib/actions';
 import { cf, requireCap } from '../../../../../lib/session';
-import { applyForm, getDeal } from '../../../../../src/deals/store';
+import { applyForm, getDeal } from '../../../../../lib/deals/store';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string; doc: string }> }) {
-  // Like every save, it must come from the app's own pages (Hono's csrf() check does this for the other saves).
-  const origin = req.headers.get('origin');
-  const host = req.headers.get('host') ?? new URL(req.url).host;
-  if (!origin || new URL(origin).host !== host) return new Response('Forbidden', { status: 403 });
+  // Like every save, it must come from the app's own pages.
+  if (!sameOriginOk(req)) return new Response('Forbidden', { status: 403 });
 
   await requireCap('tools');
   const { id, doc } = await params;

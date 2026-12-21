@@ -1,5 +1,5 @@
 // One tour date: where it stands, its flags and who covers the artist, plus the edit form.
-// Data: loadDatePage() in lib/data/radar.ts. Saves are still answered by Hono (src/radar).
+// Data: loadDatePage() in lib/data/radar.ts. Saves are route files under this tool (lib/saves).
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -11,7 +11,7 @@ import { cf, getMode, pageTitle, requireCap, takeFlash } from '../../../../lib/s
 import { loadDatePage } from '../../../../lib/data/radar';
 import { loadTrail } from '../../../../lib/data/shows';
 import { fmtDate } from '../../../../lib/format';
-import { FLAG_INFO, SOURCES, SOURCE_LABEL } from '../../../../src/radar/flags';
+import { FLAG_INFO, SOURCES, SOURCE_LABEL } from '../../../../lib/radar/flags';
 
 export const dynamic = 'force-dynamic';
 

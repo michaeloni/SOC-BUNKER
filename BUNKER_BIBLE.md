@@ -38,7 +38,6 @@ Michael and Josh (owners) and trusted crew today. Partners, street team and back
 | **Cloudflare Workers** | n/a | Hosting, $0 on the free plan |
 | **Cloudflare D1** | n/a | The database (SQLite). Binding name `DB` |
 | **Cloudflare Access** | n/a | The login wall (Google or emailed code) |
-| **Hono** | 5 | The tools that haven't moved to Next.js yet (section 12) |
 | `jose` | 6 | Checks the Cloudflare Access sign-in token |
 | `qrcode-generator` | 2 | QR codes in the Promo kit |
 | Idiomorph | 0.8 | Updates only the changed part of a page after a save (`public/js/vendor/`) |
@@ -71,7 +70,7 @@ Plain settings live in `wrangler.jsonc` under `vars`. Secrets live in Cloudflare
 | `DB` | binding | The D1 database |
 | `BACKUPS` | binding, not on yet | R2 bucket for nightly backups |
 
-Only `lib/session.ts`, `lib/legacy.ts` and `src/lib/` read these. New code reads them through one module (section 8, "One door to Cloudflare").
+Only `lib/session.ts`, `lib/auth.ts`, `lib/actions.ts` and the data modules read these. New code reads them through one module (section 8, "One door to Cloudflare").
 
 ---
 
@@ -124,24 +123,23 @@ SOC-BUNKER/
 │   ├── layout.tsx            <head>, fonts, scripts, colour mode
 │   ├── page.tsx              "/" the Shows board
 │   ├── shows/[id]/page.tsx   one show's page
-│   ├── contacts/             Contacts pages (saves are route files into Hono)
-│   ├── radar/                Tour radar: board, date page, digest (saves are route files into Hono)
-│   ├── deals/                Deal Desk: list, pool ledger, editor, letter preview (saves are route files into Hono)
-│   ├── promo/                Promo kit: event list and the 7-tab kit (saves and QR are route files into Hono)
+│   ├── contacts/             Contacts pages and saves (route files)
+│   ├── radar/                Tour radar: board, date page, digest, saves
+│   ├── deals/                Deal Desk: list, pool ledger, editor, letter preview, saves
+│   ├── promo/                Promo kit: event list and the 7-tab kit, saves, QR codes
 │   ├── help/                 Help center and its guides (the guides are in components/help.tsx)
-│   ├── admin/                Admin: people, settings, change log, data (saves and downloads are route files into Hono)
-│   └── [...path]/route.ts    every address not moved yet, answered by Hono
+│   ├── admin/                Admin: people, settings, change log, data, saves, downloads
+│   ├── no-access/route.tsx   the public "no access" page (401, or 403 for a role)
+│   └── healthz/route.ts      plain `ok` for uptime checks
 ├── components/               Shell.tsx (page frame), parts.tsx, contacts.tsx, radar.tsx, promo.tsx, trail.tsx, admin.tsx, help.tsx, deals/ (editor, letter, statements)
-├── lib/                      Shared code for the Next.js side
+├── lib/                      Shared code
 │   ├── session.ts            sign-in, bindings, colour mode for pages
-│   ├── security.ts           security headers for Next.js pages
+│   ├── actions.ts            how saves and downloads are answered (`act`): same-origin check, sign-in, role, ids
+│   ├── saves/                one file per tool: the save handlers
+│   ├── security.ts           security headers + CSP nonce on every response
+│   ├── auth.ts, roles.ts, db.ts, flash.ts, types.ts, whats-new.ts, backup.ts, format.ts, initials.ts
 │   ├── data/                 shows.ts, contacts.ts, radar.ts, promo.ts, deals.ts, admin.ts (queries and labels, no markup)
-│   └── legacy.ts             the bridge into the Hono app
-├── src/                      The Hono app (each tool moves out of here, one by one)
-│   ├── index.tsx             Hono routes and security headers
-│   ├── lib/                  auth, roles, db helpers, page helpers, What's new
-│   ├── views/                the page frame (menu, header) and shared parts
-│   ├── shows/ deals/ radar/ contacts/ promo/ admin/ help/
+│   └── deals/, radar/, promo/   store.ts and sample.ts, flags.ts, content.ts (money logic, flag rules, promo copy)
 ├── public/                   CSS, browser scripts, logo, robots.txt
 │   ├── css/app.css
 │   └── js/app.js, deals.js, dealmath.js, vendor/idiomorph.js
@@ -164,7 +162,7 @@ Dark is the default; light is one tap away (the sun or moon button by your name)
 Headings in Archivo (wide, heavy), body in Geist at 14 px. Sizes are set once in `app.css`; don't set font sizes on single pages.
 
 ### Patterns
-- **Card:** `Card` in `src/views/parts.tsx`. Rounded panel with a small title.
+- **Card:** `Card` in `components/parts.tsx`. Rounded panel with a small title.
 - **Pill:** `span.pill` plus `p-ok`, `p-info`, `p-warn`, `p-out`. Status only, never as a button.
 - **Tabs:** `.seg` row; on phones it scrolls so the current tab stays in view.
 - **Toasts:** messages pop up at the bottom (`#toasts`), never browser alerts.
@@ -179,13 +177,13 @@ Check at phone (375), laptop (1280) and wide (1440), in dark and light: text wra
 ## 8. KEY PATTERNS
 
 ### One door to the database
-Pages never write SQL inline in their markup. Each tool keeps its queries in one place (`src/deals/store.ts`, the top of each tool's file today; `lib/data/` as tools move). This is what makes a later move to Postgres a driver swap (section 13).
+Pages never write SQL inline in their markup. Each tool keeps its queries in one place (`lib/data/<tool>.ts` for reading, `lib/saves/<tool>.ts` for saving, `lib/deals/store.ts` for the Deal Desk event). This is what makes a later move to Postgres a driver swap (section 13).
 
 ### One door to Cloudflare
-Only `lib/session.ts`, the bridge (`lib/legacy.ts`) and the data and auth modules touch Cloudflare bindings. Pages get what they need from those modules.
+Only `lib/session.ts`, `lib/actions.ts` and the data and auth modules touch Cloudflare bindings. Pages get what they need from those modules.
 
 ### Sign-in and roles
-`src/lib/auth.ts` checks the Cloudflare Access token, then the `people` table. `src/lib/roles.ts` says what each role can do (`can(user, 'tools')`). Every page and every save checks; hiding a button is never the only check.
+`lib/auth.ts` checks the Cloudflare Access token, then the `people` table. `lib/roles.ts` says what each role can do (`can(user, 'tools')`). Every page and every save checks; hiding a button is never the only check.
 
 | Role | Can |
 |---|---|
@@ -197,7 +195,7 @@ Only `lib/session.ts`, the bridge (`lib/legacy.ts`) and the data and auth module
 A save sends the form in the background, then updates only what changed (Idiomorph). A toast says what happened. If the page has unsaved changes and you try to leave, it asks first. With JavaScript off, forms still work with full page loads.
 
 ### Every change is logged
-Every save writes a `change_log` row: who, which tool, what, old and new values. `diffSummary` in `src/deals/store.ts` writes the plain-language summary.
+Every save writes a `change_log` row: who, which tool, what, old and new values. `diffSummary` in `lib/deals/store.ts` writes the plain-language summary.
 
 ### Frozen money
 Locking an offer copies its numbers into `locked_json`; settling copies the final numbers into `settled_json`. Statements and the Shows page read the frozen copy, so changing the tax rate later never rewrites a settled show.
@@ -211,13 +209,13 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 
 | Tool | Address | For | Where the code is |
 |---|---|---|---|
-| Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `app/page.tsx`, `app/shows/`, `lib/data/shows.ts` (Next.js) |
-| Deal Desk | `/deals`, `/deals/:id` | Offers, tickets, costs, backers, settlement, offer letter, statements, the pool | `app/deals/`, `components/deals/`, `lib/data/deals.ts` (Next.js); saves and the maths in `src/deals/` (`store.ts`) and `public/js/dealmath.js` |
-| Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `app/radar/`, `lib/data/radar.ts` (Next.js); saves in `src/radar/`, flag rules in `src/radar/flags.ts` |
-| Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `app/contacts/`, `lib/data/contacts.ts` (Next.js); saves in `src/contacts/` |
-| Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline, street team, budget | `app/promo/`, `lib/data/promo.ts` (Next.js); saves and QR codes in `src/promo/`, copy and timeline in `src/promo/content.ts` |
-| Help | `/help` | A guide per tool and What's new | `app/help/`, `components/help.tsx` (Next.js); `src/lib/whats-new.ts` |
-| Admin | `/admin` | People, settings, change log, data and backups | `app/admin/`, `components/admin.tsx`, `lib/data/admin.ts` (Next.js); saves, downloads, the confirm page and the nightly backup in `src/admin/` |
+| Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `app/page.tsx`, `app/shows/`, `lib/data/shows.ts`  |
+| Deal Desk | `/deals`, `/deals/:id` | Offers, tickets, costs, backers, settlement, offer letter, statements, the pool | `app/deals/`, `components/deals/`, `lib/data/deals.ts` ; saves in `lib/saves/deals.ts`, `lib/deals/store.ts` and the maths in `public/js/dealmath.js` |
+| Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `app/radar/`, `lib/data/radar.ts` `lib/saves/radar.ts`, flag rules in `lib/radar/flags.ts` |
+| Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `app/contacts/`, `lib/data/contacts.ts` `lib/saves/contacts.ts` |
+| Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline, street team, budget | `app/promo/`, `lib/data/promo.ts` `lib/saves/promo.ts` (saves, QR codes); copy and timeline in `lib/promo/content.ts` |
+| Help | `/help` | A guide per tool and What's new | `app/help/`, `components/help.tsx` `lib/whats-new.ts` |
+| Admin | `/admin` | People, settings, change log, data and backups | `app/admin/`, `components/admin.tsx`, `lib/data/admin.ts` `lib/saves/admin*.ts` (saves, downloads), `lib/backup.ts` (nightly backup), confirm page at `app/admin/settings/confirm` |
 
 Every screen has a **?** button that opens its help page. When a screen changes, its help page and What's new change in the same commit.
 
@@ -249,29 +247,25 @@ Every status change and its ledger entry is written to `change_log`; reversals a
 
 ---
 
-## 12. THE MOVE TO NEXT.JS (started 2026-12-20, branch `nextjs`)
+## 12. THE MOVE TO NEXT.JS (2026-12-20 to 2026-12-21, branch `nextjs`)
 
-BUNKER was built with Hono. It moves to Next.js one tool at a time, and works fully at every step:
+BUNKER was built with Hono. It moved to Next.js one tool at a time, and worked fully at every step. **Hono is now gone**: no `src/` folder, no bridge, no `hono` package. The old version is still on `main` and tagged `v0.7.0-hono`; going back is one deploy of that tag, with nothing lost (no table or field changed).
 
-- `app/[...path]/route.ts` and `app/route.ts` hand any address without a Next.js page to the Hono app through `lib/legacy.ts`. Hono answers exactly as before, so nothing changes for anyone.
-- When a tool moves, its pages are added under `app/`. Next.js picks a real page over the catch-all, so Hono simply stops seeing those addresses. Its folder in `src/` is then deleted.
-- No table or field changes during the move. The old version is tagged `v0.7.0-hono`; going back is one deploy of that tag, with nothing lost.
-- Each step is checked by `compare.mjs`-style runs: every page from the old and new versions side by side, plus the design pass.
+- Each step was checked by running the same requests against the old and new versions, each on its own copy of the database: pages word for word; for saves, statuses, redirects, message cookies, file bytes and every table. Deal Desk money was checked to the cent.
+- Known differences from the old version: a save for something that doesn't exist redirects (303) to `/not-here` (the 404 "Not here" page); the money/pool setting confirm step is a page at `/admin/settings/confirm`; a GET on a save address is 405; the security headers are on every response.
 
 | Step | Status |
 |---|---|
-| 1. Foundation: Next.js on Cloudflare with the bridge | Done 2026-12-20. All 120 pages identical to v0.7.0 |
-| 2. Docs: this Bible, CODEBASE.md, docs/INDEX.md | Done 2026-12-20 |
-| 3. Shows | Done 2026-12-20. Board and show pages match v0.7.0 word for word and link for link |
-| 4. Contacts | Done 2026-12-20 (pages; saves still Hono) |
-| 5. Tour radar | Done 2026-12-21 (pages; saves still Hono) |
-| 6. Promo kit | Done 2026-12-21 (pages; saves and QR still Hono) |
-| 7. Deal Desk (checked to the cent) | Done 2026-12-21 (list, pool, editor, preview; saves still Hono) |
-| 8. Admin | Done 2026-12-21 (four pages; saves, downloads and the confirm page still Hono) |
-| 9. Help (shared by every tool's ? panel, so it moves last) | Done 2026-12-21 |
-| 10. Remove Hono (saves become Next.js route handlers, then `src/` and the bridge go) | |
-
-Autosave is built once, into the Next.js version.
+| 1. Foundation: Next.js on Cloudflare with a bridge | Done 2026-12-20 |
+| 2. Docs | Done 2026-12-20 |
+| 3. Shows | Done 2026-12-20 |
+| 4. Contacts | Done 2026-12-20 (saves 2026-12-21) |
+| 5. Tour radar | Done 2026-12-21 |
+| 6. Promo kit | Done 2026-12-21 |
+| 7. Deal Desk (checked to the cent) | Done 2026-12-21 |
+| 8. Admin | Done 2026-12-21 |
+| 9. Help | Done 2026-12-21 |
+| 10. Remove Hono (saves as route files, `/no-access`, `/healthz`, backups, bridge and `src/` deleted) | Done 2026-12-21. Waiting for Michael's check on Cloudflare with real data |
 
 ---
 
@@ -281,7 +275,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 
 1. **Data:** Admin → Data → Download JSON, or `npx wrangler d1 export soc-bunker --remote --output=bunker.sql`. Turn the migrations into Postgres ones (mostly `INTEGER PRIMARY KEY AUTOINCREMENT` → `serial`, text dates stay text) and load the data.
 2. **Database code:** swap the D1 calls in the data layer for a Postgres client. Pages don't change.
-3. **Sign-in:** replace the Cloudflare Access check in `src/lib/auth.ts` with Auth.js or Clerk. Roles stay in the `people` table.
+3. **Sign-in:** replace the Cloudflare Access check in `lib/auth.ts` with Auth.js or Clerk. Roles stay in the `people` table.
 4. **Timers:** the nightly backup becomes a Vercel Cron call to a route.
 5. **Config:** `wrangler.jsonc` vars become the host's environment variables.
 6. **Security headers:** move `withSecurity()` from `custom-worker.ts` into Next.js's `proxy.ts` (`lib/security.ts` already has the rules).
@@ -294,7 +288,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 |---|---|---|
 | 2026-12-20 | Move to Next.js (OpenNext on Cloudflare) rather than React Router | Matches the main SOC site; Cloudflare support via OpenNext is enough for a small internal tool |
 | 2026-12-20 | Security headers for Next.js pages live in `custom-worker.ts`, not `proxy.ts` | OpenNext's support for Node.js proxy is experimental; move it to `proxy.ts` on another host |
-| 2026-12-20 | Move tool by tool behind a bridge, not a rewrite | The app keeps working at every step; old code is reused; fewer mistakes |
+| 2026-12-20 | Move tool by tool behind a bridge, not a rewrite (the bridge is now removed) | The app keeps working at every step; old code is reused; fewer mistakes |
 | 2026-12-20 | Shows board becomes the home page | The tools didn't show how they relate; a show ties them together |
 | 2026-12-20 | Offer letter and Statements are Deal Desk tabs | They broke the flow as separate pages |
 | 2026-12 | In-app toasts and confirm box instead of browser alerts | Browser alerts look broken and block the page |

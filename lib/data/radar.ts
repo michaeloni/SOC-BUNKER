@@ -1,8 +1,8 @@
 // Tour radar: the data behind the board, a date's page and the Monday digest.
-// No markup here: app/radar draws it. Saves are still answered by Hono (src/radar).
-// The flag rules live in src/radar/flags.ts so the board, the digest and the help agree.
+// No markup here: app/radar draws it. Saves are route files under this tool (lib/saves).
+// The flag rules live in lib/radar/flags.ts so the board, the digest and the help agree.
 
-import { allSettings } from '../../src/lib/db';
+import { allSettings } from '../db';
 import { fmtDate } from '../format';
 import {
   SWEEP_SOURCES,
@@ -14,7 +14,7 @@ import {
   type RadarArtist,
   type RadarDate,
   type Rules,
-} from '../../src/radar/flags';
+} from '../radar/flags';
 
 export type Filter = 'all' | 'act' | 'coming' | 'late' | 'texas' | 'sxsw' | 'changed' | 'done';
 export const FILTERS: { key: Filter; label: string }[] = [

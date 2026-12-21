@@ -146,24 +146,23 @@ Send them this repo and this handbook. They'll need:
 - Membership of the Cloudflare account (Manage Account → Members), with Workers and D1 access.
 - The README's "Run it on your computer" section to get going. No secret values are needed to run it locally.
 
-It's a Next.js app on a Cloudflare Worker (through OpenNext), using TypeScript and SQLite (D1). Some tools are still
-Hono pages behind a bridge while they move over. Nothing about it is specific to Claude. The Bible, section 13, explains
+It's a Next.js app on a Cloudflare Worker (through OpenNext), using TypeScript and SQLite (D1). Nothing about it is specific to Claude. The Bible, section 13, explains
 moving it to another host such as Vercel.
 
 ## 11. Where things are in the code
 
 - `wrangler.jsonc`: Cloudflare settings, the app's name and address.
-- `app/`: Next.js pages. `app/[...path]/route.ts` and `lib/legacy.ts` hand any page not moved yet to the Hono app.
-- `custom-worker.ts`: the Cloudflare entry point (the app plus the nightly timer).
-- `src/index.tsx`: the Hono app's routes and security headers.
-- `src/lib/auth.ts`: sign-in checks. `src/lib/roles.ts`: who can do what.
-- `src/admin/`: the admin screens. `components/help.tsx`: help pages.
+- `app/`: the pages, and the route files that answer saves, downloads and QR codes (`route.ts`).
+- `lib/saves/`: what each save does. `lib/actions.ts`: the checks every save goes through.
+- `custom-worker.ts`: the Cloudflare entry point (the app, security headers, and the nightly backup timer).
+- `lib/auth.ts`: sign-in checks. `lib/roles.ts`: who can do what.
+- `components/admin.tsx`, `components/help.tsx`: admin and help screens.
 - `app/page.tsx` and `app/shows/`: the Shows board (home page) and each show's page; their data is
-  `lib/data/shows.ts`. `src/shows/` has the "Shows › show › tool" trail at the top of the Deal Desk, Promo kit and
+  `lib/data/shows.ts`. `components/trail.tsx` is the "Shows › show › tool" trail at the top of the Deal Desk, Promo kit and
   radar dates. A show is a Deal Desk event; the radar date and promo kit point at it.
-- `src/deals/`, `src/radar/`, `src/contacts/`, `src/promo/`: one folder per tool. Tour radar's flag rules are in
-  `src/radar/flags.ts`; the promo timeline, captions and flyer specs are in `src/promo/content.ts`.
+- `lib/data/`: reading for each tool; `lib/deals/store.ts`: the Deal Desk event and its money rules. Tour radar's flag
+  rules are in `lib/radar/flags.ts`; the promo timeline, captions and flyer specs are in `lib/promo/content.ts`.
 - `public/js/app.js`: saving in place, pop-ups, the confirm box, copy buttons. `public/js/vendor/idiomorph.js` is the
   small open-source library that updates only the changed part of a page.
 - `migrations/`: the database's shape, one numbered file per change.
-- `src/lib/whats-new.ts`: the What's new list shown in Help.
+- `lib/whats-new.ts`: the What's new list shown in Help.

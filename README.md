@@ -19,7 +19,7 @@ a bad update, and handing the app to a developer. Nothing here depends on Claude
 - Admin phase 1: People (owners and crew), Settings (the shared numbers), Change log, and downloads (JSON and CSV).
 - Deal Desk at `/deals`: offers with live break-even and health checks, settlements, backer deals, offer letter,
   statements and the pool ledger. Math lives in one file, `public/js/dealmath.js`, used by server and browser.
-- Tour radar at `/radar`: watchlist, tour dates with flags (rules in `src/radar/flags.ts`), Send to Deal Desk, the weekly
+- Tour radar at `/radar`: watchlist, tour dates with flags (rules in `lib/radar/flags.ts`), Send to Deal Desk, the weekly
   manual sweep and a Monday digest to copy. Dates are added by hand for now; the Ticketmaster/SeatGeek check and the
   digest email need API keys and an email sender (see Help → Tour radar → The automatic check).
 - Contacts at `/contacts`: Today screen (follow-ups, gone quiet, shows with no agent), People cards/table, contact pages
@@ -34,10 +34,10 @@ Coming next: link tracking and analytics (the site reading `?from=` tags), then 
 
 | Part | What | Where |
 | --- | --- | --- |
-| Server | [Next.js](https://nextjs.org) on a Cloudflare Worker through [OpenNext](https://opennext.js.org/cloudflare). Tools not moved yet are [Hono](https://hono.dev) pages answered through a bridge | `app/`, `lib/`, `src/` |
+| Server | [Next.js](https://nextjs.org) on a Cloudflare Worker through [OpenNext](https://opennext.js.org/cloudflare) | `app/`, `lib/` |
 | Database | Cloudflare D1 (SQLite). Every change to its shape is a numbered file | `migrations/` |
-| Sign-in | Cloudflare Access in front; the app verifies Access's signed token | `src/lib/auth.ts` |
-| Roles | Owner, Crew, Partner, Street team, Backer | `src/lib/roles.ts` |
+| Sign-in | Cloudflare Access in front; the app verifies Access's signed token | `lib/auth.ts` |
+| Roles | Owner, Crew, Partner, Street team, Backer | `lib/roles.ts` |
 | Look | One CSS file following the approved style sheet; no build step | `public/css/app.css` |
 | Help | Help pages, one entry per feature | `components/help.tsx` |
 | Settings | App name, address and Access details | `wrangler.jsonc` → `vars` |
@@ -67,7 +67,7 @@ Before opening a pull request, run `npm run check` (type check).
 1. Make a branch, change things, and open a pull request.
 2. Cloudflare builds a preview address for the branch so you can click through it.
 3. An owner approves the pull request and merges it. Merging puts it live.
-4. Add a line to `src/lib/whats-new.ts` and bump the version in `package.json` and there.
+4. Add a line to `lib/whats-new.ts` and bump the version in `package.json` and there.
 5. If the feature is new, add its help page in `components/help.tsx` and a ? panel on its screen. A feature isn't done until
    its help is written.
 

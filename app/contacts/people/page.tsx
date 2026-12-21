@@ -8,7 +8,7 @@ import { frame } from '../../../lib/frame';
 import { pageTitle, takeFlash } from '../../../lib/session';
 import { KINDS, KIND_LABEL, REL_INFO, loadPeople, peopleQuery } from '../../../lib/data/contacts';
 import { fmtDate } from '../../../lib/format';
-import { todayCentral } from '../../../src/radar/flags';
+import { todayCentral } from '../../../lib/radar/flags';
 
 export const dynamic = 'force-dynamic';
 

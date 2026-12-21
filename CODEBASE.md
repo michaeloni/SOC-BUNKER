@@ -1,12 +1,12 @@
 # BUNKER — Codebase Documentation
 
-> **Status (written 2026-12-20, v0.8.0).** BUNKER is moving from Hono to Next.js one tool at a time (branch `nextjs`). Until a tool moves, its pages are still the Hono code in `src/`, answered through the bridge in `lib/legacy.ts`. The "Code map" below says which side each part lives on. The plain-language reference is [BUNKER_BIBLE.md](BUNKER_BIBLE.md); running the app is [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md); the entry point for all docs is [docs/INDEX.md](docs/INDEX.md).
+> **Status (2026-12-21, v0.8.0).** BUNKER now runs entirely on Next.js on Cloudflare (branch `nextjs`; `main` is still the old Hono version until Michael says go). Hono is gone: there is no `src/` folder and no bridge. The plain-language reference is [BUNKER_BIBLE.md](BUNKER_BIBLE.md); running the app is [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md); the entry point for all docs is [docs/INDEX.md](docs/INDEX.md).
 
 ---
 
 ## Code map (current)
 
-Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare Workers through `@opennextjs/cloudflare` 1.21.2; Cloudflare D1 (SQLite) and Cloudflare Access. Hono 5 serves the tools not moved yet. Next.js changes often: read `node_modules/next/dist/docs/` before writing Next.js code (`AGENTS.md` says the same).
+Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare Workers through `@opennextjs/cloudflare` 1.21.2; Cloudflare D1 (SQLite) and Cloudflare Access. Next.js changes often: read `node_modules/next/dist/docs/` before writing Next.js code (`AGENTS.md` says the same).
 
 ### `app/` (Next.js routes)
 
@@ -20,37 +20,28 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Deal Desk | `deals/page.tsx` (list), `deals/pool/page.tsx` (ledger), `deals/[id]/page.tsx` (editor, 5 views by `?view=`); route files `deals/new`, `deals/sample`, `deals/pool/entry`, `deals/[id]/{save,lock,unlock,settle,reopen,sent,delete}` (POST to Hono), `deals/[id]/{letter,statement}` (old redirects, GET to Hono) and `deals/[id]/preview/[doc]/route.tsx` (POST, Next: the letter/statements drawn from the unsaved form) | Data from `lib/data/deals.ts` and `src/deals/store.ts`; markup in `components/deals/`. The editor is written out as plain HTML (see below) |
 | Admin | `admin/people/page.tsx`, `settings/page.tsx`, `log/page.tsx`, `data/page.tsx` (all need the `admin` capability); route files `admin/route.ts` (`/admin` redirect, GET), `people/add`, `people/[id]`, `people/[id]/[state]`, `settings/[key]`, `data/backup` (POST to Hono), `data/export.json`, `data/[file]` (CSV, GET to Hono) | Data from `lib/data/admin.ts`, tab bar, help panels and settings fields in `components/admin.tsx`. Money and pool settings post as a normal page load (`data-full`) so their confirm page shows |
 | Help | `help/page.tsx` (the Help center), `help/[...slug]/page.tsx` (one guide; slugs have slashes, so a catch-all) | Guides live in `components/help.tsx` (`HELP`, `visibleHelp(role)`): one per tool, each with the capability it needs. An unknown guide or one your role can't see is "Not here" |
-| Bridge | `[...path]/route.ts` | Every address without a Next.js page goes to Hono through `lib/legacy.ts`. A real page at an address wins over `[...path]` |
 
 ### `lib/` (shared Next.js code)
 
 - `session.ts` — the one door to Cloudflare and sign-in for pages: `cf()` (bindings), `currentUser()`, `requireCap()`, `getMode()`, `pageTitle()`, `getNonce()`.
-- `security.ts` — the security headers and per-request script nonce for Next.js pages; `isNextPage()` lists the addresses Next.js draws (add each tool's as it moves). Applied by `custom-worker.ts`.
+- `security.ts` — the security headers and per-request script nonce (CSP) on every response. Applied by `custom-worker.ts`; it also clears the one-time message cookie on page loads.
 - `data/shows.ts` — Shows data: `SHOW_SQL`, `stageOf()`, `loadBoard()`, `loadShowPage()` (every word on the show page, worked out once), `getShow()`, `shortDate()`.
 - `data/contacts.ts` — Contacts data: types, labels, queries, `readContact()`.
-- `data/radar.ts` — Tour radar data: `radarRules()`, `loadDates()`, `coverage()` (artist name → agent, used by Shows and Contacts too), the filters and `matches()`, `loadRadarPage()`, `loadDatePage()`, and the digest (`digestDay()`, `digestText()`, `loadDigest()`). Flag rules stay in `src/radar/flags.ts`.
-- `data/deals.ts` — Deal Desk list and pool ledger: `poolBalance()`, `loadDealList()`, `loadLedger()`. One event's data is `getDeal()` in `src/deals/store.ts`; the maths is `public/js/dealmath.js` (shared with the browser).
+- `data/radar.ts` — Tour radar data: `radarRules()`, `loadDates()`, `coverage()` (artist name → agent, used by Shows and Contacts too), the filters and `matches()`, `loadRadarPage()`, `loadDatePage()`, and the digest (`digestDay()`, `digestText()`, `loadDigest()`). Flag rules are in `lib/radar/flags.ts`.
+- `data/deals.ts` — Deal Desk list and pool ledger: `poolBalance()`, `loadDealList()`, `loadLedger()`. One event's data is `getDeal()` in `lib/deals/store.ts`; the maths is `public/js/dealmath.js` (shared with the browser).
 - `format.ts` — `fmtDate()`.
-- `data/promo.ts` — Promo kit data: `TABS`, `TAB_HELP`, `linkBase()`, `slugOwner()`, `freeSlug()`, `loadPromo()` (also creates the kit row the first time a kit opens), `loadPromoList()`, `loadPromoPage()`. Copy, timeline and flyer specs stay in `src/promo/content.ts`.
-- `data/admin.ts` — Admin data: `SEATS`, `LOG_PAGE`, `tableNames()` (also used by the downloads in `src/admin/data.tsx`), `loadPeople()`, `loadSettings()`, `loadLog()`, `loadDataPage()`.
+- `data/promo.ts` — Promo kit data: `TABS`, `TAB_HELP`, `linkBase()`, `slugOwner()`, `freeSlug()`, `loadPromo()` (also creates the kit row the first time a kit opens), `loadPromoList()`, `loadPromoPage()`. Copy, timeline and flyer specs are in `lib/promo/content.ts`.
+- `data/admin.ts` — Admin data: `SEATS`, `LOG_PAGE`, `tableNames()` (also used by the downloads in `lib/saves/adminData.ts`), `loadPeople()`, `loadSettings()`, `loadLog()`, `loadDataPage()`.
 - `data/shows.ts` also has `loadTrail()` for the trail on radar, deal and promo pages of a show.
-- `legacy.ts` — the bridge. Gets the Cloudflare bindings with `getCloudflareContext()`, fixes the request's host (`next dev` reports every address as localhost, which would fail the save check) and calls the Hono app.
+- `actions.ts` — how every save and download is answered: `act(cap, handler, ids)` runs the save check (same-origin for form posts), sign-in, the role check and digit-only ids, then the handler, with a small `c` (`env`, `req`, `get('user')`, `redirect`, `notFound`, `body`) and `flash(c, …)`. `notFound()` redirects (303) to `/not-here`, which Next draws as the 404 "Not here" page. Saves live in `saves/<tool>.ts`; each route file is `export const POST = act('tools', fn, ['id'])`.
 
-### `src/` (the Hono app, shrinking as tools move)
+### Shared code that used to live in `src/`
 
-| Area | Where | Notes |
-|---|---|---|
-| Entry | `index.tsx` | Security headers (CSP, no framing), the save check (`csrf`), no-index, colour mode cookie; `/`, `/help`, `/no-access`, `/healthz`; mounts each tool. Exports `app` and `scheduled` |
-| Deal Desk | `deals/index.tsx` (routes), `editor.tsx` (the event page and its tabs), `print.tsx` (offer letter, statements), `store.ts` (reading, saving, `applyForm`, `diffSummary`, statuses), `sample.ts` (the practice event) | Maths in `public/js/dealmath.js`, shared with the browser |
-| Tour radar | `radar/index.tsx` (saves only), `radar/flags.ts` | Flag rules: act now, too late, coming up, SXSW, Texas run |
-| Contacts | `contacts/index.tsx` | Saves only |
-| Promo kit | `promo/index.tsx` (saves and QR codes only), `promo/content.ts` | The kit row is created the first time `/promo/:id` opens (`loadPromo()` in `lib/data/promo.ts`) |
-| Admin | `admin/index.tsx` (owners-only check, `/admin` redirect), `people.tsx`, `settings.tsx`, `data.tsx` | Saves and downloads only. `settings.tsx` also draws the "Confirm this change" page (Hono until Hono is deleted). `data.tsx` has the JSON/CSV downloads, `exportAll()` and `nightlyBackup()` (used by the Cloudflare timer) |
-| Shared | `lib/auth.ts` (`signIn()` shared with Next.js, `requireUser`, `requireCap`), `lib/roles.ts` (`can`, `ROLE_INFO`), `lib/db.ts` (settings, change log), `lib/page.tsx` (`render`, `flash`, `takeFlash`), `lib/types.ts`, `lib/whats-new.ts` (`APP_VERSION`), `views/layout.tsx` (menu, header, frame; keep in step with `components/Shell.tsx`), `views/initials.ts`, `views/parts.tsx` (`Card`, `FlashBanner`) | Every `.tsx` here starts with `/** @jsxImportSource hono/jsx */` so Next.js compiles it with Hono's JSX |
+Now all in `lib/`: `auth.ts` (`signIn()`), `roles.ts` (`can`, `ROLE_INFO`), `db.ts` (settings, change log), `flash.ts` (`parseFlash`, `Flash`, `Undo`), `types.ts`, `whats-new.ts` (`APP_VERSION`), `initials.ts`, `backup.ts` (`exportAll`, `toCsv`, `nightlyBackup`, used by the Admin downloads and the Cloudflare timer), `deals/store.ts` (reading, saving, `applyForm`, `diffSummary`, statuses), `deals/sample.ts` (the practice event), `radar/flags.ts` (flag rules: act now, too late, coming up, SXSW, Texas run), `promo/content.ts` (timeline, captions, flyer specs).
 
 ### `components/`
 
-- `Shell.tsx` — the page frame for Next.js pages (menu, header, ? panel, footer, pop-up area). A copy of the Hono frame in `src/views/layout.tsx`: change both together until the last tool moves.
+- `Shell.tsx` — the page frame for Next.js pages (menu, header, ? panel, footer, pop-up area). 
 
 - `deals/editor.tsx`, `deals/print.tsx` — the Deal Desk editor and the offer letter / statements (React). `deals/island.tsx` writes them out as plain HTML (`html()`, `<Island>`) using `react-dom/server.edge` (Next blocks `react-dom/server` in server components), so React never hydrates the editor: `public/js/deals.js` rewrites numbers, clones the row `<template>`s and swaps in the preview, which would otherwise make React redraw the page. `deals/DealsScript.tsx` loads `deals.js` after hydration. `html()` also drops React's image-preload `<link>` hints.
 - `promo.tsx`, `radar.tsx`, `contacts.tsx`, `trail.tsx`, `parts.tsx` — per-tool pieces. `parts.tsx` has `Card`, `FlashBanner`, `When`.
@@ -83,30 +74,27 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 
 ---
 
-## How the move to Next.js works
+## How a request is answered
 
 ```
-Browser ──▶ Cloudflare Worker (custom-worker.ts)
+Browser ──▶ Cloudflare Worker (custom-worker.ts: security headers, cron `scheduled` → lib/backup.ts)
               └─▶ Next.js (OpenNext)
-                    ├─ a page in app/ exists for the address? → Next.js draws it
-                    └─ otherwise → app/[...path]/route.ts → lib/legacy.ts → Hono app (src/index.tsx)
-                                                                              └─▶ D1
+                    ├─ pages in app/ (read lib/data/*, draw components/*)
+                    ├─ route files in app/**/route.ts (saves, downloads, QR codes: lib/actions.ts + lib/saves/*)
+                    └─▶ D1 (and R2 for backups)
 ```
 
-Moving a tool:
+Public addresses (no sign-in): `/healthz` (plain `ok`) and `/no-access` (a bare page; 401, or 403 for a role problem).
 
-1. Move its queries into `lib/data/<tool>.ts` (plain functions that take the D1 database and return typed rows). Reuse the SQL from `src/<tool>/` as it is.
-2. Add its pages under `app/(tools)/<tool>/`. Reuse the existing CSS classes so it looks the same. Saves become Server Actions, with the same toasts, confirm box and change log entries.
-3. Check every address of the tool against the old version (same data, same words, same links), then the design pass.
-4. Delete `src/<tool>/` and its `app.route(...)` line, update the help page, What's new, this file and the Bible.
+Adding a save: write the handler in `lib/saves/<tool>.ts`, then a route file `export const POST = act('tools', fn, ['id'])`. Any route that accepts a POST must go through `act` (or `sameOriginOk`) so the same-origin check applies.
 
-Nothing about the database changes during the move.
+The move from Hono (finished 2026-12-21) was checked by replaying the same requests against the old and new versions on separate copies of one database: statuses, redirects, message cookies, file bytes and every table matched.
 
 Things to know:
 
-- Next.js pages use plain `<a href>` links, not `next/link`, so moving between a Next.js page and a Hono page is a normal page load either way.
-- `app.js` runs on both kinds of page. It changes `data-mode` on `<html>`, so `<html>` and `<body>` carry `suppressHydrationWarning`.
-- `npm run dev` doesn't run `custom-worker.ts`, so Next.js pages have no security headers there. `npm run preview` does.
+- Next.js pages use plain `<a href>` links, not `next/link`, so moving between pages is a normal page load.
+- `app.js` runs on every page. It changes `data-mode` on `<html>`, so `<html>` and `<body>` carry `suppressHydrationWarning`.
+- `npm run dev` doesn't run `custom-worker.ts`, so there are no security headers there. `npm run preview` does.
 - "Not here" (a show that doesn't exist) returns 404 and is drawn by the browser: Next.js 16 sends it through its error shell, so it needs JavaScript. Every other page works without JavaScript.
 
 ---

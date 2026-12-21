@@ -1,5 +1,5 @@
 // One event's promo kit, seven tabs chosen by ?tab=. Data: loadPromoPage() in lib/data/promo.ts.
-// Saves and QR codes are still answered by Hono (src/promo).
+// Saves and QR codes are route files under app/promo (lib/saves/promo.ts).
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';

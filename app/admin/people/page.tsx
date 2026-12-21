@@ -8,8 +8,8 @@ import { AdminTabs, peopleHelp } from '../../../components/admin';
 import { frame } from '../../../lib/frame';
 import { cf, pageTitle, takeFlash } from '../../../lib/session';
 import { SEATS, loadPeople } from '../../../lib/data/admin';
-import { INVITABLE_ROLES, ROLE_INFO } from '../../../src/lib/roles';
-import { initials } from '../../../src/views/initials';
+import { INVITABLE_ROLES, ROLE_INFO } from '../../../lib/roles';
+import { initials } from '../../../lib/initials';
 
 export const dynamic = 'force-dynamic';
 

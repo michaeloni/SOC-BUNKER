@@ -1,11 +1,11 @@
 // Contacts: the data behind the Today screen, People, "Who covers…" and each contact's page,
 // plus the labels and the form reader the saves use. No markup here: app/contacts draws the
-// pages; the saves are still in src/contacts/index.tsx (Hono) until they move.
+// pages; the saves are in lib/saves/contacts.ts.
 
-import { allSettings } from '../../src/lib/db';
+import { allSettings } from '../db';
 import { fmtDate } from '../format';
 import { coverage, loadDates, radarRules } from './radar';
-import { addDays, flagsFor } from '../../src/radar/flags';
+import { addDays, flagsFor } from '../radar/flags';
 
 export const KINDS = ['agent', 'manager', 'venue', 'promoter', 'collective', 'artist', 'crew', 'press', 'other'] as const;
 export type Kind = (typeof KINDS)[number];
