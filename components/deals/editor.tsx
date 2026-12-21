@@ -7,6 +7,7 @@ import { Fragment, type ReactNode } from 'react';
 import type { Backer, Deal } from '../../lib/deals/store';
 import { STATUS_INFO } from '../../lib/deals/store';
 import { Card } from '../parts';
+import { ContactHint, ContactLink, PeopleList, type ContactRef } from '../contactLinks';
 import { fmtDate } from '../../lib/format';
 
 export type View = 'offer' | 'settle' | 'backers' | 'letter' | 'statements';
@@ -38,6 +39,8 @@ function Field(p: {
   placeholder?: string;
   info?: string;
   type?: string;
+  list?: string;
+  hint?: ReactNode;
 }) {
   const numeric = p.money || p.pct || p.numeric;
   return (
@@ -57,9 +60,12 @@ function Field(p: {
           readOnly={p.ro}
           placeholder={p.placeholder}
           data-calc={numeric ? '' : undefined}
+          list={p.list}
+          autoComplete={p.list ? 'off' : undefined}
         />
         {p.pct && <span className="post">%</span>}
       </span>
+      {p.hint}
     </label>
   );
 }
@@ -186,7 +192,7 @@ export function ActualRow({ c, ro, payers }: { c: Deal['costs'][number]; ro: boo
   );
 }
 
-export function BackerCard({ b, ro, poolShares }: { b: Backer; ro: boolean; poolShares: boolean }) {
+export function BackerCard({ b, ro, poolShares, people = [] }: { b: Backer; ro: boolean; poolShares: boolean; people?: ContactRef[] }) {
   return (
     <div className="card backer" data-row="backer">
       <input type="hidden" name="backers.pool" defaultValue={b.pool ? '1' : '0'} />
@@ -205,7 +211,7 @@ export function BackerCard({ b, ro, poolShares }: { b: Backer; ro: boolean; pool
         {b.pool ? (
           <input type="hidden" name="backers.name" defaultValue="SOC pool" />
         ) : (
-          <Field label="Name" name="backers.name" value={b.name} ro={ro} />
+          <Field label="Name" name="backers.name" value={b.name} ro={ro} list="people-list" hint={<ContactHint name={b.name} people={people} kind="other" />} />
         )}
         <Field label="Puts in" name="backers.amount" value={b.amount} money ro={ro} />
         {b.pool ? (
@@ -259,7 +265,23 @@ export function BackerCard({ b, ro, poolShares }: { b: Backer; ro: boolean; pool
   );
 }
 
-export function Editor({ d, view, canUnlock, letter, statements }: { d: Deal; view: View; canUnlock: boolean; letter: ReactNode; statements: ReactNode }) {
+export function Editor({
+  d,
+  view,
+  canUnlock,
+  letter,
+  statements,
+  people = [],
+  covers = [],
+}: {
+  d: Deal;
+  view: View;
+  canUnlock: boolean;
+  letter: ReactNode;
+  statements: ReactNode;
+  people?: ContactRef[];
+  covers?: ContactRef[];
+}) {
   const locked = d.status === 'locked' || d.status === 'settled';
   const settled = d.status === 'settled';
   const sell = M.run(d);
@@ -390,19 +412,44 @@ export function Editor({ d, view, canUnlock, letter, statements }: { d: Deal; vi
           <Card className="span-6" title="Show">
             <div className="form">
               <Field label="Event name" name="name" value={d.name} />
-              <Field label="Artist" name="artist" value={d.artist} />
+              <Field
+                label="Artist"
+                name="artist"
+                value={d.artist}
+                list="artist-list"
+                hint={
+                  <ContactHint
+                    name={d.artist}
+                    people={people}
+                    kind="artist"
+                    extra={
+                      covers.length > 0 && (
+                        <span className="block">
+                          Covered by{' '}
+                          {covers.map((c, i) => (
+                            <Fragment key={c.id}>
+                              {i > 0 && ', '}
+                              <ContactLink name={c.name} people={covers} kind={c.kind} />
+                            </Fragment>
+                          ))}
+                        </span>
+                      )
+                    }
+                  />
+                }
+              />
               <Field label="Date" name="date" value={d.date} type="date" />
               <Field label="Follows (main show)" name="follows" value={d.follows} placeholder="Main show and venue" />
               <Field label="Doors" name="doors" value={d.doors} placeholder="10:00 PM" />
               <Field label="Set time" name="set_time" value={d.set_time} placeholder="12:00 to 12:30 AM" />
               <Field label="City" name="city" value={d.city} />
               <Field label="Age policy" name="age_policy" value={d.age_policy} placeholder="21+" />
-              <Field label="Lineup" name="lineup" value={d.lineup} />
+              <Field label="Lineup" name="lineup" value={d.lineup} hint={<ContactHint name={d.lineup} people={people} kind="artist" />} />
             </div>
           </Card>
           <Card className="span-6" title="Venue">
             <div className="form">
-              <Field label="Venue" name="venue_name" value={d.venue_name} />
+              <Field label="Venue" name="venue_name" value={d.venue_name} list="venue-list" hint={<ContactHint name={d.venue_name} people={people} kind="venue" />} />
               <Field label="Address" name="venue_address" value={d.venue_address} />
               <Field label="Ticketed capacity" name="capacity" value={d.capacity} numeric ro={locked} />
               <Field label="Venue terms" name="venue_terms" value={d.venue_terms} placeholder="Fee, bar deal, sound, security" />
@@ -653,7 +700,7 @@ export function Editor({ d, view, canUnlock, letter, statements }: { d: Deal; vi
 
         <div className="backers" data-rows="backer">
           {d.backers.map((b, i) => (
-            <BackerCard key={i} b={b} ro={settled} poolShares={poolShares} />
+            <BackerCard key={i} b={b} ro={settled} poolShares={poolShares} people={people} />
           ))}
         </div>
         {!settled && (
@@ -723,6 +770,10 @@ export function Editor({ d, view, canUnlock, letter, statements }: { d: Deal; vi
         </section>
       )}
 
+      {/* Suggestions from Contacts for the venue, artist and backer names. */}
+      <PeopleList id="venue-list" people={people} kinds={['venue']} />
+      <PeopleList id="artist-list" people={people} kinds={['artist']} />
+      <PeopleList id="people-list" people={people} />
       <div className="savebar" data-savebar="true">
         <span className="faint small" data-dirty-note="true">
           {settled ? 'Settled and locked.' : 'All changes saved.'}

@@ -235,6 +235,11 @@ export async function loadPeople(db: D1Database, p: PeopleQuery, today: string) 
   };
 }
 
+/** Every active contact's name, for linking typed names to Contacts (components/contactLinks.tsx). */
+export async function loadContactRefs(db: D1Database) {
+  return (await db.prepare('SELECT id, name, kind FROM contacts WHERE archived = 0 ORDER BY name COLLATE NOCASE').all<{ id: number; name: string; kind: Kind }>()).results;
+}
+
 /** People who cover an artist: exact matches in the covers list first, else anything close. */
 export async function loadCovers(db: D1Database, artist: string): Promise<Contact[]> {
   if (!artist) return [];

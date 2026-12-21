@@ -1,5 +1,6 @@
 // Pieces of the Promo kit pages (app/promo).
 
+import { ContactHint, PeopleList } from './contactLinks';
 import { Card } from './parts';
 import { fmtDate } from '../lib/format';
 import { money } from '../public/js/dealmath.js';
@@ -52,7 +53,7 @@ function Tick({ eventId, k, done, label, tab }: { eventId: number; k: string; do
 }
 
 export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
-  const { e, p, base, extra, done, links, slug, tiers, today, draft, crews } = d;
+  const { e, p, base, extra, done, links, slug, tiers, today, draft, crews, people } = d;
   const crewId = new Map(crews.map((c) => [c.name.toLowerCase(), c.id]));
   const link = (tag?: string) => (slug ? eventLink(base, slug, tag) : '');
 
@@ -371,6 +372,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
                     <span>
                       <b>{m.label}</b>
                       <small>{m.detail || 'No spot or time yet'}</small>
+                      <ContactHint name={m.label} people={people} kind="crew" />
                       <CopyRow id={`st${i}`} value={link(m.tag)} label={`Link for ${m.label}`} />
                     </span>
                     <form method="post" action={`/promo/${e.id}/links/${m.id}/remove`}>
@@ -389,7 +391,8 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
               <input type="hidden" name="kind" value="street" />
               <label className="f">
                 Name
-                <input className="in" name="label" placeholder="First name" required />
+                <input className="in" name="label" placeholder="First name" required list="street-list" autoComplete="off" />
+                <PeopleList id="street-list" people={people} kinds={['crew']} />
               </label>
               <label className="f">
                 Spot and time

@@ -694,3 +694,12 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
   .step::after{top:0}
   .step.now::before{background:linear-gradient(180deg,var(--accent) 40%,var(--line2) 40%)}
 }
+
+/* Links from a typed name to Contacts (components/contactLinks.tsx). */
+.contact-hint{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.contact-hint .block{display:block;margin-top:2px}
+.clink{color:var(--accent-ink);text-decoration:none;font-weight:500}
+.clink:hover{text-decoration:underline}
+.clink-new{color:var(--muted);font-weight:400}
+.clink-new:hover{color:var(--ink)}
+@media print{.contact-hint{display:none}}

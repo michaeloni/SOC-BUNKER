@@ -14,6 +14,7 @@ import { DealsScript } from '../../../components/deals/DealsScript';
 import { cf, getMode, pageTitle, requireCap, takeFlash } from '../../../lib/session';
 import { loadTrail } from '../../../lib/data/shows';
 import { getDeal } from '../../../lib/deals/store';
+import { loadContactRefs, loadCovers } from '../../../lib/data/contacts';
 import { APP_VERSION } from '../../../lib/whats-new';
 
 export const dynamic = 'force-dynamic';
@@ -63,7 +64,7 @@ export default async function DealPage({ params, searchParams }: Props) {
   const d = await getDeal(env.DB, Number(id));
   if (!d) notFound();
   const view = (VIEWS.includes(q.view as View) ? q.view : 'offer') as View;
-  const trail = await loadTrail(env.DB, d.id, 'deal');
+  const [trail, people, covers] = await Promise.all([loadTrail(env.DB, d.id, 'deal'), loadContactRefs(env.DB), loadCovers(env.DB, d.artist.trim())]);
   const org = env.ORG_NAME;
 
   return (
@@ -77,6 +78,8 @@ export default async function DealPage({ params, searchParams }: Props) {
           canUnlock={user.role === 'owner'}
           letter={<LetterDoc d={d} org={org} email={letterEmail(d, org)} />}
           statements={<StatementsDoc d={d} org={org} />}
+          people={people}
+          covers={covers.map((c) => ({ id: c.id, name: c.name, kind: c.kind }))}
         />
       </Island>
       {(d.status === 'draft' || d.status === 'sent') && (
