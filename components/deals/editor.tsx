@@ -413,7 +413,8 @@ export function Editor({
   const s = M.settle(d);
   const fund = M.funding(d);
   const poolShares = !!d.pool_shares;
-  const beShare = be === null ? 1 : be / Math.max(1, sell.qty);
+  const bev = M.breakEvenView(d, be, beVip, sell.qty);
+  const beShare = bev.share;
   const payers = [FUND, 'Venue', ...d.backers.filter((b) => !b.pool).map((b) => b.name)];
   const shares = [0.4, 0.6, 0.8, 1];
 
@@ -504,16 +505,17 @@ export function Editor({
                 strokeWidth="16"
                 strokeLinecap="round"
                 pathLength="100"
-                strokeDasharray={`${Math.min(1, beShare) * 100} 100`}
+                strokeDasharray={`${Math.min(1, beShare) * 100} 1000`}
+                strokeOpacity={beShare > 0 ? 1 : 0}
                 data-out="gauge"
               />
             </svg>
             <div className="gval">
               <b className="num" data-out="bePct">
-                {be === null ? 'Never' : M.pct(beShare)}
+                {bev.value}
               </b>
               <span data-out="beText">
-                {be === null ? 'A sellout doesn’t cover it' : `Ticket ${be} of ${sell.qty} · ${beVip ?? '—'} with VIP sold out`}
+                {bev.text}
               </span>
             </div>
           </Card>

@@ -128,6 +128,18 @@ export function breakEven(d, withVip = false) {
   return null;
 }
 
+/**
+ * What the break-even gauge shows. be and beVip come from breakEven(); qty is tickets at a sellout.
+ * share 0 draws no arc; a show that can't break even draws a full arc.
+ */
+export function breakEvenView(d, be, beVip, qty) {
+  const hasVip = (d.tiers || []).some((t) => t.vip && n(t.qty) > 0);
+  if (be === null) return { share: 1, value: 'Never', text: 'A sellout doesn’t cover it' };
+  if (be === 0) return { share: 0, value: '0%', text: 'Nothing to cover yet. Add costs and artist pay to see your break-even.' };
+  const share = be / Math.max(1, qty);
+  return { share, value: pct(share), text: `Ticket ${be} of ${qty}${hasVip ? ` · ${beVip ?? '—'} with VIP sold out` : ''}` };
+}
+
 /** Gross where an artist's percentage starts paying more than their guarantee (the lead artist unless i is given). */
 export function versusPoint(d, i = leadIndex(d)) {
   const list = artistsOf(d);

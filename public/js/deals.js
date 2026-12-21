@@ -113,7 +113,8 @@ function init(form) {
     const vs = M.versusPoint(d);
     const s = M.settle(d);
     const fund = M.funding(d);
-    const beShare = be === null ? 1 : be / Math.max(1, sell.qty);
+    const bev = M.breakEvenView(d, be, beVip, sell.qty);
+    const beShare = bev.share;
 
     setText('profit', M.money(sell.profit));
     out('profit').forEach((el) => (el.dataset.sign = sell.profit < 0 ? 'neg' : ''));
@@ -123,10 +124,13 @@ function init(form) {
     setText('artist', M.money(sell.artist));
     setText('qty', String(sell.qty));
     setText('versus', vs === null ? '—' : M.money(vs));
-    setText('bePct', be === null ? 'Never' : M.pct(beShare));
-    setText('beText', be === null ? 'A sellout doesn’t cover it' : `Ticket ${be} of ${sell.qty} · ${beVip ?? '—'} with VIP sold out`);
+    setText('bePct', bev.value);
+    setText('beText', bev.text);
     out('gauge').forEach((el) => {
-      el.setAttribute('stroke-dasharray', `${Math.min(1, beShare) * 100} 100`);
+      // A long gap so the dash pattern never repeats at the far end, and no arc at all at 0
+      // (round caps would otherwise draw a dot at each end).
+      el.setAttribute('stroke-dasharray', `${Math.min(1, beShare) * 100} 1000`);
+      el.setAttribute('stroke-opacity', beShare > 0 ? '1' : '0');
       el.setAttribute('stroke', beShare <= 0.6 ? 'var(--accent)' : 'var(--amber)');
     });
     out('health').forEach(
