@@ -78,8 +78,8 @@ export default async function AdminPeople() {
             <div className="person-head">
               <span className="av">{initials(p)}</span>
               <div className="person-id">
-                <b>{p.name || p.email}</b>
-                <small>{p.email}</small>
+                <b title={p.name || p.email}>{p.name || p.email}</b>
+                {p.name && <small title={p.email}>{p.email}</small>}
               </div>
               {p.active ? (
                 <span className={`pill ${p.role === 'owner' ? 'p-ok' : 'p-info'}`}>{ROLE_INFO[p.role].label}</span>
@@ -96,11 +96,14 @@ export default async function AdminPeople() {
               </div>
               <div>
                 <dt>Added by</dt>
-                <dd>{p.invited_by ?? '—'}</dd>
+                {/* The first owner is made when BUNKER is set up ('bootstrap' in lib/auth.ts). Others show the inviter's name. */}
+                <dd className="trunc" title={p.invited_by ?? undefined}>
+                  {p.invited_by === 'bootstrap' ? 'Set up BUNKER' : p.invited_by ? (people.find((x) => x.email === p.invited_by)?.name || p.invited_by) : '—'}
+                </dd>
               </div>
             </dl>
             <details className="person-edit">
-              <summary className="btn ghost">Edit</summary>
+              <summary className="btn sm">Edit</summary>
               <form method="post" action={`/admin/people/${p.id}`} className="form">
                 <label className="f">
                   Name
