@@ -1,3 +1,6 @@
-// Answered by the Hono Tour radar code through the bridge until the saves move to Next.js.
+import { act } from '../../../lib/actions';
+import { sweep } from '../../../lib/saves/radar';
+
 export const dynamic = 'force-dynamic';
-export { legacy as POST } from '../../../lib/legacy';
+
+export const POST = act('tools', sweep);

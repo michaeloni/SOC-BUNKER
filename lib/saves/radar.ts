@@ -1,27 +1,19 @@
-/** @jsxImportSource hono/jsx */
 // Tour radar saves: the watchlist, tour dates with flags, sending a date to the Deal Desk,
 // the weekly manual sweep, and a Monday digest to copy. Owners and crew can use it.
 // The automatic Ticketmaster/SeatGeek check plugs in later and writes into radar_dates.
 
-import { Hono } from 'hono';
-import type { Context } from 'hono';
-import type { AppEnv } from '../lib/types';
-import { requireCap } from '../lib/auth';
-import { flash } from '../lib/page';
-import { logStatement } from '../lib/db';
-import { blankDeal, insertStatement, newDealDefaults } from '../deals/store';
-import { SOURCES, SWEEP_SOURCES, mondayOf, todayCentral, type RadarDate } from './flags';
-
-const radar = new Hono<AppEnv>();
-radar.use('*', requireCap('tools'));
+import { flash, type Ctx } from '../actions';
+import { logStatement } from '../../src/lib/db';
+import { blankDeal, insertStatement, newDealDefaults } from '../../src/deals/store';
+import { SOURCES, SWEEP_SOURCES, mondayOf, todayCentral, type RadarDate } from '../../src/radar/flags';
 
 const TOOL = 'radar';
-const who = (c: Context<AppEnv>) => c.get('user').email;
+const who = (c: Ctx) => c.get('user').email;
 const str = (f: FormData, k: string, max = 300) => String(f.get(k) ?? '').trim().slice(0, max);
 const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
 
 /** After an action on the radar list, go back to it with the same filter on. */
-function backToRadar(c: Context<AppEnv>) {
+function backToRadar(c: Ctx) {
   try {
     const r = new URL(c.req.header('referer') ?? '');
     if (r.origin === new URL(c.req.url).origin && r.pathname === '/radar') {
@@ -32,7 +24,7 @@ function backToRadar(c: Context<AppEnv>) {
   return '/radar';
 }
 
-radar.post('/artists', async (c) => {
+export const artists = async (c: Ctx) => {
   const f = await c.req.formData();
   const name = str(f, 'name', 80);
   if (!name) return c.redirect(backToRadar(c), 303);
@@ -46,15 +38,15 @@ radar.post('/artists', async (c) => {
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'artist', entityId: r.meta.last_row_id, action: 'create', summary: `Added ${name} to the watchlist` }).run();
   flash(c, 'ok', `Added ${name}.`);
   return c.redirect(backToRadar(c), 303);
-});
+};
 
-radar.post('/artists/:id{[0-9]+}/top', async (c) => {
+export const artistsTop = async (c: Ctx) => {
   const id = Number(c.req.param('id'));
   await c.env.DB.prepare('UPDATE radar_artists SET top = 1 - top WHERE id = ?').bind(id).run();
   return c.redirect(backToRadar(c), 303);
-});
+};
 
-radar.post('/artists/:id{[0-9]+}/remove', async (c) => {
+export const artistsRemove = async (c: Ctx) => {
   const id = Number(c.req.param('id'));
   const a = await c.env.DB.prepare('SELECT name FROM radar_artists WHERE id = ?').bind(id).first<{ name: string }>();
   if (!a) return c.notFound();
@@ -64,10 +56,10 @@ radar.post('/artists/:id{[0-9]+}/remove', async (c) => {
   ]);
   flash(c, 'ok', `${a.name} is off the watchlist.`, { undo: { action: '/radar/artists', fields: { name: a.name } } });
   return c.redirect(backToRadar(c), 303);
-});
+};
 
 /** The real starting point from our notes: Lucy Bedroque, 2hollis and Conceal, plus the 2hollis Austin date. */
-radar.post('/starter', async (c) => {
+export const starter = async (c: Ctx) => {
   const db = c.env.DB;
   const me = who(c);
   const starter: [string, string, number][] = [
@@ -87,7 +79,7 @@ radar.post('/starter', async (c) => {
   await logStatement(db, { actor: me, tool: TOOL, entity: 'artist', action: 'create', summary: 'Added the starter watchlist' }).run();
   flash(c, 'ok', 'Added the starter artists and the 2hollis Austin date.');
   return c.redirect('/radar', 303);
-});
+};
 
 // ---------- Dates ----------
 
@@ -106,7 +98,7 @@ function readDate(f: FormData) {
   };
 }
 
-radar.post('/dates', async (c) => {
+export const dates = async (c: Ctx) => {
   const f = await c.req.formData();
   const d = readDate(f);
   if (!validDate(d.date) || !d.city || !d.artist_id) {
@@ -127,16 +119,16 @@ radar.post('/dates', async (c) => {
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'tour_date', entityId: r.meta.last_row_id, action: 'create', summary: `${a.name}, ${d.city} ${d.date}` }).run();
   flash(c, 'ok', `Added ${a.name} in ${d.city}.`);
   return c.redirect(backToRadar(c), 303);
-});
+};
 
-async function getDate(c: Context<AppEnv>): Promise<RadarDate | null> {
+async function getDate(c: Ctx): Promise<RadarDate | null> {
   return c.env.DB
     .prepare('SELECT d.*, a.name AS artist FROM radar_dates d JOIN radar_artists a ON a.id = d.artist_id WHERE d.id = ?')
     .bind(Number(c.req.param('id')))
     .first<RadarDate>();
 }
 
-radar.post('/dates/:id{[0-9]+}/save', async (c) => {
+export const datesSave = async (c: Ctx) => {
   const prev = await getDate(c);
   if (!prev) return c.notFound();
   const f = await c.req.formData();
@@ -164,9 +156,9 @@ radar.post('/dates/:id{[0-9]+}/save', async (c) => {
   ]);
   flash(c, 'ok', moved ? 'Saved. It’s flagged Changed for two weeks.' : 'Saved.');
   return c.redirect(`/radar/dates/${prev.id}`, 303);
-});
+};
 
-async function setStatus(c: Context<AppEnv>, status: RadarDate['status'], summary: string, msg: string) {
+async function setStatus(c: Ctx, status: RadarDate['status'], summary: string, msg: string) {
   const d = await getDate(c);
   if (!d) return c.notFound();
   await c.env.DB.batch([
@@ -177,11 +169,11 @@ async function setStatus(c: Context<AppEnv>, status: RadarDate['status'], summar
   return c.redirect(c.req.header('referer')?.includes(`/radar/dates/${d.id}`) ? `/radar/dates/${d.id}` : backToRadar(c), 303);
 }
 
-radar.post('/dates/:id{[0-9]+}/pass', (c) => setStatus(c, 'passed', 'passed', 'Passed. Find it under Sent or passed.'));
-radar.post('/dates/:id{[0-9]+}/cancel', (c) => setStatus(c, 'cancelled', 'marked cancelled', 'Marked cancelled.'));
-radar.post('/dates/:id{[0-9]+}/reopen', (c) => setStatus(c, 'open', 'reopened', 'Reopened.'));
+export const datesPass = (c: Ctx) => setStatus(c, 'passed', 'passed', 'Passed. Find it under Sent or passed.');
+export const datesCancel = (c: Ctx) => setStatus(c, 'cancelled', 'marked cancelled', 'Marked cancelled.');
+export const datesReopen = (c: Ctx) => setStatus(c, 'open', 'reopened', 'Reopened.');
 
-radar.post('/dates/:id{[0-9]+}/pipeline', async (c) => {
+export const datesPipeline = async (c: Ctx) => {
   const d = await getDate(c);
   if (!d) return c.notFound();
   if (d.status === 'pipeline' && d.event_id) return c.redirect(`/deals/${d.event_id}`, 303);
@@ -202,9 +194,9 @@ radar.post('/dates/:id{[0-9]+}/pipeline', async (c) => {
   ]);
   flash(c, 'ok', `Started a draft offer for ${d.artist}. Fill in the venue and the deal.`);
   return c.redirect(`/deals/${eventId}`, 303);
-});
+};
 
-radar.post('/dates/:id{[0-9]+}/delete', async (c) => {
+export const datesDelete = async (c: Ctx) => {
   const d = await getDate(c);
   if (!d) return c.notFound();
   await c.env.DB.batch([
@@ -213,11 +205,11 @@ radar.post('/dates/:id{[0-9]+}/delete', async (c) => {
   ]);
   flash(c, 'ok', 'Deleted.');
   return c.redirect('/radar', 303);
-});
+};
 
 // ---------- Manual sweep ----------
 
-radar.post('/sweep', async (c) => {
+export const sweep = async (c: Ctx) => {
   const f = await c.req.formData();
   const source = str(f, 'source', 20);
   if (!SWEEP_SOURCES.some((s) => s.key === source)) return c.redirect(backToRadar(c), 303);
@@ -226,6 +218,5 @@ radar.post('/sweep', async (c) => {
   if (had) await c.env.DB.prepare('DELETE FROM radar_sweeps WHERE week = ? AND source = ?').bind(week, source).run();
   else await c.env.DB.prepare('INSERT INTO radar_sweeps (week, source, done_by) VALUES (?, ?, ?)').bind(week, source, who(c)).run();
   return c.redirect(backToRadar(c), 303);
-});
+};
 
-export default radar;
