@@ -129,7 +129,7 @@ Notes for the next session:
 
 Commands run in `C:\Users\micha\Desktop\SONSOFCRISIS-INC\SOC-BUNKER`.
 
-- `npm run dev`: Next.js on http://127.0.0.1:8787 (no security headers here).
+- `npm run dev`: Next.js on http://localhost:8787 (127.0.0.1 works too: it is in `allowedDevOrigins`). No security headers here.
 - `npx opennextjs-cloudflare build` then `npx wrangler dev --port 8789`: the real
   Cloudflare build. Stop wrangler before rebuilding (it locks `.open-next`).
 - Old version to compare against: `SOC-BUNKER-backups/old` (a copy of `v0.7.0-hono`), run

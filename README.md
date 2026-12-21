@@ -53,7 +53,7 @@ You need [Node.js](https://nodejs.org) 20.9 or newer.
 npm install
 cp .dev.vars.example .dev.vars     # then put your email in both lines
 npm run db:migrate:local           # creates the local test database
-npm run dev                        # opens on http://127.0.0.1:8787
+npm run dev                        # opens on http://localhost:8787
 ```
 
 On your computer there's no login wall, so `.dev.vars` says who you are. That shortcut only works on `localhost` and `127.0.0.1`.
