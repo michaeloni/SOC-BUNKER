@@ -194,8 +194,27 @@ export function ActualRow({ c, ro, payers }: { c: Deal['costs'][number]; ro: boo
 }
 
 /** One act on the bill: who, their role, how they're paid, and their agent. */
-export function ArtistRow({ a, ro, people = [], extra }: { a: Artist; ro: boolean; people?: ContactRef[]; extra?: ReactNode }) {
+/** One act on the bill: a header (billing number, name, role, what they get at a sellout), then their terms and agent. */
+export function ArtistRow({
+  a,
+  ro,
+  people = [],
+  extra,
+  n = 0,
+  lead = false,
+  pay = 0,
+}: {
+  a: Artist;
+  ro: boolean;
+  people?: ContactRef[];
+  extra?: ReactNode;
+  n?: number;
+  lead?: boolean;
+  pay?: number;
+}) {
   const vs = a.pay !== 'flat';
+  const role = M.ROLES.find(([v]) => v === a.role)?.[1] ?? 'Headliner';
+  const top = a.role === 'headliner' || a.role === 'co';
   const sel = (name: string, value: string, opts: string[][], label: string) => (
     <label className="f">
       {label}
@@ -210,59 +229,81 @@ export function ArtistRow({ a, ro, people = [], extra }: { a: Artist; ro: boolea
     </label>
   );
   return (
-    <div className="artist-row" data-row="artist">
-      <div className="artist-top">
-        <Field label="Artist" name="artists.name" value={a.name} ro={ro} list="artist-list" hint={<ContactHint name={a.name} people={people} kind="artist" extra={extra} />} />
-        {sel('artists.role', a.role, M.ROLES, 'Role')}
-        {sel('artists.pay', a.pay, [['vs', 'Guarantee vs %'], ['flat', 'Flat fee']], 'Pay')}
-        <div className="row-x">
-          {!ro && (
-            <button type="button" className="ibtn sm" data-remove="artist" aria-label="Remove artist">
-              ×
-            </button>
-          )}
+    <div className="artist-row" data-row="artist" data-lead={lead ? 'true' : undefined} data-top={top ? 'true' : undefined}>
+      <div className="artist-head">
+        <span className="artist-no num" data-out="artistNo">
+          {n || ''}
+        </span>
+        <span className="artist-id">
+          <b className="artist-name" data-out="artistName">
+            {a.name || 'New artist'}
+          </b>
+          <span className={`pill ${top ? 'p-ok' : 'p-out'}`} data-out="artistRole">
+            {role}
+          </span>
+        </span>
+        <span className="artist-pay">
+          <b className="num" data-out="artistPay">
+            {M.money(pay)}
+          </b>
+          <small data-out="artistPayNote">{vs ? 'at a sellout' : 'flat fee'}</small>
+        </span>
+        {!ro && (
+          <button type="button" className="ibtn sm" data-remove="artist" aria-label="Remove artist">
+            ×
+          </button>
+        )}
+      </div>
+      <div className="artist-body">
+        <div className="artist-top">
+          <Field label="Artist" name="artists.name" value={a.name} ro={ro} list="artist-list" hint={<ContactHint name={a.name} people={people} kind="artist" extra={extra} />} />
+          {sel('artists.role', a.role, M.ROLES, 'Role')}
+          {sel('artists.pay', a.pay, [['vs', 'Guarantee vs %'], ['flat', 'Flat fee']], 'Pay')}
+        </div>
+        <div className="form artist-terms">
+          <label className="f">
+            <span data-out="feeLabel">{vs ? 'Guarantee' : 'Fee'}</span>
+            <span className="affix has-pre">
+              <span className="pre">$</span>
+              <input className="in num" name="artists.fee" defaultValue={String(a.fee)} inputMode="decimal" readOnly={ro} data-calc="true" />
+            </span>
+          </label>
+          <label className="f" data-show-pay="vs" hidden={!vs}>
+            % of net, whichever is greater
+            <span className="affix has-post">
+              <input className="in num" name="artists.pct" defaultValue={String(a.pct)} inputMode="decimal" readOnly={ro} data-calc="true" />
+              <span className="post">%</span>
+            </span>
+          </label>
+          <label className="f" data-show-pay="vs" hidden={!vs}>
+            Bonus at tickets sold
+            <input className="in num" name="artists.bonus_at" defaultValue={String(a.bonus_at)} inputMode="decimal" readOnly={ro} data-calc="true" />
+          </label>
+          <label className="f" data-show-pay="vs" hidden={!vs}>
+            Bonus
+            <span className="affix has-pre">
+              <span className="pre">$</span>
+              <input className="in num" name="artists.bonus_amount" defaultValue={String(a.bonus_amount)} inputMode="decimal" readOnly={ro} data-calc="true" />
+            </span>
+          </label>
+          <label className="f">
+            Deposit
+            <span className="affix has-pre">
+              <span className="pre">$</span>
+              <input className="in num" name="artists.deposit" defaultValue={String(a.deposit)} inputMode="decimal" readOnly={ro} data-calc="true" />
+            </span>
+          </label>
+        </div>
+        <p className="artist-say" data-out="artistSay"></p>
+        <div className="artist-agent">
+          <p className="artist-sub">Agent</p>
+          <div className="form artist-agent-fields">
+            <Field label="Name" name="artists.agent_name" value={a.agent_name} list="agent-list" placeholder="Who their offer goes to" />
+            <Field label="Email" name="artists.agent_email" value={a.agent_email} type="email" />
+          </div>
+          <p className="fill-note" data-fill-note="agent" hidden></p>
         </div>
       </div>
-      <div className="form artist-terms">
-        <label className="f">
-          <span data-out="feeLabel">{vs ? 'Guarantee' : 'Fee'}</span>
-          <span className="affix has-pre">
-            <span className="pre">$</span>
-            <input className="in num" name="artists.fee" defaultValue={String(a.fee)} inputMode="decimal" readOnly={ro} data-calc="true" />
-          </span>
-        </label>
-        <label className="f" data-show-pay="vs" hidden={!vs}>
-          % of net, whichever is greater
-          <span className="affix has-post">
-            <input className="in num" name="artists.pct" defaultValue={String(a.pct)} inputMode="decimal" readOnly={ro} data-calc="true" />
-            <span className="post">%</span>
-          </span>
-        </label>
-        <label className="f" data-show-pay="vs" hidden={!vs}>
-          Bonus at tickets sold
-          <input className="in num" name="artists.bonus_at" defaultValue={String(a.bonus_at)} inputMode="decimal" readOnly={ro} data-calc="true" />
-        </label>
-        <label className="f" data-show-pay="vs" hidden={!vs}>
-          Bonus
-          <span className="affix has-pre">
-            <span className="pre">$</span>
-            <input className="in num" name="artists.bonus_amount" defaultValue={String(a.bonus_amount)} inputMode="decimal" readOnly={ro} data-calc="true" />
-          </span>
-        </label>
-        <label className="f">
-          Deposit
-          <span className="affix has-pre">
-            <span className="pre">$</span>
-            <input className="in num" name="artists.deposit" defaultValue={String(a.deposit)} inputMode="decimal" readOnly={ro} data-calc="true" />
-          </span>
-        </label>
-      </div>
-      <div className="form artist-agent">
-        <Field label="Agent" name="artists.agent_name" value={a.agent_name} list="agent-list" placeholder="Who their offer goes to" />
-        <Field label="Agent email" name="artists.agent_email" value={a.agent_email} type="email" />
-        <p className="fill-note" data-fill-note="agent" hidden></p>
-      </div>
-      <p className="artist-say" data-out="artistSay"></p>
     </div>
   );
 }
@@ -533,6 +574,9 @@ export function Editor({
                 a={a}
                 ro={locked}
                 people={people}
+                n={i + 1}
+                lead={i === lead}
+                pay={sell.artists[i]?.pay ?? 0}
                 extra={
                   i === lead &&
                   covers.length > 0 && (

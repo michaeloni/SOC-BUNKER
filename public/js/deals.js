@@ -151,6 +151,26 @@ function init(form) {
           a.pay === 'flat'
             ? `Gets <b>${M.money(r.pay)}</b> whatever sells.`
             : `At a sellout: <b>${M.money(r.pay)}</b> (${!a.fee ? `${a.pct}% of net` : r.usesPct ? `${a.pct}% of net beats the ${M.money(a.fee)} guarantee` : 'the guarantee'}${r.bonus ? `, plus the ${M.money(r.bonus)} bonus` : ''}).${vp !== null ? ` The % starts paying at ${M.money(vp)} of ticket sales.` : ''}`;
+      // The header: billing number, name, role badge, and what they get at a sellout.
+      const lead = M.leadIndex(d);
+      const top = a.role === 'headliner' || a.role === 'co';
+      if (i === lead) row.dataset.lead = 'true';
+      else delete row.dataset.lead;
+      if (top) row.dataset.top = 'true';
+      else delete row.dataset.top;
+      const set = (k, v) => {
+        const el = row.querySelector(`[data-out="${k}"]`);
+        if (el) el.textContent = v;
+      };
+      set('artistNo', String(i + 1));
+      set('artistName', a.name.trim() || 'New artist');
+      set('artistPay', M.money(r.pay));
+      set('artistPayNote', a.pay === 'flat' ? 'flat fee' : 'at a sellout');
+      const rp = row.querySelector('[data-out="artistRole"]');
+      if (rp) {
+        rp.textContent = (M.ROLES.find(([v]) => v === a.role) || [, 'Headliner'])[1];
+        rp.className = `pill ${top ? 'p-ok' : 'p-out'}`;
+      }
       // There is always at least one artist.
       const x = row.querySelector('[data-remove="artist"]');
       if (x) x.hidden = rows.length < 2;
