@@ -122,7 +122,7 @@ export function health(d) {
   if (be === null) out.push({ level: 'bad', tag: 'Loss', title: 'Break-even', text: 'A sellout doesn’t cover it' });
   else if (be / total <= 0.6) out.push({ level: 'ok', tag: 'OK', title: 'Break-even', text: `At ${pct(be / total)} of tickets, limit is 60%` });
   else out.push({ level: 'bad', tag: 'Risky', title: 'Break-even', text: `Needs ${pct(be / total)} of tickets, limit is 60%` });
-  if (sell.profit > 0) out.push({ level: 'ok', tag: 'OK', title: 'Sellout', text: `Puts ${money(sell.profit)} into the pool` });
+  if (sell.profit > 0) out.push({ level: 'ok', tag: 'OK', title: 'Sellout', text: `Puts ${money(sell.profit)} into the SOC Fund` });
   else out.push({ level: 'bad', tag: 'Loss', title: 'Sellout', text: `Loses ${money(-sell.profit)}` });
   return out;
 }
@@ -200,12 +200,12 @@ export function dealShort(b, poolShares) {
 /** A plain sentence for a backer's statement. */
 export function dealSentence(b, poolShares) {
   if (b.pool)
-    return `The pool gets its money back${poolShares ? ', shares profit by money in,' : ''} and keeps whatever is left after every backer is paid.`;
+    return `The SOC Fund gets its money back${poolShares ? ', shares profit by money in,' : ''} and keeps whatever is left after every backer is paid.`;
   const get =
     b.kind === 'pct' ? `${n(b.value)}% of the profit` : b.kind === 'fixed' ? `a ${n(b.value)}% return on their money` : b.kind === 'flat' ? `a ${money(b.value)} bonus` : 'a share of the profit in line with the money they put in';
   const cap = n(b.max) > 0 ? ` Their profit is capped at ${money(b.max)}.` : '';
   const min = n(b.min) > 0 ? ` They get at least ${money(b.min)} profit if there is any.` : '';
-  const risk = b.risk === 'first' ? ' They get their money back before the pool.' : ' If the night loses money, they share the loss in line with what they put in.';
+  const risk = b.risk === 'first' ? ' They get their money back before the SOC Fund.' : ' If the night loses money, they share the loss in line with what they put in.';
   return `${b.name || 'This backer'} puts in ${money(b.amount)} and gets their money back plus ${get}.${cap}${min}${risk}`;
 }
 

@@ -35,7 +35,7 @@ const help = {
         artist and who gets what.
       </p>
       <p>
-        <b>Pool and backers</b>: who puts money in and what they get back. Each backer can have their own deal.
+        <b>SOC Fund and backers</b>: who puts money in and what they get back. Each backer can have their own deal.
       </p>
       <p>
         Nothing is saved until you press <b>Save</b>. <b>Lock offer</b> freezes the deal terms once the artist agrees.

@@ -336,7 +336,7 @@ export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
               </table>
             </section>
             <section>
-              <h2>What {b.pool ? 'the pool gets' : 'you get'}</h2>
+              <h2>What {b.pool ? 'the SOC Fund gets' : 'you get'}</h2>
               <table className="paper-table">
                 <tbody>
                   <tr>
@@ -354,7 +354,7 @@ export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
                 </tbody>
                 <tfoot>
                   <tr className="strong">
-                    <td>Total paid {b.pool ? 'back to the pool' : 'to you'}</td>
+                    <td>Total paid {b.pool ? 'back to the SOC Fund' : 'to you'}</td>
                     <td className="r num">{M.money2(p.total)}</td>
                   </tr>
                 </tfoot>

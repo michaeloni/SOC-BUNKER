@@ -79,7 +79,7 @@ export const STATUS_INFO: Record<Status, { label: string; pill: string }> = {
 
 export function unpack(e: EventRow): Deal {
   const { tiers_json, costs_json, backers_json, ...rest } = e;
-  return { ...rest, tiers: JSON.parse(tiers_json), costs: JSON.parse(costs_json), backers: JSON.parse(backers_json) };
+  return { ...rest, tiers: JSON.parse(tiers_json), costs: JSON.parse(costs_json), backers: (JSON.parse(backers_json) as Backer[]).map((b) => (b.pool ? { ...b, name: FUND } : b)) };
 }
 
 export async function getDeal(db: D1Database, id: number): Promise<Deal | null> {
@@ -180,15 +180,18 @@ export function readForm(f: FormData, prev: Deal): Deal {
         note: str(f.getAll('backers.note')[i], 300),
       };
     });
-    // Exactly one pool row, always first.
+    // Exactly one SOC Fund row, always first.
     const pool = d.backers.filter((b) => b.pool);
     d.backers = [pool[0] ?? defaultPool(0), ...d.backers.filter((b) => !b.pool)];
   }
   return d;
 }
 
+/** What the SOC's own money is called everywhere people see it. Inside the code and database it's still "pool". */
+export const FUND = 'SOC Fund';
+
 export function defaultPool(amount: number): Backer {
-  return { name: 'SOC pool', pool: true, amount, kind: 'pro', value: 0, max: 0, min: 0, risk: 'share', note: '' };
+  return { name: FUND, pool: true, amount, kind: 'pro', value: 0, max: 0, min: 0, risk: 'share', note: '' };
 }
 
 /** Starting values for a new event, taken from Settings. */
@@ -314,7 +317,7 @@ export function diffSummary(a: Deal, b: Deal): string[] {
     ['ticket_fee_pct', 'per-ticket costs'],
     ['tax_mode', 'tax'],
     ['tax_rate', 'tax rate'],
-    ['pool_shares', 'pool shares profit'],
+    ['pool_shares', 'SOC Fund shares profit'],
     ['comps', 'comps'],
     ['venue_owes', 'venue balance'],
   ];
@@ -342,4 +345,9 @@ export function applyForm(f: FormData, prev: Deal): Deal {
     next.costs = next.costs.map((c, i) => (i < prev.costs.length ? { ...c, name: prev.costs[i].name, budget: prev.costs[i].budget } : { ...c, budget: 0 }));
   }
   return next;
+}
+
+/** Ledger lines written before the SOC Fund rename still say "pool"; show them with the new name. */
+export function fundLabel(label: string): string {
+  return label.replace('Pool money into the event', 'SOC Fund money into the event').replace('back to the pool', 'back to the SOC Fund');
 }

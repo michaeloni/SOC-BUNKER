@@ -165,7 +165,7 @@ function init(form) {
     $$('[data-rows="backer"] [data-row="backer"]').forEach((card, i) => {
       const b = d.backers[i];
       if (!b) return;
-      card.querySelector('[data-out="backerTitle"]').textContent = b.pool ? 'SOC pool' : b.name;
+      card.querySelector('[data-out="backerTitle"]').textContent = b.pool ? 'SOC Fund' : b.name;
       card.querySelector('[data-out="backerSentence"]').textContent = M.dealSentence(b, !!d.pool_shares);
       const label = card.querySelector('[data-out="valueLabel"]');
       if (label) label.textContent = b.kind === 'flat' ? 'Bonus ($)' : b.kind === 'fixed' ? 'Return on money in (%)' : 'Their % of profit';

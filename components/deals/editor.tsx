@@ -5,7 +5,7 @@
 import * as M from '../../public/js/dealmath.js';
 import { Fragment, type ReactNode } from 'react';
 import type { Backer, Deal } from '../../lib/deals/store';
-import { STATUS_INFO } from '../../lib/deals/store';
+import { FUND, STATUS_INFO } from '../../lib/deals/store';
 import { Card } from '../parts';
 import { ContactHint, ContactLink, PeopleList, type ContactRef } from '../contactLinks';
 import { fmtDate } from '../../lib/format';
@@ -175,7 +175,7 @@ export function ActualRow({ c, ro, payers }: { c: Deal['costs'][number]; ro: boo
         </span>
       </td>
       <td data-label="Paid by">
-        <input className="in" name="costs.paid_by" defaultValue={c.paid_by} readOnly={ro} list="payers" aria-label="Paid by" placeholder="Pool" />
+        <input className="in" name="costs.paid_by" defaultValue={c.paid_by} readOnly={ro} list="payers" aria-label="Paid by" placeholder="SOC Fund" />
       </td>
       <td data-label="Receipt">
         <select className="in" name="costs.receipt" aria-label="Receipt" disabled={ro} defaultValue={c.receipt ? '1' : '0'}>
@@ -197,7 +197,7 @@ export function BackerCard({ b, ro, poolShares, people = [] }: { b: Backer; ro: 
     <div className="card backer" data-row="backer">
       <input type="hidden" name="backers.pool" defaultValue={b.pool ? '1' : '0'} />
       <div className="chead">
-        <h3 data-out="backerTitle">{b.pool ? 'SOC pool' : b.name || 'New backer'}</h3>
+        <h3 data-out="backerTitle">{b.pool ? FUND : b.name || 'New backer'}</h3>
         {!b.pool && !ro && (
           <button type="button" className="ibtn sm" data-remove="backer" aria-label="Remove backer">
             ×
@@ -209,7 +209,7 @@ export function BackerCard({ b, ro, poolShares, people = [] }: { b: Backer; ro: 
       </p>
       <div className="form">
         {b.pool ? (
-          <input type="hidden" name="backers.name" defaultValue="SOC pool" />
+          <input type="hidden" name="backers.name" defaultValue={FUND} />
         ) : (
           <Field label="Name" name="backers.name" value={b.name} ro={ro} list="people-list" hint={<ContactHint name={b.name} people={people} kind="other" />} />
         )}
@@ -292,7 +292,7 @@ export function Editor({
   const fund = M.funding(d);
   const poolShares = !!d.pool_shares;
   const beShare = be === null ? 1 : be / Math.max(1, sell.qty);
-  const payers = ['Pool', 'Venue', ...d.backers.filter((b) => !b.pool).map((b) => b.name)];
+  const payers = [FUND, 'Venue', ...d.backers.filter((b) => !b.pool).map((b) => b.name)];
   const shares = [0.4, 0.6, 0.8, 1];
 
   const tab = (v: View, label: string) => (
@@ -337,7 +337,7 @@ export function Editor({
         <nav className="seg tabs-seg deal-tabs" aria-label="Deal views">
           {tab('offer', 'Offer')}
           {tab('settle', 'Settlement')}
-          {tab('backers', 'Pool and backers')}
+          {tab('backers', 'SOC Fund and backers')}
           {tab('letter', 'Offer letter')}
           {locked && tab('statements', 'Statements')}
         </nav>
@@ -346,7 +346,7 @@ export function Editor({
       {/* ---------------- OFFER ---------------- */}
       <section data-view-panel="offer" hidden={view !== 'offer'}>
         <div className="bento">
-          <Card className="span-4" title="Into the pool at sellout">
+          <Card className="span-4" title="Into the SOC Fund at sellout">
             <div className="big num" data-out="profit" data-sign={sell.profit < 0 ? 'neg' : ''}>
               {M.money(sell.profit)}
             </div>
@@ -679,9 +679,9 @@ export function Editor({
             </div>
             <div className="sub">Artist deposit plus every budgeted cost.</div>
           </Card>
-          <Card className="span-6" title="Pool rules for this event">
+          <Card className="span-6" title="SOC Fund rules for this event">
             <label className="f">
-              Pool takes a profit share like a backer
+              SOC Fund takes a profit share like a backer
               <select className="in" name="pool_shares" data-calc="true" disabled={settled} defaultValue={poolShares ? '1' : '0'}>
                 <option value="1">
                   Yes, share by money in
@@ -693,7 +693,7 @@ export function Editor({
               {settled && <input type="hidden" name="pool_shares" defaultValue={poolShares ? '1' : '0'} />}
             </label>
             <p className="hint">
-              Either way the pool keeps whatever is left after every backer is paid. <a href="/deals/pool">Open the pool ledger</a>
+              Either way the SOC Fund keeps whatever is left after every backer is paid. <a href="/deals/pool">Open the fund ledger</a>
             </p>
           </Card>
         </div>
@@ -788,13 +788,13 @@ export function Editor({
             </button>
           )}
           {d.status === 'draft' || d.status === 'sent' ? (
-            <button className="btn" type="submit" formAction={`/deals/${d.id}/lock`} data-confirm="Lock the offer? The deal terms freeze, and the pool’s money in is recorded in the ledger." data-confirm-ok="Lock offer">
+            <button className="btn" type="submit" formAction={`/deals/${d.id}/lock`} data-confirm="Lock the offer? The deal terms freeze, and the SOC Fund’s money in is recorded in the ledger." data-confirm-ok="Lock offer">
               Lock offer
             </button>
           ) : null}
           {d.status === 'locked' && (
             <>
-              <button className="btn" type="submit" formAction={`/deals/${d.id}/settle`} data-confirm="Lock the settlement? The numbers freeze and the pool’s payout goes into the ledger." data-confirm-ok="Lock settlement">
+              <button className="btn" type="submit" formAction={`/deals/${d.id}/settle`} data-confirm="Lock the settlement? The numbers freeze and the SOC Fund’s payout goes into the ledger." data-confirm-ok="Lock settlement">
                 Lock settlement
               </button>
               {canUnlock && (
@@ -810,7 +810,7 @@ export function Editor({
                 Statements
               </a>
               {canUnlock && (
-                <button className="btn ghost" type="submit" formAction={`/deals/${d.id}/reopen`} data-confirm-ok="Reopen" data-confirm="Reopen the settlement? The pool payout is reversed in the ledger until you lock it again.">
+                <button className="btn ghost" type="submit" formAction={`/deals/${d.id}/reopen`} data-confirm-ok="Reopen" data-confirm="Reopen the settlement? The SOC Fund payout is reversed in the ledger until you lock it again.">
                   Reopen settlement
                 </button>
               )}

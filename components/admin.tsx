@@ -63,7 +63,7 @@ export const settingsHelp = {
       <p>The shared numbers every tool uses. Each one shows who last changed it and when.</p>
       <ul>
         <li>
-          <b>Money and pool settings</b> ask you to confirm and show the old and new value before saving.
+          <b>Money and SOC Fund settings</b> ask you to confirm and show the old and new value before saving.
         </li>
         <li>
           <b>Settled events never change.</b> Each settlement keeps the rates it used, so changing the tax rate today
@@ -114,7 +114,7 @@ export const dataHelp = {
 
 export const GROUPS: { key: string; title: string; blurb: string }[] = [
   { key: 'money', title: 'Money', blurb: 'Used by the Deal Desk for offers and settlements.' },
-  { key: 'pool', title: 'Pool', blurb: 'How the SOC pool and backers are paid back.' },
+  { key: 'pool', title: 'SOC Fund', blurb: 'How the SOC Fund and backers are paid back.' },
   { key: 'radar', title: 'Tour radar', blurb: 'When the weekly digest goes out and what counts as act-now.' },
   { key: 'contacts', title: 'Contacts', blurb: 'When a contact is marked as gone quiet.' },
   { key: 'promo', title: 'Promo kit', blurb: 'Defaults for tracking links.' },

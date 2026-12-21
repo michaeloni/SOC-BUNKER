@@ -289,6 +289,13 @@ percent figures on deals 1 and 5 (every view) identical to `main`.
 1099-NEC limit: `necThreshold()` ($600 to 2025, $2,000 from 2026; update it when the IRS sets the 2027 figure).
 Each download writes a change-log line.
 
+## "Pool" is called the SOC Fund on screen
+
+Only what people read changed. Code, database columns, setting keys, routes (`/deals/pool`) and help slugs still say pool.
+`FUND` and `fundLabel()` are in `lib/deals/store.ts`: the SOC's backer always shows as SOC Fund, and ledger lines written
+before the rename are shown with the new wording. Migration `0007_soc_fund_names.sql` renames two setting labels
+(applied locally; it goes to Cloudflare with `npm run db:migrate:remote`).
+
 ## Waiting on Michael
 
 Cloudflare setup, Ticketmaster/SeatGeek keys and Resend, link tracking on the site,

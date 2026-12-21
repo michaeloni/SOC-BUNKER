@@ -62,7 +62,7 @@ export const poolEntry = async (c: Ctx) => {
   }
   await c.env.DB.batch([
     ledgerStatement(c.env.DB, { eventId: null, label, detail: String(f.get('detail') ?? '').trim().slice(0, 300), amount, kind: 'manual', by: who(c) }),
-    logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'pool', action: 'add', summary: `Pool ledger: ${label} ${M.money2(amount)}` }),
+    logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'pool', action: 'add', summary: `Fund ledger: ${label} ${M.money2(amount)}` }),
   ]);
   flash(c, 'ok', 'Added to the ledger.');
   return c.redirect('/deals/pool', 303);
@@ -136,9 +136,9 @@ export const lock = async (c: Ctx) => {
       .bind(snap, who(c), prev.id),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: prev.id, action: 'lock', summary: `${d.name}: offer locked (${M.money(d.guarantee)} vs ${d.artist_pct}%)`, eventId: String(prev.id) }),
   ];
-  if (pool > 0) stmts.push(ledgerStatement(c.env.DB, { eventId: prev.id, label: 'Pool money into the event', detail: d.name, amount: -pool, kind: 'funding', by: who(c) }));
+  if (pool > 0) stmts.push(ledgerStatement(c.env.DB, { eventId: prev.id, label: 'SOC Fund money into the event', detail: d.name, amount: -pool, kind: 'funding', by: who(c) }));
   await c.env.DB.batch(stmts);
-  flash(c, 'ok', `Offer locked.${pool > 0 ? ` ${M.money(pool)} from the pool is recorded in the ledger.` : ''}`);
+  flash(c, 'ok', `Offer locked.${pool > 0 ? ` ${M.money(pool)} from the SOC Fund is recorded in the ledger.` : ''}`);
   return backTo(c, prev.id, f);
 };
 
@@ -191,10 +191,10 @@ export const settle = async (c: Ctx) => {
         "UPDATE events SET status = 'settled', settled_json = ?, settled_at = strftime('%Y-%m-%dT%H:%M:%SZ','now'), settled_by = ? WHERE id = ?",
       )
       .bind(snap, who(c), prev.id),
-    ledgerStatement(c.env.DB, { eventId: prev.id, label: 'Settlement: back to the pool', detail: d.name, amount: poolBack, kind: 'settlement', by: who(c) }),
+    ledgerStatement(c.env.DB, { eventId: prev.id, label: 'Settlement: back to the SOC Fund', detail: d.name, amount: poolBack, kind: 'settlement', by: who(c) }),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: prev.id, action: 'settle', summary: `${d.name}: settled, profit ${M.money(s.profit)}, artist due ${M.money(s.due)}`, eventId: String(prev.id) }),
   ]);
-  flash(c, 'ok', `Settled. ${M.money(poolBack)} back to the pool is recorded in the ledger.`);
+  flash(c, 'ok', `Settled. ${M.money(poolBack)} back to the SOC Fund is recorded in the ledger.`);
   return c.redirect(`/deals/${prev.id}?view=settle`, 303);
 };
 

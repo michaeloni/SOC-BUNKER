@@ -8,22 +8,23 @@ import { Card, FlashBanner, When } from '../../../components/parts';
 import { frame } from '../../../lib/frame';
 import { pageTitle, takeFlash } from '../../../lib/session';
 import { loadLedger } from '../../../lib/data/deals';
+import { fundLabel } from '../../../lib/deals/store';
 import * as M from '../../../public/js/dealmath.js';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await pageTitle('Pool ledger') };
+  return { title: await pageTitle('Fund ledger') };
 }
 
 const help = {
-  title: 'Pool ledger',
+  title: 'Fund ledger',
   guide: '/help/deal-desk/pool-ledger',
   body: (
     <>
-      <p>Every dollar in and out of the SOC pool, newest first. The balance is the sum of every line.</p>
-      <p>Locking an offer records the pool’s money going in. Locking a settlement records what comes back.</p>
-      <p>Owners can add a line by hand, for example the money the pool starts with. Lines can’t be edited; add a correcting line instead.</p>
+      <p>The SOC Fund is show profits saved for future projects. This is every dollar in and out of it, newest first. The balance is the sum of every line.</p>
+      <p>Locking an offer records the SOC Fund’s money going in. Locking a settlement records what comes back.</p>
+      <p>Owners can add a line by hand, for example the money the SOC Fund starts with. Lines can’t be edited; add a correcting line instead.</p>
     </>
   ),
 };
@@ -38,10 +39,10 @@ export default async function PoolLedger() {
     .all<{ y: string }>();
   const years = [...new Set([thisYear, ...found.results.map((r) => Number(r.y)).filter((y) => y >= 2020 && y <= 2100)])].sort((x, z) => z - x);
   return (
-    <Shell {...f} title="Pool ledger" nav="deal-desk" help={help}>
+    <Shell {...f} title="Fund ledger" nav="deal-desk" help={help}>
       <FlashBanner flash={flash} />
       <p className="crumbs">
-        <a href="/deals">Deal Desk</a> · Pool ledger
+        <a href="/deals">Deal Desk</a> · Fund ledger
       </p>
       <div className="bento">
         <Card className="span-3" title="Balance">
@@ -60,7 +61,7 @@ export default async function PoolLedger() {
                 ))}
               </select>
             </label>
-            <p className="small faint">Settled shows, backer payouts, the pool ledger and a 1099 check, as an Excel sheet.</p>
+            <p className="small faint">Settled shows, backer payouts, the fund ledger and a 1099 check, as an Excel sheet.</p>
             <div className="form-end">
               <button className="btn" type="submit">
                 Download Excel
@@ -110,7 +111,7 @@ export default async function PoolLedger() {
             {rows.length === 0 && (
               <tr>
                 <td className="empty" colSpan={5}>
-                  Nothing yet. Lock an offer, or add the pool’s starting balance.
+                  Nothing yet. Lock an offer, or add the SOC Fund’s starting balance.
                 </td>
               </tr>
             )}
@@ -120,7 +121,7 @@ export default async function PoolLedger() {
                   <When iso={r.at} />
                 </td>
                 <td data-label="What">
-                  {r.label}
+                  {fundLabel(r.label)}
                   {r.detail && <small className="faint"> · {r.detail}</small>}
                 </td>
                 <td data-label="Event">{r.event_id ? <a href={`/deals/${r.event_id}`}>{r.event_name ?? `#${r.event_id}`}</a> : <span className="faint">—</span>}</td>

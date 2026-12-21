@@ -51,9 +51,9 @@ export default async function DealList() {
             )}
           </form>
         </Card>
-        <Card className="span-4" title="Pool balance" action={<a href="/deals/pool">Ledger</a>}>
+        <Card className="span-4" title="SOC Fund" action={<a href="/deals/pool">Ledger</a>}>
           <div className="big num">{M.money(balance)}</div>
-          <div className="sub">Money the SOC pool has on hand, from the ledger.</div>
+          <div className="sub">Show profits saved for future projects. This is what it has now, from the ledger.</div>
         </Card>
       </div>
       {rows.length === 0 ? (
@@ -75,7 +75,7 @@ export default async function DealList() {
                 <b>{r.name || 'Untitled event'}</b>
                 <p>{[r.date && fmtDate(r.date), r.venue_name].filter(Boolean).join(' · ') || 'No date or venue yet'}</p>
                 <div className="deal-card-num">
-                  <small>{settled ? 'Into the pool' : 'Pool at sellout'}</small>
+                  <small>{settled ? 'Into the SOC Fund' : 'SOC Fund at sellout'}</small>
                   <span className={`num${result < 0 ? ' neg' : ''}`}>{M.money(result)}</span>
                 </div>
               </a>

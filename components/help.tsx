@@ -180,14 +180,14 @@ export const HELP: HelpPage[] = [
     slug: 'admin/settings',
     title: 'Changing shared numbers safely',
     section: 'Admin guide',
-    summary: 'Tax, fees, pool terms, radar timing and other shared settings.',
+    summary: 'Tax, fees, SOC Fund terms, radar timing and other shared settings.',
     needs: 'admin',
     body: () => (
       <>
         <p>
           Settings holds the numbers every tool shares, grouped by tool. Each one shows who last changed it and when.
         </p>
-        <h2>Money and pool settings</h2>
+        <h2>Money and SOC Fund settings</h2>
         <p>
           These are marked <b>Confirm</b>. When you save one, the app shows the old and new value side by side and asks
           you to confirm. Either owner can change them; the change goes in the Change log for the other owner to see.
@@ -263,7 +263,7 @@ export const HELP: HelpPage[] = [
       <>
         <h2>Start an event</h2>
         <p>
-          Open <b>Deal Desk</b> and press <b>New event</b>. Tax, fees and pool rules start from the shared numbers in
+          Open <b>Deal Desk</b> and press <b>New event</b>. Tax, fees and SOC Fund rules start from the shared numbers in
           Admin → Settings, and you can change them for this event. <b>Load the practice event</b> adds the Lucy Bedroque
           Dec 19 numbers to try things on; it’s marked Practice and can be deleted.
         </p>
@@ -275,7 +275,7 @@ export const HELP: HelpPage[] = [
           <li><b>Costs</b>: the budget for the night. Every cost counts against net.</li>
         </ol>
         <p>
-          The numbers at the top update as you type: what goes into the pool at a sellout, the break-even gauge, and the
+          The numbers at the top update as you type: what goes into the SOC Fund at a sellout, the break-even gauge, and the
           health checks. Nothing is saved until you press <b>Save</b>; the bar at the bottom says when there are unsaved changes.
         </p>
         <h2>Send and lock</h2>
@@ -283,7 +283,7 @@ export const HELP: HelpPage[] = [
           The <b>Offer letter</b> tab shows the letter as the artist will see it, updated as you type (even before you
           save). From there, <b>Save as PDF</b> prints just the letter with our logo, and <b>Copy as email</b> copies it as
           text. Press <b>Mark as sent</b> once it’s gone out; it saves any changes at the same time. When the artist agrees, press <b>Lock offer</b>: the deal terms, tickets and budgets freeze,
-          and the pool’s money in is written to the pool ledger. Owners can unlock it; the ledger gets a matching reversal.
+          and the SOC Fund’s money in is written to the fund ledger. Owners can unlock it; the ledger gets a matching reversal.
         </p>
         <p>The profit-by-sell-through chart is for us only. It never appears on the letter.</p>
       </>
@@ -301,7 +301,7 @@ export const HELP: HelpPage[] = [
         <ul>
           <li><b>Guarantee vs half of sellout net.</b> OK when the guarantee is no more than half of what a sellout nets. Close when it’s just over, High when it’s well over, Loss when the guarantee is more than a sellout nets.</li>
           <li><b>Break-even.</b> OK when you break even by selling 60% of tickets or fewer (sold in tier order, cheapest first, VIP left out). Risky above 60%.</li>
-          <li><b>Sellout result.</b> OK when a sellout makes money for the pool, Loss when it doesn’t.</li>
+          <li><b>Sellout result.</b> OK when a sellout makes money for the SOC Fund, Loss when it doesn’t.</li>
         </ul>
         <p>Amber or red isn’t a ban. It’s a prompt to talk it through, or to change the guarantee, prices or costs.</p>
       </>
@@ -322,7 +322,7 @@ export const HELP: HelpPage[] = [
           <li>If the venue still owes us money, or held some back, enter it as the venue balance (use a minus for money they keep).</li>
           <li><b>Pay the artist tonight</b> shows the amount due: what they earned, less the deposit already paid.</li>
           <li><b>Who gets what</b> shows each backer’s payout.</li>
-          <li>Press <b>Lock settlement</b>. The numbers freeze and the pool’s payout goes into the pool ledger.</li>
+          <li>Press <b>Lock settlement</b>. The numbers freeze and the SOC Fund’s payout goes into the fund ledger.</li>
         </ol>
         <p>Once the offer is locked, a <b>Statements</b> tab appears: the artist’s settlement and one statement per backer, ready to <b>Save as PDF</b>. Owners can reopen a settlement; the ledger gets a reversal until it’s locked again.</p>
       </>
@@ -330,13 +330,13 @@ export const HELP: HelpPage[] = [
   },
   {
     slug: 'deal-desk/backers',
-    title: 'Pool and backers',
+    title: 'SOC Fund and backers',
     section: 'Deal Desk',
     summary: 'Who puts money in, the four kinds of deal, caps, minimums and who is paid back first.',
     needs: 'tools',
     body: () => (
       <>
-        <p>The SOC pool is always the first backer. Add anyone else who puts money in with <b>+ Add backer</b>. Each one gets their own deal:</p>
+        <p>The SOC Fund is show profits saved for future projects, and it’s always the first backer. Add anyone else who puts money in with <b>+ Add backer</b>. Each one gets their own deal:</p>
         <ul>
           <li><b>Share by money in</b>: profit split in line with what each person put in.</li>
           <li><b>Agreed % of profit</b>: a set share of the night’s profit.</li>
@@ -344,12 +344,12 @@ export const HELP: HelpPage[] = [
           <li><b>Flat bonus</b>: a set dollar amount on top of their money.</li>
         </ul>
         <p>
-          <b>Most profit</b> caps what they can make; anything over goes to the pool. <b>Minimum profit</b> tops them up
-          from the pool when there is profit. <b>Paid back first</b> means they get their money back before anyone else
+          <b>Most profit</b> caps what they can make; anything over goes to the SOC Fund. <b>Minimum profit</b> tops them up
+          from the SOC Fund when there is profit. <b>Paid back first</b> means they get their money back before anyone else
           if the night loses money; otherwise they share the loss in line with what they put in.
         </p>
         <p>
-          The pool rule switch decides whether the pool takes a profit share like a backer. Either way, the pool keeps
+          The SOC Fund rule switch decides whether the fund takes a profit share like a backer. Either way, the fund keeps
           what’s left. <b>What each person gets back</b> shows payouts at 40%, 60%, 80% and 100% sold.
         </p>
       </>
@@ -357,23 +357,23 @@ export const HELP: HelpPage[] = [
   },
   {
     slug: 'deal-desk/pool-ledger',
-    title: 'The pool ledger',
+    title: 'The fund ledger',
     section: 'Deal Desk',
-    summary: 'How the pool balance is worked out, and adding lines by hand.',
+    summary: 'How the SOC Fund balance is worked out, and adding lines by hand.',
     needs: 'tools',
     body: () => (
       <>
-        <p>The ledger is every dollar into and out of the SOC pool. The balance is simply the sum of every line.</p>
+        <p>The ledger is every dollar into and out of the SOC Fund. The balance is simply the sum of every line.</p>
         <ul>
-          <li>Locking an offer adds a minus line: the pool’s money going into the event.</li>
-          <li>Locking a settlement adds a plus line: the pool’s money back plus its profit.</li>
+          <li>Locking an offer adds a minus line: the SOC Fund’s money going into the event.</li>
+          <li>Locking a settlement adds a plus line: the SOC Fund’s money back plus its profit.</li>
           <li>Unlocking or reopening adds a reversal, so the history stays complete.</li>
         </ul>
-        <p>Owners can add lines by hand, such as the pool’s starting balance. Lines can’t be edited or deleted; fix a mistake with a correcting line.</p>
+        <p>Owners can add lines by hand, such as the SOC Fund’s starting balance. Lines can’t be edited or deleted; fix a mistake with a correcting line.</p>
         <h2>The yearly sheet for your accountant</h2>
         <p>
-          On the pool ledger, <b>Download Excel</b> under “For your accountant” gives one workbook for a year: every settled show (gross, tax,
-          expenses, net, artist paid, profit), every backer payout, the pool ledger with its running balance, and a <b>1099 check</b>.
+          On the fund ledger, <b>Download Excel</b> under “For your accountant” gives one workbook for a year: every settled show (gross, tax,
+          expenses, net, artist paid, profit), every backer payout, the fund ledger with its running balance, and a <b>1099 check</b>.
         </p>
         <p>
           The 1099 check adds up what each person was paid in the year. Artist fees of the 1099-NEC limit or more are flagged ($2,000 for money
@@ -408,8 +408,8 @@ export const HELP: HelpPage[] = [
         <ol>
           <li>Backers get their money back. Paid-back-first backers come before everyone else. If the night lost money, the loss comes out here.</li>
           <li>Agreed amounts are paid: agreed %, fixed returns and flat bonuses. If they add up to more than the profit, they’re scaled down evenly.</li>
-          <li>What’s left is shared by money in among share-by-money-in backers (and the pool, if the pool rule is on).</li>
-          <li>Caps and minimums move money to or from the pool. Anything left over goes to the pool.</li>
+          <li>What’s left is shared by money in among share-by-money-in backers (and the SOC Fund, if the SOC Fund rule is on).</li>
+          <li>Caps and minimums move money to or from the SOC Fund. Anything left over goes to the SOC Fund.</li>
         </ol>
         <p>The app and these pages use one shared copy of the math, so the screen, the letter and the statements always agree.</p>
       </>

@@ -15,6 +15,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
       'The save bar at the bottom of the Deal Desk (like “Settled and locked.”) and the pop-up messages are easy to read again, also over the white letter and statements.',
       'The light and dark switch always switches now. Before, when the browser skipped its fade, the click could do nothing.',
       'Contacts › People: filter by relationship, follow-up (due or late, due this week, none set) and the artist someone covers, and sort by any column. In the table, click a column name to sort; click again to flip it. On a phone, use the Sort menu and the arrow next to it.',
+      'The pool is now the SOC Fund: show profits saved for future projects. Its ledger is the Fund ledger. Only the name changed; every number is the same.',
       'Admin › People: cards keep their own height when one is opened for editing, Edit looks like a button, long emails no longer break mid-word, an email isn’t shown twice when there’s no name, and the first owner shows “Set up BUNKER”.',
       'Hints under a form or its buttons (Admin › People, Promo kit, Deal Desk backers) have breathing room instead of touching the button.',
       'Excel downloads: each show’s settlement (Statements tab → Download Excel), and a yearly sheet for your accountant on the Pool ledger with every settled show, backer payout, the pool ledger and a 1099 check. They only read, and every figure matches the statements to the cent.',

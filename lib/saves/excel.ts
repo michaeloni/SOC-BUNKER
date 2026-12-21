@@ -6,7 +6,7 @@
 import type { Ctx } from '../actions';
 import { logStatement } from '../db';
 import * as M from '../../public/js/dealmath.js';
-import { getDeal, type Deal } from '../deals/store';
+import { FUND, fundLabel, getDeal, type Deal } from '../deals/store';
 import { dealLine } from '../../components/deals/print';
 import { fmtDate } from '../format';
 import { todayCentral } from '../radar/flags';
@@ -70,7 +70,7 @@ function settlementSheets(d: Deal, org: string): Sheet[] {
     head('Backer', 'The deal', 'Put in', 'Money back', 'Profit', 'Total paid'),
     ...d.backers.map((x, i): Cell[] => {
       const p = s.payouts[i] ?? { back: 0, gain: 0, total: 0 };
-      return [x.pool ? 'SOC pool' : x.name, M.dealSentence(x, !!d.pool_shares), $(x.amount), $(p.back), $(p.gain), $b(p.total)];
+      return [x.pool ? FUND : x.name, M.dealSentence(x, !!d.pool_shares), $(x.amount), $(p.back), $(p.gain), $b(p.total)];
     }),
   ];
   return [
@@ -104,7 +104,7 @@ export const payoutsXlsx = async (c: Ctx) => {
   const before = (await db.prepare('SELECT COALESCE(SUM(amount), 0) AS b FROM pool_ledger WHERE substr(at, 1, 4) < ?').bind(String(year)).first<{ b: number }>())?.b ?? 0;
 
   const shows: Cell[][] = [[{ v: `Settled shows, ${year}`, s: 'title' }], [note(`${deals.length} settled ${deals.length === 1 ? 'show' : 'shows'} dated in ${year}. Figures match the Deal Desk statements to the cent.`)], [], head('Date', 'Show', 'Artist', 'Venue', 'Gross', 'Sales tax', 'Expenses', 'Net', 'Artist paid', 'Profit')];
-  const pays: Cell[][] = [[{ v: `Backer payouts, ${year}`, s: 'title' }], [note('Each backer on each settled show. The SOC pool’s share goes back into the pool.')], [], head('Date', 'Show', 'Backer', 'Put in', 'Money back', 'Profit', 'Total paid')];
+  const pays: Cell[][] = [[{ v: `Backer payouts, ${year}`, s: 'title' }], [note('Each backer on each settled show. The SOC Fund’s share goes back into the fund.')], [], head('Date', 'Show', 'Backer', 'Put in', 'Money back', 'Profit', 'Total paid')];
   const people = new Map<string, { name: string; artist: number; profit: number; shows: Set<string> }>();
   const add = (name: string, k: 'artist' | 'profit', v: number, show: string) => {
     const key = name.trim().toLowerCase();
@@ -122,7 +122,7 @@ export const payoutsXlsx = async (c: Ctx) => {
     add(d.artist || d.name, 'artist', s.artist, d.name);
     d.backers.forEach((x, i) => {
       const p = s.payouts[i] ?? { back: 0, gain: 0, total: 0 };
-      pays.push([d.date, d.name, x.pool ? 'SOC pool' : x.name, $(x.amount), $(p.back), $(p.gain), $b(p.total)]);
+      pays.push([d.date, d.name, x.pool ? FUND : x.name, $(x.amount), $(p.back), $(p.gain), $b(p.total)]);
       if (!x.pool) add(x.name, 'profit', p.gain, d.name);
     });
   }
@@ -142,10 +142,10 @@ export const payoutsXlsx = async (c: Ctx) => {
   }
 
   let bal = cents(before);
-  const ledger: Cell[][] = [[{ v: `Pool ledger, ${year}`, s: 'title' }], [note(`Balance on Jan 1: ${M.money2(before)}.`)], [], head('Date', 'What', 'Show', 'Kind', 'Note', 'Amount', 'Balance')];
+  const ledger: Cell[][] = [[{ v: `Fund ledger, ${year}`, s: 'title' }], [note(`Balance on Jan 1: ${M.money2(before)}.`)], [], head('Date', 'What', 'Show', 'Kind', 'Note', 'Amount', 'Balance')];
   for (const l of lines) {
     bal = cents(bal + cents(l.amount));
-    ledger.push([l.at.slice(0, 10), l.label, l.event_name ?? '', l.kind, l.detail, $(l.amount), $(bal)]);
+    ledger.push([l.at.slice(0, 10), fundLabel(l.label), l.event_name ?? '', l.kind, l.detail, $(l.amount), $(bal)]);
   }
   ledger.push([b(`Balance on Dec 31`), null, null, null, null, null, $b(bal)]);
 
@@ -154,7 +154,7 @@ export const payoutsXlsx = async (c: Ctx) => {
       { name: 'Shows', cols: [12, 30, 20, 22, 13, 12, 13, 13, 13, 13], rows: shows, freeze: 4 },
       { name: 'Backer payouts', cols: [12, 30, 22, 12, 13, 12, 13], rows: pays, freeze: 4 },
       { name: '1099 check', cols: [26, 14, 14, 40, 30], rows: check, freeze: 6 },
-      { name: 'Pool ledger', cols: [12, 30, 24, 12, 36, 13, 13], rows: ledger, freeze: 4 },
+      { name: 'Fund ledger', cols: [12, 30, 24, 12, 36, 13, 13], rows: ledger, freeze: 4 },
     ],
     `${c.env.ORG_NAME} payouts ${year}`,
   );
