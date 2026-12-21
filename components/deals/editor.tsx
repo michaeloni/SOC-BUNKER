@@ -4,7 +4,7 @@
 
 import * as M from '../../public/js/dealmath.js';
 import { Fragment, type ReactNode } from 'react';
-import type { Backer, Deal } from '../../lib/deals/store';
+import type { Artist, Backer, Deal } from '../../lib/deals/store';
 import { FUND, STATUS_INFO } from '../../lib/deals/store';
 import { Card } from '../parts';
 import { ContactHint, ContactLink, PeopleList, type ContactRef } from '../contactLinks';
@@ -193,6 +193,80 @@ export function ActualRow({ c, ro, payers }: { c: Deal['costs'][number]; ro: boo
   );
 }
 
+/** One act on the bill: who, their role, how they're paid, and their agent. */
+export function ArtistRow({ a, ro, people = [], extra }: { a: Artist; ro: boolean; people?: ContactRef[]; extra?: ReactNode }) {
+  const vs = a.pay !== 'flat';
+  const sel = (name: string, value: string, opts: string[][], label: string) => (
+    <label className="f">
+      {label}
+      <select className="in" name={name} data-calc="true" disabled={ro} defaultValue={value}>
+        {opts.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+      {ro && <input type="hidden" name={name} defaultValue={value} />}
+    </label>
+  );
+  return (
+    <div className="artist-row" data-row="artist">
+      <div className="artist-top">
+        <Field label="Artist" name="artists.name" value={a.name} ro={ro} list="artist-list" hint={<ContactHint name={a.name} people={people} kind="artist" extra={extra} />} />
+        {sel('artists.role', a.role, M.ROLES, 'Role')}
+        {sel('artists.pay', a.pay, [['vs', 'Guarantee vs %'], ['flat', 'Flat fee']], 'Pay')}
+        <div className="row-x">
+          {!ro && (
+            <button type="button" className="ibtn sm" data-remove="artist" aria-label="Remove artist">
+              ×
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="form artist-terms">
+        <label className="f">
+          <span data-out="feeLabel">{vs ? 'Guarantee' : 'Fee'}</span>
+          <span className="affix has-pre">
+            <span className="pre">$</span>
+            <input className="in num" name="artists.fee" defaultValue={String(a.fee)} inputMode="decimal" readOnly={ro} data-calc="true" />
+          </span>
+        </label>
+        <label className="f" data-show-pay="vs" hidden={!vs}>
+          % of net, whichever is greater
+          <span className="affix has-post">
+            <input className="in num" name="artists.pct" defaultValue={String(a.pct)} inputMode="decimal" readOnly={ro} data-calc="true" />
+            <span className="post">%</span>
+          </span>
+        </label>
+        <label className="f" data-show-pay="vs" hidden={!vs}>
+          Bonus at tickets sold
+          <input className="in num" name="artists.bonus_at" defaultValue={String(a.bonus_at)} inputMode="decimal" readOnly={ro} data-calc="true" />
+        </label>
+        <label className="f" data-show-pay="vs" hidden={!vs}>
+          Bonus
+          <span className="affix has-pre">
+            <span className="pre">$</span>
+            <input className="in num" name="artists.bonus_amount" defaultValue={String(a.bonus_amount)} inputMode="decimal" readOnly={ro} data-calc="true" />
+          </span>
+        </label>
+        <label className="f">
+          Deposit
+          <span className="affix has-pre">
+            <span className="pre">$</span>
+            <input className="in num" name="artists.deposit" defaultValue={String(a.deposit)} inputMode="decimal" readOnly={ro} data-calc="true" />
+          </span>
+        </label>
+      </div>
+      <div className="form artist-agent">
+        <Field label="Agent" name="artists.agent_name" value={a.agent_name} list="agent-list" placeholder="Who their offer goes to" />
+        <Field label="Agent email" name="artists.agent_email" value={a.agent_email} type="email" />
+        <p className="fill-note" data-fill-note="agent" hidden></p>
+      </div>
+      <p className="artist-say" data-out="artistSay"></p>
+    </div>
+  );
+}
+
 export function BackerCard({ b, ro, poolShares, people = [] }: { b: Backer; ro: boolean; poolShares: boolean; people?: ContactRef[] }) {
   return (
     <div className="card backer" data-row="backer">
@@ -294,6 +368,7 @@ export function Editor({
   const be = M.breakEven(d);
   const beVip = M.breakEven(d, true);
   const vs = M.versusPoint(d);
+  const lead = M.leadIndex(d);
   const s = M.settle(d);
   const fund = M.funding(d);
   const poolShares = !!d.pool_shares;
@@ -322,6 +397,9 @@ export function Editor({
       </template>
       <template data-tpl="actual">
         <ActualRow c={{ name: '', budget: 0, actual: 0, paid_by: '', receipt: false }} ro={false} payers={payers} />
+      </template>
+      <template data-tpl="artist">
+        <ArtistRow a={{ name: '', role: 'support', pay: 'flat', fee: 0, pct: 0, bonus_at: 0, bonus_amount: 0, deposit: 0, agent_name: '', agent_email: '' }} ro={false} people={people} />
       </template>
       <template data-tpl="backer">
         <BackerCard b={{ name: '', pool: false, amount: 0, kind: 'pct', value: 10, max: 0, min: 0, risk: 'share', note: '' }} ro={false} poolShares={poolShares} />
@@ -418,42 +496,19 @@ export function Editor({
           <Card className="span-6" title="Show">
             <div className="form">
               <Field label="Event name" name="name" value={d.name} />
-              <Field
-                label="Artist"
-                name="artist"
-                value={d.artist}
-                list="artist-list"
-                hint={
-                  <ContactHint
-                    name={d.artist}
-                    people={people}
-                    kind="artist"
-                    extra={
-                      covers.length > 0 && (
-                        <span className="block">
-                          Represented by{' '}
-                          {covers.map((c, i) => (
-                            <Fragment key={c.id}>
-                              {i > 0 && ', '}
-                              <ContactLink name={c.name} people={covers} kind={c.kind} />
-                            </Fragment>
-                          ))}
-                        </span>
-                      )
-                    }
-                  />
-                }
-              />
-              <p className="fill-note" data-fill-note="agent" hidden></p>
-              <Field label="Agent" name="agent_name" value={d.agent_name ?? ''} list="agent-list" placeholder="Who the offer goes to" />
-              <Field label="Agent email" name="agent_email" value={d.agent_email ?? ''} type="email" />
               <Field label="Date" name="date" value={d.date} type="date" />
               <Field label="Follows (main show)" name="follows" value={d.follows} placeholder="Main show and venue" />
               <Field label="Doors" name="doors" value={d.doors} placeholder="10:00 PM" />
               <Field label="Set time" name="set_time" value={d.set_time} placeholder="12:00 to 12:30 AM" />
               <Field label="City" name="city" value={d.city} />
               <Field label="Age policy" name="age_policy" value={d.age_policy} placeholder="21+" />
-              <Field label="Lineup" name="lineup" value={d.lineup} hint={<ContactHint name={d.lineup} people={people} kind="artist" />} />
+              <Field
+                label="Also on the bill"
+                name="lineup"
+                value={d.lineup}
+                placeholder="Acts not paid through this deal"
+                info="Paid acts go in Artists below. Anything here is added to the lineup in the promo kit."
+              />
             </div>
           </Card>
           <Card className="span-6" title="Venue">
@@ -466,6 +521,58 @@ export function Editor({
               <Field label="Buyer" name="buyer" value={d.buyer} placeholder="Name, SONSOFCRISIS" />
             </div>
           </Card>
+        </div>
+
+        <div className="bento">
+        <Card className="span-12 artists-card" title="Artists" action={<Lock on={locked} />}>
+          <p className="lead-sm">In billing order. The first headliner is the name on the deal list and promo kit. Flat fees come off first; each % is of the net after them.</p>
+          <div data-rows="artist">
+            {d.artists.map((a, i) => (
+              <ArtistRow
+                key={i}
+                a={a}
+                ro={locked}
+                people={people}
+                extra={
+                  i === lead &&
+                  covers.length > 0 && (
+                    <span className="block">
+                      Represented by{' '}
+                      {covers.map((c, k) => (
+                        <Fragment key={c.id}>
+                          {k > 0 && ', '}
+                          <ContactLink name={c.name} people={covers} kind={c.kind} />
+                        </Fragment>
+                      ))}
+                    </span>
+                  )
+                }
+              />
+            ))}
+          </div>
+          {!locked && (
+            <button type="button" className="btn" data-add="artist">
+              + Add artist
+            </button>
+          )}
+          <div className="artist-totals">
+            <div>
+              <span className="muted">All artists at a sellout</span>
+              <b className="num" data-out="artistsTotal">{M.money(sell.artist)}</b>
+            </div>
+            <div>
+              <span className="muted">Deposits before the night</span>
+              <b className="num" data-out="artistsDeposits">{M.money(M.deposits(d))}</b>
+            </div>
+            <div>
+              <span className="muted">Left for the SOC Fund and backers</span>
+              <b className="num" data-out="artistsLeft">{M.money(sell.profit)}</b>
+            </div>
+          </div>
+          <p className="hint warn-text" data-out="artistsWarn" hidden={sell.artist <= sell.net}>
+            At a sellout the artists get more than the night nets. Check the % and guarantees.
+          </p>
+        </Card>
         </div>
 
         <div className="bento">
@@ -507,18 +614,6 @@ export function Editor({
 
           <Card className="span-4" title="Deal" action={<Lock on={locked} />}>
             <div className="form one">
-              <Field label="Guarantee" name="guarantee" value={d.guarantee} money ro={locked} />
-              <Field
-                label="Artist % of net, whichever is greater"
-                name="artist_pct"
-                value={d.artist_pct}
-                pct
-                ro={locked}
-                info="The artist gets the guarantee or this % of net, whichever is more."
-              />
-              <Field label="Bonus at tickets sold (0 = none)" name="bonus_at" value={d.bonus_at} numeric ro={locked} />
-              <Field label="Bonus" name="bonus_amount" value={d.bonus_amount} money ro={locked} />
-              <Field label="Deposit to artist" name="deposit" value={d.deposit} money ro={locked} />
               <Field
                 label="Per-ticket costs we pay"
                 name="ticket_fee_pct"
@@ -748,13 +843,30 @@ export function Editor({
             The offer as it stands. Save before you send it.
           </p>
           <div className="btns">
-            <button type="button" className="btn" data-copy="#offer-email">
+            {d.artists.length > 1 && (
+              <select className="in letter-pick" data-letter-pick="true" defaultValue={String(lead)} aria-label="Letter for">
+                {d.artists.map((a, i) => (
+                  <option key={i} value={i}>
+                    {`Letter for ${a.name || `artist ${i + 1}`}`}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button type="button" className="btn" data-copy={`#offer-email-${lead}`} data-letter-copy="true">
               Copy as email
             </button>
-            {d.agent_email && (
-              <a className="btn" href={`mailto:${encodeURIComponent(d.agent_email)}?subject=${encodeURIComponent(`Offer: ${d.artist || 'Artist'}`)}`}>
-                Email {d.agent_name ? d.agent_name.trim().split(/\s+/)[0] : 'the agent'}
-              </a>
+            {d.artists.map((a, i) =>
+              a.agent_email ? (
+                <a
+                  key={i}
+                  className="btn"
+                  data-letter-mail={i}
+                  hidden={i !== lead}
+                  href={`mailto:${encodeURIComponent(a.agent_email)}?subject=${encodeURIComponent(`Offer: ${a.name || 'Artist'}`)}`}
+                >
+                  Email {a.agent_name ? a.agent_name.trim().split(/\s+/)[0] : 'the agent'}
+                </a>
+              ) : null,
             )}
             {d.status === 'draft' && (
               <button className="btn" type="submit" formAction={`/deals/${d.id}/sent`}>
@@ -856,6 +968,7 @@ function Bar({ p, max, top }: { p: number; max: number; top: boolean }) {
 
 export function SettleSteps({ d }: { d: Deal }) {
   const s = M.settle(d);
+  const al = M.artistLines(d, s);
   const total = d.tiers.reduce((a, t) => a + t.qty, 0);
   const rows: [string, string, boolean?][] = [
     ['Tickets sold', `${s.qty} of ${total}${d.comps ? ` · ${d.comps} comps` : ''}`],
@@ -863,10 +976,10 @@ export function SettleSteps({ d }: { d: Deal }) {
     ...(s.tax ? ([['Sales tax', M.money(-s.tax)]] as [string, string][]) : []),
     ['Expenses', M.money(-s.cost)],
     ['Net', M.money(s.net), true],
-    [`Artist (${s.usesPct ? `${d.artist_pct}% of net` : 'guarantee'}${s.bonus ? ' + bonus' : ''})`, M.money(s.artist)],
-    ['Deposit already paid', M.money(-d.deposit)],
+    ...al.lines.map(([l, v]) => [l, M.money(v)] as [string, string]),
+    [al.deposit[0], M.money(al.deposit[1])],
     ...(s.venueOwes ? ([['Venue balance', M.money(s.venueOwes)]] as [string, string][]) : []),
-    ['Profit after the artist', M.money(s.profit), true],
+    [al.profitLabel, M.money(s.profit), true],
   ];
   return (
     <>

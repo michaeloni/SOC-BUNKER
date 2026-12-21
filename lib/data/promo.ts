@@ -56,10 +56,17 @@ export async function freeSlug(db: D1Database, slug: string, date: string, event
 /** The event and its promo row. The row is created the first time a kit opens, from the Admin → Settings defaults. */
 export async function loadPromo(db: D1Database, id: number) {
   const e = await db
-    .prepare('SELECT id, name, artist, follows, date, doors, set_time, lineup, age_policy, venue_name, venue_address, city, status, tiers_json FROM events WHERE id = ?')
+    .prepare('SELECT id, name, artist, follows, date, doors, set_time, lineup, age_policy, venue_name, venue_address, city, status, tiers_json, artists_json FROM events WHERE id = ?')
     .bind(id)
-    .first<PromoEvent>();
+    .first<PromoEvent & { artists_json?: string }>();
   if (!e) return null;
+  // The lineup is everyone else on the bill, in billing order, then anything in "Also on the bill".
+  try {
+    const bill: { name: string; role: string }[] = JSON.parse(e.artists_json || '[]');
+    const others = bill.map((a) => a.name.trim()).filter((n) => n && n.toLowerCase() !== e.artist.trim().toLowerCase());
+    if (others.length) e.lineup = [...others, e.lineup.trim()].filter(Boolean).join('\n');
+  } catch {}
+  delete e.artists_json;
   let p = await db.prepare('SELECT * FROM promo WHERE event_id = ?').bind(id).first<Promo>();
   if (!p) {
     const set = Object.fromEntries((await allSettings(db)).map((x) => [x.key, Number(x.value)]));

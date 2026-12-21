@@ -316,3 +316,19 @@ returns the existing one if the name is already there. New deals get `buyerFor()
 and email address the agent; promo group texts and the flyer check include the venue address.
 Checked: all 1,425 money and percent figures on deals 1, 5 and 9 (every view) identical before and after; fills tested
 in Chrome at localhost and 127.0.0.1, settled deal untouched, phone width without overflow.
+
+## More than one artist (branch `multi-artist`, on top of `autofill`)
+
+Migration `0010_artists.sql` adds `events.artists_json` (`'[]'` = saved before this). `Artist` and `legacyArtists()`,
+`leadOf()`, `mirrorLead()` are in lib/deals/store.ts: `unpack()` turns `'[]'` into one headliner row from the old
+columns, and every save mirrors the lead artist (first headliner/co-headliner) back into `artist`, `guarantee`,
+`artist_pct`, bonus, `deposit` and agent, so lists, the promo kit, search and Touring near us keep reading one name.
+dealmath.js: `artistsOf()` (same fallback), `run()` takes flat fees off first and gives each vs artist
+max(guarantee, % × (net − flat fees)) + bonus; returns `flat`, `pctNet`, `artists[]`. `versusPoint(d, i)`,
+`guaranteed()`, `deposits()`, `artistLines()`, `artistDeal()`, `settle().dues`. With one artist every number is the
+same calculation as before (flat = 0), and all 1,425 money/percent figures on deals 1, 5 and 9 were checked identical
+(the only change on the page is three new totals in the Artists card).
+Letters: `forArtist(d, i)` in components/deals/print.tsx; one letter per artist (`data-artist`, picker
+`[data-letter-pick]`, emails `#offer-email-<i>`); a hidden letter isn't printed (app.js drops `[hidden]`).
+Statements: one settlement page per artist. Locked offers freeze the artist rows except agent name and email.
+Touring near us tracks its own watchlist, not deal artists, so it didn't need a change.

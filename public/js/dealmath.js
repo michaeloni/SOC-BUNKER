@@ -6,9 +6,11 @@
  * @typedef {{name:string, qty:number, price:number, vip?:boolean, sold?:number}} Tier
  * @typedef {{name:string, budget:number, actual?:number, paid_by?:string, receipt?:boolean}} Cost
  * @typedef {{name:string, pool?:boolean, amount:number, kind:'pro'|'pct'|'fixed'|'flat', value:number, max:number, min:number, risk:'share'|'first', note?:string}} Backer
+ * @typedef {{name:string, role:'headliner'|'co'|'support'|'dj', pay:'vs'|'flat', fee:number, pct:number,
+ *   bonus_at:number, bonus_amount:number, deposit:number, agent_name?:string, agent_email?:string}} Artist
  * @typedef {{guarantee:number, artist_pct:number, bonus_at:number, bonus_amount:number, deposit:number,
  *   ticket_fee_pct:number, tax_mode:'on_top'|'included', tax_rate:number, pool_shares:number|boolean,
- *   capacity:number, tiers:Tier[], costs:Cost[], backers:Backer[]}} Deal
+ *   capacity:number, tiers:Tier[], costs:Cost[], backers:Backer[], artists?:Artist[]}} Deal
  */
 
 const n = (v) => {
@@ -29,6 +31,52 @@ export function money2(v) {
 }
 export const pct = (x) => Math.round(x * 100) + '%';
 
+export const ROLES = [
+  ['headliner', 'Headliner'],
+  ['co', 'Co-headliner'],
+  ['support', 'Support'],
+  ['dj', 'DJ'],
+];
+
+/**
+ * The artists on the bill, in billing order. A deal saved before the artist list existed has one artist,
+ * read from its single-artist fields, so its numbers are exactly what they were.
+ * @returns {Artist[]}
+ */
+export function artistsOf(d) {
+  if (Array.isArray(d.artists) && d.artists.length) return d.artists;
+  return [
+    {
+      name: d.artist || '',
+      role: 'headliner',
+      pay: 'vs',
+      fee: n(d.guarantee),
+      pct: n(d.artist_pct),
+      bonus_at: n(d.bonus_at),
+      bonus_amount: n(d.bonus_amount),
+      deposit: n(d.deposit),
+      agent_name: d.agent_name || '',
+      agent_email: d.agent_email || '',
+    },
+  ];
+}
+
+/** The artist the deal is named for: the first headliner or co-headliner, else the first on the bill. */
+export function leadIndex(d) {
+  const a = artistsOf(d);
+  const i = a.findIndex((x) => x.role === 'headliner' || x.role === 'co');
+  return i < 0 ? 0 : i;
+}
+
+/** What one artist is paid, given the tickets sold and the net that percentages are taken from. */
+function artistPay(a, qty, pctNet) {
+  if (a.pay === 'flat') return { pay: n(a.fee), usesPct: false, bonus: 0, versus: 0 };
+  const versus = (n(a.pct) / 100) * pctNet;
+  const bonus = n(a.bonus_at) > 0 && qty >= n(a.bonus_at) ? n(a.bonus_amount) : 0;
+  const usesPct = versus > n(a.fee);
+  return { pay: Math.max(n(a.fee), versus) + bonus, usesPct, bonus, versus };
+}
+
 /** Money left after sales tax, from what fans paid for tickets. */
 export function afterTax(gross, d) {
   return d.tax_mode === 'included' ? gross / (1 + n(d.tax_rate) / 100) : gross;
@@ -46,12 +94,15 @@ export function run(d, { sold = false, costField = 'budget', tickets = null } = 
   const taxed = afterTax(gross, d);
   const tax = gross - taxed;
   const net = taxed - cost;
-  const versus = (n(d.artist_pct) / 100) * net;
-  const bonus = n(d.bonus_at) > 0 && qty >= n(d.bonus_at) ? n(d.bonus_amount) : 0;
-  const usesPct = versus > n(d.guarantee);
-  const artist = Math.max(n(d.guarantee), versus) + bonus;
+  // Flat fees come off first; every percentage is of the net after them.
+  const list = artistsOf(d);
+  const flat = list.reduce((s, a) => s + (a.pay === 'flat' ? n(a.fee) : 0), 0);
+  const pctNet = net - flat;
+  const artists = list.map((a) => artistPay(a, qty, pctNet));
+  const artist = artists.reduce((s, a) => s + a.pay, 0);
+  const lead = artists[leadIndex(d)] ?? { usesPct: false, bonus: 0 };
   const profit = net - artist;
-  return { qty, gross, tax, fixedCost: fixed, perTicket, cost, net, artist, usesPct, bonus, profit };
+  return { qty, gross, tax, fixedCost: fixed, perTicket, cost, net, flat, pctNet, artists, artist, usesPct: lead.usesPct, bonus: lead.bonus, profit };
 }
 
 /** Gross from selling n general-admission tickets in tier order (VIP left out). */
@@ -77,16 +128,60 @@ export function breakEven(d, withVip = false) {
   return null;
 }
 
-/** Gross where the artist's percentage starts paying more than the guarantee. */
-export function versusPoint(d) {
-  const p = n(d.artist_pct) / 100;
+/** Gross where an artist's percentage starts paying more than their guarantee (the lead artist unless i is given). */
+export function versusPoint(d, i = leadIndex(d)) {
+  const list = artistsOf(d);
+  const a = list[i];
+  if (!a || a.pay === 'flat') return null;
+  const p = n(a.pct) / 100;
   if (p <= 0) return null;
-  const fixed = (d.costs || []).reduce((s, c) => s + n(c.budget), 0);
+  const fixed = (d.costs || []).reduce((s, c) => s + n(c.budget), 0) + list.reduce((s, x) => s + (x.pay === 'flat' ? n(x.fee) : 0), 0);
   const fee = n(d.ticket_fee_pct) / 100;
   const taxF = d.tax_mode === 'included' ? 1 / (1 + n(d.tax_rate) / 100) : 1;
-  // net = gross*taxF - fixed - gross*fee  →  gross = (G/p + fixed) / (taxF - fee)
+  // net = gross*taxF - fixed - flat fees - gross*fee  →  gross = (G/p + fixed) / (taxF - fee)
   const k = taxF - fee;
-  return k > 0 ? (n(d.guarantee) / p + fixed) / k : null;
+  return k > 0 ? (n(a.fee) / p + fixed) / k : null;
+}
+
+/** Everything guaranteed to the artists whatever sells: guarantees plus flat fees. */
+export function guaranteed(d) {
+  return artistsOf(d).reduce((s, a) => s + n(a.fee), 0);
+}
+
+/** Deposits paid to artists before the night. */
+export function deposits(d) {
+  return artistsOf(d).reduce((s, a) => s + n(a.deposit), 0);
+}
+
+/**
+ * The artist lines of a settlement: what each artist earns, then deposits already paid.
+ * r is run() or settle() for the same deal. One artist reads exactly as before the artist list.
+ * @returns {{lines:[string, number][], deposit:[string, number], profitLabel:string}}
+ */
+export function artistLines(d, r, bonusWord = ' + bonus') {
+  const list = artistsOf(d);
+  const how = (a, x) => (a.pay === 'flat' ? 'flat fee' : x.usesPct ? `${n(a.pct)}% of net` : 'guarantee') + (x.bonus ? bonusWord : '');
+  const lines =
+    list.length === 1
+      ? [[`Artist (${how(list[0], r.artists[0])})`, r.artist]]
+      : list.map((a, i) => [`${a.name || `Artist ${i + 1}`} (${how(a, r.artists[i])})`, r.artists[i].pay]);
+  const many = list.length > 1;
+  return {
+    lines,
+    deposit: [many ? 'Deposits already paid' : 'Deposit already paid', -deposits(d)],
+    profitLabel: many ? 'Profit after the artists' : 'Profit after the artist',
+  };
+}
+
+/** One artist's deal in a few words. */
+export function artistDeal(a) {
+  if (a.pay === 'flat') return `${money(a.fee)} flat fee`;
+  const parts = [];
+  if (n(a.fee) && n(a.pct)) parts.push(`${money(a.fee)} vs ${n(a.pct)}% of net`);
+  else if (n(a.fee)) parts.push(`${money(a.fee)} guarantee`);
+  else parts.push(`${n(a.pct)}% of net`);
+  if (n(a.bonus_at) > 0 && n(a.bonus_amount) > 0) parts.push(`+ ${money(a.bonus_amount)} bonus at ${n(a.bonus_at)} tickets`);
+  return parts.join(' ');
 }
 
 /** Profit at a share of capacity sold, with VIP selling at the same share. */
@@ -112,9 +207,9 @@ export function health(d) {
   const be = breakEven(d);
   const total = sell.qty || 1;
   const half = sell.net / 2;
-  const g = n(d.guarantee);
+  const g = guaranteed(d);
   const out = [];
-  const t1 = 'Guarantee vs half of net';
+  const t1 = artistsOf(d).length > 1 ? 'Guarantees vs half of net' : 'Guarantee vs half of net';
   if (g > sell.net) out.push({ level: 'bad', tag: 'Loss', title: t1, text: `More than a sellout nets (${money(sell.net)})` });
   else if (g <= half) out.push({ level: 'ok', tag: 'OK', title: t1, text: `Under half of sellout net (${money(half)})` });
   else if (g <= half * 1.05) out.push({ level: 'hold', tag: 'Close', title: t1, text: `${money(g - half)} over the playbook line` });
@@ -211,7 +306,7 @@ export function dealSentence(b, poolShares) {
 
 /** Cash needed before the night: artist deposit plus costs (budget), and how much is covered. */
 export function funding(d) {
-  const needed = n(d.deposit) + (d.costs || []).reduce((s, c) => s + n(c.budget), 0);
+  const needed = deposits(d) + (d.costs || []).reduce((s, c) => s + n(c.budget), 0);
   const covered = (d.backers || []).reduce((s, b) => s + n(b.amount), 0);
   return { needed, covered, missing: Math.max(0, needed - covered) };
 }
@@ -221,5 +316,7 @@ export function settle(d) {
   const r = run(d, { sold: true, costField: 'actual' });
   const venueOwes = n(d.venue_owes);
   const profit = r.profit + venueOwes;
-  return { ...r, venueOwes, profit, due: r.artist - n(d.deposit), payouts: waterfall(d, profit) };
+  const list = artistsOf(d);
+  const dues = r.artists.map((a, i) => a.pay - n(list[i].deposit));
+  return { ...r, venueOwes, profit, due: r.artist - deposits(d), dues, payouts: waterfall(d, profit) };
 }

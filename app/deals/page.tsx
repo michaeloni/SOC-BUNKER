@@ -8,7 +8,7 @@ import { frame } from '../../lib/frame';
 import { fmtDate } from '../../lib/format';
 import { pageTitle, takeFlash } from '../../lib/session';
 import { loadDealList } from '../../lib/data/deals';
-import { STATUS_INFO, type Deal } from '../../lib/deals/store';
+import { STATUS_INFO, unpack, type EventRow } from '../../lib/deals/store';
 import * as M from '../../public/js/dealmath.js';
 
 export const dynamic = 'force-dynamic';
@@ -63,7 +63,7 @@ export default async function DealList() {
       ) : (
         <div className="deal-list">
           {rows.map((r) => {
-            const d = { ...r, tiers: JSON.parse(r.tiers_json), costs: JSON.parse(r.costs_json), backers: JSON.parse(r.backers_json) } as Deal;
+            const d = unpack(r as EventRow);
             const settled = r.status === 'settled';
             const result = settled ? M.settle(d).profit : M.run(d).profit;
             return (

@@ -286,10 +286,22 @@ export const HELP: HelpPage[] = [
           and the SOC Fund’s money in is written to the fund ledger. Owners can unlock it; the ledger gets a matching reversal.
         </p>
         <p>The profit-by-sell-through chart is for us only. It never appears on the letter.</p>
+        <h2>More than one artist</h2>
+        <p>
+          The <b>Artists</b> card has a row for each act, in billing order: name, role (headliner, co-headliner, support or DJ),
+          pay (a flat fee, or a guarantee vs % of net with an optional bonus), deposit and agent. <b>+ Add artist</b> adds a row.
+          The first headliner is the name on the deal list and in the promo kit, and the promo lineup lists everyone else on the bill.
+        </p>
+        <p>
+          Each artist gets their own offer letter: pick who at the top of the Offer letter tab, then Save as PDF, Copy as email or
+          Email their agent. A % artist sees the ticket scaling with the other acts as one “Support acts” line, so they can check
+          the net. A flat-fee act sees only their fee. The Statements tab has a settlement page for each artist, and the Excel
+          sheets list each artist’s pay (the 1099 check adds each one up across the year).
+        </p>
         <h2>Filled in from Contacts</h2>
         <ul>
           <li><b>Venue:</b> pick a venue that’s in Contacts and its address, capacity and usual terms fill in. A new venue gets an <b>Add to Contacts</b> button that saves it (with what you typed) without leaving the deal.</li>
-          <li><b>Artist:</b> if someone in Contacts represents the artist, the <b>Agent</b> and <b>Agent email</b> fill in, and the offer letter and email are addressed to them. No agent saved? Type one and press <b>Add agent to Contacts</b>.</li>
+          <li><b>Artist:</b> if someone in Contacts represents an artist, that row’s <b>Agent</b> and <b>Agent email</b> fill in, and their offer letter and email are addressed to them. No agent saved? Type one and press <b>Add agent to Contacts</b>.</li>
           <li><b>Backers:</b> a backer who was in an earlier deal gets a <b>Use last terms</b> button with what they got last time. It only changes their terms when you press it, and never what they put in.</li>
           <li><b>Buyer</b> starts as your name and SONSOFCRISIS on a new event.</li>
         </ul>
@@ -413,7 +425,8 @@ export const HELP: HelpPage[] = [
           <li>If sales tax is taken out of the price, it comes off gross. If it’s added on top, fans pay it and it doesn’t touch our numbers.</li>
           <li><b>Net</b> = gross after tax, less every cost and the per-ticket fees we pay.</li>
           <li><b>Artist</b> = the guarantee or their % of net, whichever is more, plus any bonus they hit.</li>
-          <li><b>Profit</b> = net less the artist. On the night, add or subtract the venue balance.</li>
+          <li><b>More than one artist:</b> flat fees come off first, then each % artist gets the higher of their guarantee or their % of the net after those fees. Co-headliners each take their % of that same net.</li>
+          <li><b>Profit</b> = net less all the artists. On the night, add or subtract the venue balance.</li>
         </ol>
         <p>The <b>versus point</b> is the gross where the artist’s % starts paying more than the guarantee.</p>
         <h2>Who gets paid, in order</h2>

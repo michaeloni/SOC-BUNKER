@@ -8,7 +8,7 @@ import { Shell } from '../../../components/Shell';
 import { FlashBanner } from '../../../components/parts';
 import { ShowTrail } from '../../../components/trail';
 import { Editor, type View } from '../../../components/deals/editor';
-import { LetterDoc, StatementsDoc, letterEmail } from '../../../components/deals/print';
+import { LetterDoc, StatementsDoc } from '../../../components/deals/print';
 import { Island } from '../../../components/deals/island';
 import { DealsScript } from '../../../components/deals/DealsScript';
 import { cf, getMode, pageTitle, requireCap, takeFlash } from '../../../lib/session';
@@ -76,7 +76,7 @@ export default async function DealPage({ params, searchParams }: Props) {
           d={d}
           view={view}
           canUnlock={user.role === 'owner'}
-          letter={<LetterDoc d={d} org={org} email={letterEmail(d, org)} />}
+          letter={<LetterDoc d={d} org={org} />}
           statements={<StatementsDoc d={d} org={org} />}
           people={people}
           covers={covers.map((c) => ({ id: c.id, name: c.name, kind: c.kind }))}

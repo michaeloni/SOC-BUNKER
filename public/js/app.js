@@ -183,6 +183,8 @@
     box.id = 'print-root';
     box.innerHTML = src.innerHTML;
     box.querySelectorAll('textarea').forEach((x) => x.remove());
+    // Only what's showing gets printed (a deal with several artists has one letter each; one shows at a time).
+    box.querySelectorAll('[hidden]').forEach((x) => x.remove());
     document.body.appendChild(box);
     root.classList.add('printing');
     const done = () => {

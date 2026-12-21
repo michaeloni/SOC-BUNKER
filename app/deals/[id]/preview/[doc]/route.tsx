@@ -1,7 +1,7 @@
 // The letter or statements drawn from what's in the form right now, saved or not (nothing is stored).
 // public/js/deals.js posts the form here while you type; the answer is plain HTML for the page to swap in.
 
-import { LetterDoc, StatementsDoc, letterEmail } from '../../../../../components/deals/print';
+import { LetterDoc, StatementsDoc } from '../../../../../components/deals/print';
 import { html } from '../../../../../components/deals/island';
 import { sameOriginOk } from '../../../../../lib/actions';
 import { cf, requireCap } from '../../../../../lib/session';
@@ -21,6 +21,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!prev) return new Response('Not found', { status: 404 });
   const d = prev.status === 'settled' || prev.status === 'cancelled' ? prev : applyForm(await req.formData(), prev);
   const org = env.ORG_NAME;
-  const body = doc === 'letter' ? html(<LetterDoc d={d} org={org} email={letterEmail(d, org)} />) : html(<StatementsDoc d={d} org={org} />);
+  const body = doc === 'letter' ? html(<LetterDoc d={d} org={org} />) : html(<StatementsDoc d={d} org={org} />);
   return new Response(body, { headers: { 'content-type': 'text/html; charset=UTF-8' } });
 }

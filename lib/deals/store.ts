@@ -16,6 +16,20 @@ export type Backer = {
   risk: 'share' | 'first';
   note: string;
 };
+export type ArtistRole = 'headliner' | 'co' | 'support' | 'dj';
+export type Artist = {
+  name: string;
+  role: ArtistRole;
+  pay: 'vs' | 'flat';
+  /** The guarantee, or the flat fee. */
+  fee: number;
+  pct: number;
+  bonus_at: number;
+  bonus_amount: number;
+  deposit: number;
+  agent_name: string;
+  agent_email: string;
+};
 export type Status = 'draft' | 'sent' | 'locked' | 'settled' | 'cancelled';
 
 export type EventRow = {
@@ -48,6 +62,7 @@ export type EventRow = {
   tiers_json: string;
   costs_json: string;
   backers_json: string;
+  artists_json: string;
   comps: number;
   venue_owes: number;
   notes: string;
@@ -65,11 +80,54 @@ export type EventRow = {
 };
 
 /** An event with its rows unpacked: the shape dealmath.js works on. */
-export type Deal = Omit<EventRow, 'tiers_json' | 'costs_json' | 'backers_json'> & {
+export type Deal = Omit<EventRow, 'tiers_json' | 'costs_json' | 'backers_json' | 'artists_json'> & {
   tiers: Tier[];
   costs: Cost[];
   backers: Backer[];
+  artists: Artist[];
 };
+
+/** A deal saved before the artist list: its one artist, from the single-artist columns. Same as dealmath's artistsOf. */
+export function legacyArtists(d: Pick<Deal, 'artist' | 'guarantee' | 'artist_pct' | 'bonus_at' | 'bonus_amount' | 'deposit' | 'agent_name' | 'agent_email'>): Artist[] {
+  return [
+    {
+      name: d.artist || '',
+      role: 'headliner',
+      pay: 'vs',
+      fee: Number(d.guarantee) || 0,
+      pct: Number(d.artist_pct) || 0,
+      bonus_at: Number(d.bonus_at) || 0,
+      bonus_amount: Number(d.bonus_amount) || 0,
+      deposit: Number(d.deposit) || 0,
+      agent_name: d.agent_name ?? '',
+      agent_email: d.agent_email ?? '',
+    },
+  ];
+}
+
+/** The artist the deal is named for: the first headliner or co-headliner, else the first on the bill. */
+export function leadOf(list: Artist[]): number {
+  const i = list.findIndex((a) => a.role === 'headliner' || a.role === 'co');
+  return i < 0 ? 0 : i;
+}
+
+/** Keeps the single-artist columns equal to the lead artist, for everything that reads one name. */
+export function mirrorLead(d: Deal): Deal {
+  const list = d.artists?.length ? d.artists : legacyArtists(d);
+  const a = list[leadOf(list)];
+  return {
+    ...d,
+    artists: list,
+    artist: a.name,
+    guarantee: a.fee,
+    artist_pct: a.pay === 'flat' ? 0 : a.pct,
+    bonus_at: a.pay === 'flat' ? 0 : a.bonus_at,
+    bonus_amount: a.pay === 'flat' ? 0 : a.bonus_amount,
+    deposit: a.deposit,
+    agent_name: a.agent_name,
+    agent_email: a.agent_email,
+  };
+}
 
 export const STATUS_INFO: Record<Status, { label: string; pill: string }> = {
   draft: { label: 'Draft', pill: 'p-out' },
@@ -80,8 +138,18 @@ export const STATUS_INFO: Record<Status, { label: string; pill: string }> = {
 };
 
 export function unpack(e: EventRow): Deal {
-  const { tiers_json, costs_json, backers_json, ...rest } = e;
-  return { ...rest, tiers: JSON.parse(tiers_json), costs: JSON.parse(costs_json), backers: (JSON.parse(backers_json) as Backer[]).map((b) => (b.pool ? { ...b, name: FUND } : b)) };
+  const { tiers_json, costs_json, backers_json, artists_json, ...rest } = e;
+  let artists: Artist[] = [];
+  try {
+    artists = JSON.parse(artists_json ?? '[]');
+  } catch {}
+  return {
+    ...rest,
+    tiers: JSON.parse(tiers_json),
+    costs: JSON.parse(costs_json),
+    backers: (JSON.parse(backers_json) as Backer[]).map((b) => (b.pool ? { ...b, name: FUND } : b)),
+    artists: Array.isArray(artists) && artists.length ? artists : legacyArtists(rest),
+  };
 }
 
 export async function getDeal(db: D1Database, id: number): Promise<Deal | null> {
@@ -146,6 +214,28 @@ export function readForm(f: FormData, prev: Deal): Deal {
   if (f.has('comps')) d.comps = Math.round(num(f.get('comps')));
   if (f.has('venue_owes')) d.venue_owes = num(f.get('venue_owes'), -1e9, 1e9);
 
+  if (f.has('artists.name')) {
+    const all = (k: string) => f.getAll(`artists.${k}`);
+    const rows: Artist[] = all('name').map((nm, i) => {
+      const role = String(all('role')[i] ?? 'headliner');
+      const pay = all('pay')[i] === 'flat' ? 'flat' : 'vs';
+      return {
+        name: str(nm, 120),
+        role: (['headliner', 'co', 'support', 'dj'].includes(role) ? role : 'headliner') as ArtistRole,
+        pay,
+        fee: num(all('fee')[i]),
+        pct: pay === 'flat' ? 0 : num(all('pct')[i], 0, 100),
+        bonus_at: pay === 'flat' ? 0 : Math.round(num(all('bonus_at')[i])),
+        bonus_amount: pay === 'flat' ? 0 : num(all('bonus_amount')[i]),
+        deposit: num(all('deposit')[i]),
+        agent_name: str(all('agent_name')[i], 120),
+        agent_email: str(all('agent_email')[i], 200),
+      };
+    });
+    // A row with nothing in it is a slip; there is always at least one artist.
+    const kept = rows.filter((a) => a.name || a.fee || a.pct || a.deposit);
+    d.artists = kept.length ? kept : rows.slice(0, 1);
+  }
   if (f.has('tiers.name')) {
     const names = f.getAll('tiers.name');
     d.tiers = names.map((nm, i) => ({
@@ -188,7 +278,7 @@ export function readForm(f: FormData, prev: Deal): Deal {
     const pool = d.backers.filter((b) => b.pool);
     d.backers = [pool[0] ?? defaultPool(0), ...d.backers.filter((b) => !b.pool)];
   }
-  return d;
+  return mirrorLead(d);
 }
 
 /** What the SOC's own money is called everywhere people see it. Inside the code and database it's still "pool". */
@@ -215,7 +305,7 @@ export async function newDealDefaults(db: D1Database) {
 
 /** A fresh event with the shop defaults. Used by New event and by Touring near us's "Send to Deal Desk". */
 export function blankDeal(def: Awaited<ReturnType<typeof newDealDefaults>>, over: Partial<Deal> = {}): Deal {
-  return {
+  return mirrorLead({
     name: 'New event',
     artist: '',
     follows: '',
@@ -248,13 +338,14 @@ export function blankDeal(def: Awaited<ReturnType<typeof newDealDefaults>>, over
     venue_owes: 0,
     notes: '',
     ...over,
-  } as unknown as Deal;
+  } as unknown as Deal);
 }
 
 export const DEFAULT_COSTS = ['Security', 'Door staff', 'Hospitality', 'Promo', 'Support DJs', 'Insurance', 'Wristbands', 'Photo and video', 'Contingency'];
 
 /** Turns a deal back into database columns. */
-export function columns(d: Deal) {
+export function columns(deal: Deal) {
+  const d = mirrorLead(deal);
   return {
     name: d.name,
     artist: d.artist,
@@ -284,6 +375,7 @@ export function columns(d: Deal) {
     tiers_json: JSON.stringify(d.tiers),
     costs_json: JSON.stringify(d.costs),
     backers_json: JSON.stringify(d.backers),
+    artists_json: JSON.stringify(d.artists),
     comps: d.comps,
     venue_owes: d.venue_owes,
     notes: d.notes,
@@ -333,11 +425,12 @@ export function diffSummary(a: Deal, b: Deal): string[] {
   if (JSON.stringify(a.tiers) !== JSON.stringify(b.tiers)) out.push('tickets');
   if (JSON.stringify(a.costs) !== JSON.stringify(b.costs)) out.push('costs');
   if (JSON.stringify(a.backers) !== JSON.stringify(b.backers)) out.push('backers');
+  if (JSON.stringify(a.artists) !== JSON.stringify(b.artists)) out.push('artists');
   if (a.notes !== b.notes) out.push('notes');
   // Everything else that's stored (follows, doors, lineup, address, buyer…): name it so it still saves.
   const ca = columns(a) as Record<string, unknown>;
   const cb = columns(b) as Record<string, unknown>;
-  const named = new Set<string>([...fields.map(([k]) => String(k)), 'tiers_json', 'costs_json', 'backers_json', 'notes']);
+  const named = new Set<string>([...fields.map(([k]) => String(k)), 'tiers_json', 'costs_json', 'backers_json', 'artists_json', 'notes', 'agent_name', 'agent_email']);
   for (const k of Object.keys(cb)) if (!named.has(k) && String(ca[k] ?? '') !== String(cb[k] ?? '')) out.push(k.replace(/_/g, ' '));
   return out;
 }
@@ -351,6 +444,9 @@ export function applyForm(f: FormData, prev: Deal): Deal {
     next.tiers = prev.tiers.map((t, i) => ({ ...t, sold: next.tiers[i]?.sold ?? t.sold }));
     // Budgets are frozen; actual costs, who paid and receipts can change. New costs start with no budget.
     next.costs = next.costs.map((c, i) => (i < prev.costs.length ? { ...c, name: prev.costs[i].name, budget: prev.costs[i].budget } : { ...c, budget: 0 }));
+    // The artists and their pay are part of the offer; only who their agent is can change.
+    next.artists = prev.artists.map((a, i) => ({ ...a, agent_name: next.artists[i]?.agent_name ?? a.agent_name, agent_email: next.artists[i]?.agent_email ?? a.agent_email }));
+    return mirrorLead(next);
   }
   return next;
 }

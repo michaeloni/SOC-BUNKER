@@ -729,3 +729,27 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
 .fill-note{grid-column:1/-1;margin:-4px 0 2px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;line-height:1.45}
 .fill-note[hidden]{display:none}
 .fill-note .btn.sm{min-height:28px;padding:0 10px;font-size:12.5px}
+/* Deal Desk: one row per artist on the bill. */
+.artist-row{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.artist-row [hidden]{display:none!important}
+.artist-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr) 40px;gap:14px;align-items:end}
+.artist-top .row-x{align-self:start;padding-top:22px}
+.artist-terms,.artist-agent{margin-top:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.artist-agent>.f:first-of-type{grid-column:span 2}
+.artist-say{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.artist-say b{color:var(--ink)}
+.artist-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.artist-totals>div{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.artist-totals b{font-size:18px}
+.warn-text{color:var(--amber)}
+@media (max-width:700px){
+  /* Name with the remove button beside it, then role and pay full width so their words fit. */
+  .artist-top{grid-template-columns:minmax(0,1fr) 40px;gap:12px}
+  .artist-top>.f:nth-child(1){grid-column:1;grid-row:1}
+  .artist-top .row-x{grid-column:2;grid-row:1}
+  .artist-top>.f:nth-child(2),.artist-top>.f:nth-child(3){grid-column:1/-1}
+  .artist-totals{grid-template-columns:1fr}
+  .artist-terms,.artist-agent{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .artist-agent>.f:first-of-type{grid-column:auto}
+}
+.letter-pick{width:auto;min-width:200px}

@@ -125,7 +125,8 @@ export const lock = async (c: Ctx) => {
   const d = applyForm(f, prev);
   const problems: string[] = [];
   if (!d.tiers.some((t) => t.qty > 0 && t.price > 0)) problems.push('add at least one ticket tier with a quantity and price');
-  if (!d.guarantee && !d.artist_pct) problems.push('set a guarantee or an artist %');
+  const unpaid = d.artists.filter((a) => !a.fee && !(a.pay === 'vs' && a.pct));
+  if (unpaid.length) problems.push(d.artists.length > 1 ? `set the pay for ${unpaid.map((a) => a.name || 'every artist').join(', ')}` : 'set a guarantee or an artist %');
   if (problems.length) {
     await updateStatement(c.env.DB, prev.id, d).run();
     flash(c, 'err', `Saved, but not locked yet: ${problems.join(' and ')}.`);
@@ -140,7 +141,7 @@ export const lock = async (c: Ctx) => {
         "UPDATE events SET status = 'locked', locked_json = ?, locked_at = strftime('%Y-%m-%dT%H:%M:%SZ','now'), locked_by = ? WHERE id = ?",
       )
       .bind(snap, who(c), prev.id),
-    logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: prev.id, action: 'lock', summary: `${d.name}: offer locked (${M.money(d.guarantee)} vs ${d.artist_pct}%)`, eventId: String(prev.id) }),
+    logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: prev.id, action: 'lock', summary: `${d.name}: offer locked (${d.artists.map((a) => (d.artists.length > 1 ? `${a.name}: ` : '') + M.artistDeal(a)).join('; ')})`, eventId: String(prev.id) }),
   ];
   if (pool > 0) stmts.push(ledgerStatement(c.env.DB, { eventId: prev.id, label: 'SOC Fund money into the event', detail: d.name, amount: -pool, kind: 'funding', by: who(c) }));
   await c.env.DB.batch(stmts);

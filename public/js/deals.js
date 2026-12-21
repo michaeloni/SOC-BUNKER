@@ -53,12 +53,21 @@ function init(form) {
     const tierNames = all('tiers.name');
     const costNames = all('costs.name');
     const backerNames = all('backers.name');
+    const artistNames = all('artists.name');
     return {
-      guarantee: n(f.get('guarantee')),
-      artist_pct: n(f.get('artist_pct')),
-      bonus_at: n(f.get('bonus_at')),
-      bonus_amount: n(f.get('bonus_amount')),
-      deposit: n(f.get('deposit')),
+      artists: artistNames.map((name, i) => {
+        const pay = all('artists.pay')[i] === 'flat' ? 'flat' : 'vs';
+        return {
+          name,
+          role: all('artists.role')[i] || 'headliner',
+          pay,
+          fee: n(all('artists.fee')[i]),
+          pct: pay === 'flat' ? 0 : n(all('artists.pct')[i]),
+          bonus_at: pay === 'flat' ? 0 : n(all('artists.bonus_at')[i]),
+          bonus_amount: pay === 'flat' ? 0 : n(all('artists.bonus_amount')[i]),
+          deposit: n(all('artists.deposit')[i]),
+        };
+      }),
       ticket_fee_pct: n(f.get('ticket_fee_pct')),
       tax_mode: f.get('tax_mode') === 'included' ? 'included' : 'on_top',
       tax_rate: n(f.get('tax_rate')),
@@ -126,6 +135,31 @@ function init(form) {
     setText('costTotal', M.money(sell.fixedCost));
     setText('costTotal2', M.money(sell.fixedCost));
 
+    // Artists: each row's pay at a sellout, and the totals.
+    const rows = $$('[data-rows="artist"] [data-row="artist"]');
+    rows.forEach((row, i) => {
+      const a = d.artists[i];
+      const r = sell.artists[i];
+      if (!a || !r) return;
+      row.querySelectorAll('[data-show-pay]').forEach((el) => (el.hidden = el.dataset.showPay !== a.pay));
+      const fl = row.querySelector('[data-out="feeLabel"]');
+      if (fl) fl.textContent = a.pay === 'flat' ? 'Fee' : 'Guarantee';
+      const vp = a.pay === 'flat' || !a.fee ? null : M.versusPoint(d, i);
+      const say = row.querySelector('[data-out="artistSay"]');
+      if (say)
+        say.innerHTML =
+          a.pay === 'flat'
+            ? `Gets <b>${M.money(r.pay)}</b> whatever sells.`
+            : `At a sellout: <b>${M.money(r.pay)}</b> (${!a.fee ? `${a.pct}% of net` : r.usesPct ? `${a.pct}% of net beats the ${M.money(a.fee)} guarantee` : 'the guarantee'}${r.bonus ? `, plus the ${M.money(r.bonus)} bonus` : ''}).${vp !== null ? ` The % starts paying at ${M.money(vp)} of ticket sales.` : ''}`;
+      // There is always at least one artist.
+      const x = row.querySelector('[data-remove="artist"]');
+      if (x) x.hidden = rows.length < 2;
+    });
+    setText('artistsTotal', M.money(sell.artist));
+    setText('artistsDeposits', M.money(M.deposits(d)));
+    setText('artistsLeft', M.money(sell.profit));
+    out('artistsWarn').forEach((el) => (el.hidden = sell.artist <= sell.net));
+
     const profits = SHARES.map((f) => M.profitAtShare(d, f));
     const max = Math.max(1, ...profits.map(Math.abs));
     out('bars').forEach(
@@ -158,6 +192,7 @@ function init(form) {
     // Settlement.
     setText('due', M.money(s.due));
     setText('sProfitPill', `${M.money(s.profit)} profit`);
+    const al = M.artistLines(d, s);
     const total = d.tiers.reduce((a, t) => a + t.qty, 0);
     const steps = [
       ['Tickets sold', `${s.qty} of ${total}${d.comps ? ` · ${d.comps} comps` : ''}`],
@@ -165,10 +200,10 @@ function init(form) {
       ...(s.tax ? [['Sales tax', M.money(-s.tax)]] : []),
       ['Expenses', M.money(-s.cost)],
       ['Net', M.money(s.net), true],
-      [`Artist (${s.usesPct ? `${d.artist_pct}% of net` : 'guarantee'}${s.bonus ? ' + bonus' : ''})`, M.money(s.artist)],
-      ['Deposit already paid', M.money(-d.deposit)],
+      ...al.lines.map(([l, v]) => [l, M.money(v)]),
+      [al.deposit[0], M.money(al.deposit[1])],
       ...(s.venueOwes ? [['Venue balance', M.money(s.venueOwes)]] : []),
-      ['Profit after the artist', M.money(s.profit), true],
+      [al.profitLabel, M.money(s.profit), true],
     ];
     out('steps').forEach(
       (el) =>
@@ -253,11 +288,25 @@ function init(form) {
       const res = await fetch(`/deals/${form.action.match(/deals\/(\d+)/)[1]}/preview/${view}`, { method: 'POST', body: new FormData(form) });
       if (res.ok) {
         slot.innerHTML = await res.text();
+        if (view === 'letter') pickLetter();
         if (note) note.textContent = 'Showing your unsaved changes. Save before you send it.';
       }
     } catch {}
     slot.removeAttribute('aria-busy');
   }
+  // A deal with several artists has one letter each: show the one picked, and point Copy and Email at it.
+  function pickLetter() {
+    const pick = $('[data-letter-pick]');
+    if (!pick) return;
+    const i = pick.value;
+    $$('[data-doc-slot="letter"] [data-doc="letter"]').forEach((el) => (el.hidden = el.dataset.artist !== i));
+    const copy = $('[data-letter-copy]');
+    if (copy) copy.dataset.copy = `#offer-email-${i}`;
+    $$('[data-letter-mail]').forEach((el) => (el.hidden = el.dataset.letterMail !== i));
+  }
+  form.addEventListener('change', (e) => {
+    if (e.target.matches?.('[data-letter-pick]')) pickLetter();
+  });
   $$('[data-view-tab]').forEach((a) =>
     a.addEventListener('click', (e) => {
       e.preventDefault();
@@ -313,8 +362,10 @@ function init(form) {
     draw();
     markDirty();
   }
-  form.addEventListener('input', changed);
-  form.addEventListener('change', changed);
+  // Picking which artist's letter to look at changes nothing in the deal.
+  const notPick = (e) => !e.target.matches?.('[data-letter-pick]');
+  form.addEventListener('input', (e) => notPick(e) && changed());
+  form.addEventListener('change', (e) => notPick(e) && changed());
   form.addEventListener('submit', () => delete root.dataset.dirty);
   // The save didn't go through (no signal, or the server said no): the changes are still unsaved.
   form.addEventListener('soc:save-failed', markDirty);
@@ -389,7 +440,7 @@ function init(form) {
         for (const [el, v] of before) setVal(el, v);
         say(note, []);
       });
-    const LABEL = { venue_address: 'address', capacity: 'capacity', venue_terms: 'terms', agent_name: 'agent', agent_email: 'agent email' };
+    const LABEL = { venue_address: 'address', capacity: 'capacity', venue_terms: 'terms', 'artists.agent_name': 'agent', 'artists.agent_email': 'agent email' };
     const listOf = (names) => names.map((n) => LABEL[n] || n).join(', ');
 
     async function quickAdd(data, note, done) {
@@ -456,50 +507,52 @@ function init(form) {
       ]);
     }
 
-    // ---- Artist → agent ----
-    const agentNote = $('[data-fill-note="agent"]');
+    // ---- Artist → agent (each artist row has its own) ----
     function agentFor(artist) {
       const k = key(artist);
       return k ? L.agents.find((a) => a.covers.some((c) => key(c) === k)) : undefined;
     }
-    function agent(fromTyping, changedName) {
-      const artistEl = field('artist');
-      if (!artistEl || frozen) return say(agentNote, []);
+    function agent(row, fromTyping, changedName) {
+      if (!row) return;
+      const note = row.querySelector('[data-fill-note="agent"]');
+      const artistEl = field('artists.name', row);
+      if (!artistEl || frozen) return say(note, []);
       const artist = artistEl.value.trim();
       // Typing an agent's name that's in Contacts fills their email.
       if (changedName === 'agent_name') {
-        const a = L.agents.find((x) => key(x.name) === key(field('agent_name').value));
+        const a = L.agents.find((x) => key(x.name) === key(field('artists.agent_name', row).value));
         if (a && a.email) {
-          const { before } = apply([['agent_email', a.email]], form, false);
-          if (before.length) return say(agentNote, [`Filled in ${a.name}’s email from Contacts. `, undoBtn(before, agentNote)]);
+          const { before } = apply([['artists.agent_email', a.email]], row, false);
+          if (before.length) return say(note, [`Filled in ${a.name}’s email from Contacts. `, undoBtn(before, note)]);
         }
         return;
       }
-      if (!artist) return say(agentNote, []);
+      if (!artist) return say(note, []);
       const a = agentFor(artist);
       if (a) {
-        const pairs = [['agent_name', a.name], ['agent_email', a.email]];
-        const { before, differ } = fromTyping ? apply(pairs, form, false) : { before: [], differ: [] };
+        const pairs = [['artists.agent_name', a.name], ['artists.agent_email', a.email]];
+        const { before, differ } = fromTyping ? apply(pairs, row, false) : { before: [], differ: [] };
         const parts = [];
-        if (before.length) parts.push(`Filled in ${listOf(before.map(([e]) => e.name))} from Contacts (${a.name} represents ${artist}). `, undoBtn(before, agentNote));
+        if (before.length) parts.push(`Filled in ${listOf(before.map(([e]) => e.name))} from Contacts (${a.name} represents ${artist}). `, undoBtn(before, note));
         if (differ.length)
           parts.push(
             `${parts.length ? ' ' : ''}Contacts has ${a.name} as ${artist}’s agent. `,
             btn('Use saved details', () => {
-              const r = apply(pairs, form, true);
-              say(agentNote, [`Used ${a.name}’s details. `, undoBtn(r.before, agentNote)]);
+              const r = apply(pairs, row, true);
+              say(note, [`Used ${a.name}’s details. `, undoBtn(r.before, note)]);
             }),
           );
-        return say(agentNote, parts);
+        return say(note, parts);
       }
-      if (!fromTyping) return say(agentNote, []);
-      say(agentNote, [
-        `No agent saved for ${artist}. Type their name and email below, then `,
+      if (!fromTyping) return say(note, []);
+      say(note, [
+        `No agent saved for ${artist}. Type their name and email, then `,
         btn('Add agent to Contacts', () => {
-          const n = field('agent_name')?.value.trim();
-          if (!n) return say(agentNote, [`Type the agent’s name in the Agent box first.`]);
-          quickAdd({ name: n, kind: 'agent', email: field('agent_email')?.value.trim() ?? '', covers: artist }, agentNote, () => {
-            L.agents.push({ name: n, email: field('agent_email')?.value.trim() ?? '', kind: 'agent', covers: [artist] });
+          const n = field('artists.agent_name', row)?.value.trim();
+          if (!n) return say(note, [`Type the agent’s name in the Agent box first.`]);
+          const email = field('artists.agent_email', row)?.value.trim() ?? '';
+          quickAdd({ name: n, kind: 'agent', email, covers: artist }, note, () => {
+            L.agents.push({ name: n, email, kind: 'agent', covers: [artist] });
             addOption('agent-list', n);
           });
         }),
@@ -541,7 +594,7 @@ function init(form) {
     // Typing: fill when the box matches a saved name exactly (a pick from the suggestions does), and
     // offer "Add to Contacts" once you leave a box with a new name.
     const exact = (name) =>
-      name === 'venue_name' ? (v) => L.venues.some((x) => key(x.name) === key(v)) : name === 'artist' ? (v) => !!agentFor(v) : () => false;
+      name === 'venue_name' ? (v) => L.venues.some((x) => key(x.name) === key(v)) : name === 'artists.name' ? (v) => !!agentFor(v) : () => false;
     // Each box is handled once per value: leaving the box (to press Undo or a button in the note) fires
     // "change", and handling it again would redo the fill and swap the button out from under the click.
     const fresh = (el) => {
@@ -553,26 +606,28 @@ function init(form) {
     form.addEventListener('input', (e) => {
       const el = e.target;
       if (!el.name || e.isTrusted === false) return;
-      if ((el.name === 'venue_name' || el.name === 'artist') && exact(el.name)(el.value)) {
-        if (fresh(el)) (el.name === 'venue_name' ? venue : agent)(true);
-      } else if (el.name === 'venue_name' || el.name === 'artist') {
+      const row = el.closest('[data-row="artist"]');
+      if ((el.name === 'venue_name' || el.name === 'artists.name') && exact(el.name)(el.value)) {
+        if (fresh(el)) el.name === 'venue_name' ? venue(true) : agent(row, true);
+      } else if (el.name === 'venue_name' || el.name === 'artists.name') {
         delete el.dataset.fillSeen;
-        say(el.name === 'venue_name' ? venueNote : agentNote, []);
+        say(el.name === 'venue_name' ? venueNote : row?.querySelector('[data-fill-note="agent"]'), []);
       }
       if (el.name === 'backers.name' && fresh(el)) backer(el.closest('[data-row="backer"]'));
     });
     form.addEventListener('change', (e) => {
       const el = e.target;
-      if (e.isTrusted === false || !['venue_name', 'artist', 'agent_name', 'backers.name'].includes(el.name) || !fresh(el)) return;
+      if (e.isTrusted === false || !['venue_name', 'artists.name', 'artists.agent_name', 'backers.name'].includes(el.name) || !fresh(el)) return;
+      const row = el.closest('[data-row="artist"]');
       if (el.name === 'venue_name') venue(true);
-      else if (el.name === 'artist') agent(true);
-      else if (el.name === 'agent_name') agent(true, 'agent_name');
+      else if (el.name === 'artists.name') agent(row, true);
+      else if (el.name === 'artists.agent_name') agent(row, true, 'agent_name');
       else backer(el.closest('[data-row="backer"]'));
     });
     // A backer added with "+ Add backer" gets its note too (the template has the placeholder).
     // On load: only point out differences, never fill.
     venue(false);
-    agent(false);
+    $$('[data-row="artist"]').forEach((row) => agent(row, false));
     $$('[data-row="backer"]').forEach(backer);
   }
 }

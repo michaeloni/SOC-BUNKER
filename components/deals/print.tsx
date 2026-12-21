@@ -38,7 +38,31 @@ function KV({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-export function dealLine(d: Deal) {
+/**
+ * The deal as one artist sees it: the single-artist fields set to theirs, and the lineup naming everyone else.
+ * A one-artist deal comes back unchanged, so its letter and statement read exactly as before.
+ */
+export function forArtist(d: Deal, i: number): Deal {
+  const list = M.artistsOf(d);
+  if (list.length === 1) return d;
+  const a = list[i];
+  const others = list.filter((_, k) => k !== i).map((x) => x.name).filter(Boolean);
+  return {
+    ...d,
+    artist: a.name,
+    guarantee: a.fee,
+    artist_pct: a.pay === 'flat' ? 0 : a.pct,
+    bonus_at: a.pay === 'flat' ? 0 : a.bonus_at,
+    bonus_amount: a.pay === 'flat' ? 0 : a.bonus_amount,
+    deposit: a.deposit,
+    agent_name: a.agent_name ?? '',
+    agent_email: a.agent_email ?? '',
+    lineup: [...others, d.lineup].filter(Boolean).join(', '),
+  };
+}
+
+export function dealLine(d: Deal, flat = false) {
+  if (flat) return `${M.money(d.guarantee)} flat fee`;
   const parts = [];
   if (d.guarantee && d.artist_pct) parts.push(`${M.money(d.guarantee)} guarantee vs ${d.artist_pct}% of net, whichever is greater`);
   else if (d.guarantee) parts.push(`${M.money(d.guarantee)} flat guarantee`);
@@ -47,8 +71,10 @@ export function dealLine(d: Deal) {
   return parts.join(', ');
 }
 
-export function letterEmail(d: Deal, org: string): string {
-  const sell = M.run(d);
+export function letterEmail(deal: Deal, org: string, i = M.leadIndex(deal)): string {
+  const sell = M.run(deal);
+  const flat = M.artistsOf(deal)[i]?.pay === 'flat';
+  const d = forArtist(deal, i);
   const lines = [
     `Offer: ${d.artist || 'Artist'}${d.date ? `, ${fmtDate(d.date)}` : ''}`,
     d.agent_name || d.agent_email ? `To: ${[d.agent_name, d.agent_email && `<${d.agent_email}>`].filter(Boolean).join(' ')}` : '',
@@ -62,15 +88,20 @@ export function letterEmail(d: Deal, org: string): string {
     d.age_policy && `Ages: ${d.age_policy}`,
     d.capacity ? `Ticketed capacity: ${d.capacity}` : '',
     '',
-    `Deal: ${dealLine(d)}.`,
+    `Deal: ${dealLine(d, flat)}.`,
     d.deposit ? `Deposit: ${M.money(d.deposit)} on signing, balance paid on the night.` : '',
     '',
-    'Ticket scaling:',
-    ...d.tiers.map((t) => `  ${t.name}: ${t.qty} at ${M.money2(t.price)}`),
-    `Gross potential: ${M.money(sell.gross)}`,
-    `Show costs: ${M.money(sell.cost)}`,
-    `Net potential: ${M.money(sell.net)}`,
-    '',
+    ...(flat
+      ? []
+      : [
+          'Ticket scaling:',
+          ...d.tiers.map((t) => `  ${t.name}: ${t.qty} at ${M.money2(t.price)}`),
+          `Gross potential: ${M.money(sell.gross)}`,
+          `Show costs: ${M.money(sell.cost)}`,
+          ...(sell.flat ? [`Support acts: ${M.money(sell.flat)}`] : []),
+          `Net potential: ${M.money(sell.pctNet)}`,
+          '',
+        ]),
     'This offer is subject to a signed agreement.',
     '',
     d.buyer || org,
@@ -79,11 +110,24 @@ export function letterEmail(d: Deal, org: string): string {
 }
 
 /** The offer letter: shown in the Deal Desk's Offer letter tab, and printed on its own. */
-export function LetterDoc({ d, org, email }: { d: Deal; org: string; email: string }) {
+export function LetterDoc({ d, org }: { d: Deal; org: string }) {
+  const list = M.artistsOf(d);
+  const lead = M.leadIndex(d);
   const sell = M.run(d);
   return (
-    <div className="doc" data-doc="letter">
-      <textarea id="offer-email" className="visually-hidden" readOnly aria-hidden="true" tabIndex={-1} defaultValue={email} />
+    <>
+      {list.map((a, i) => (
+        <OneLetter key={i} i={i} hidden={i !== lead} d={forArtist(d, i)} flat={a.pay === 'flat'} sell={sell} org={org} email={letterEmail(d, org, i)} />
+      ))}
+    </>
+  );
+}
+
+/** One artist's letter. Only the lead artist's shows until another is picked above it. */
+function OneLetter({ d, org, email, i, hidden, flat, sell }: { d: Deal; org: string; email: string; i: number; hidden: boolean; flat: boolean; sell: ReturnType<typeof M.run> }) {
+  return (
+    <div className="doc" data-doc="letter" data-artist={i} hidden={hidden}>
+      <textarea id={`offer-email-${i}`} className="visually-hidden" readOnly aria-hidden="true" tabIndex={-1} defaultValue={email} />
       <article className="paper">
         <Head org={org} kicker="Offer" title={d.artist || 'Artist'} sub={[d.date && fmtDate(d.date), d.venue_name, d.city].filter(Boolean).join(' · ')} />
         {d.status === 'draft' && <p className="paper-flag">Draft</p>}
@@ -106,14 +150,18 @@ export function LetterDoc({ d, org, email }: { d: Deal; org: string; email: stri
         </section>
         <section>
           <h2>The deal</h2>
-          <p className="paper-deal">{dealLine(d)}.</p>
+          <p className="paper-deal">{dealLine(d, flat)}.</p>
           <KV
             rows={[
               ['Deposit', d.deposit ? `${M.money(d.deposit)} on signing, balance paid on the night` : ''],
-              ['Net', `Gross ticket sales${d.tax_mode === 'included' ? ' less sales tax' : ''}, less show costs and ticketing fees`],
+              [
+                'Net',
+                flat ? '' : `Gross ticket sales${d.tax_mode === 'included' ? ' less sales tax' : ''}, less show costs and ticketing fees${sell.flat ? ', less the support acts’ fees' : ''}`,
+              ],
             ]}
           />
         </section>
+        {!flat && (
         <section>
           <h2>Ticket scaling</h2>
           <table className="paper-table">
@@ -156,15 +204,24 @@ export function LetterDoc({ d, org, email }: { d: Deal; org: string; email: stri
                 <td></td>
                 <td className="r num">{M.money(-sell.cost)}</td>
               </tr>
+              {sell.flat > 0 && (
+                <tr>
+                  <td>Support acts</td>
+                  <td></td>
+                  <td></td>
+                  <td className="r num">{M.money(-sell.flat)}</td>
+                </tr>
+              )}
               <tr className="strong">
                 <td>Net potential</td>
                 <td></td>
                 <td></td>
-                <td className="r num">{M.money(sell.net)}</td>
+                <td className="r num">{M.money(sell.pctNet)}</td>
               </tr>
             </tfoot>
           </table>
         </section>
+        )}
         <section className="paper-sign">
           <p>This offer is subject to a signed agreement.</p>
           <div className="sign-grid">
@@ -186,13 +243,21 @@ export function LetterDoc({ d, org, email }: { d: Deal; org: string; email: stri
 /** The artist's settlement statement and one statement per backer: the Deal Desk's Statements tab. */
 export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
   const s = M.settle(d);
+  const list = M.artistsOf(d);
   const final = d.status === 'settled';
   const sub = [d.date && fmtDate(d.date), d.venue_name].filter(Boolean).join(' · ');
   return (
     <div className="doc" data-doc="statements">
-      <article className="paper">
-        <Head org={org} kicker="Settlement" title={d.artist || d.name} sub={sub} />
+      {list.map((a, ai) => {
+        const fa = forArtist(d, ai);
+        const flat = a.pay === 'flat';
+        const r = s.artists[ai];
+        return (
+      <article key={`artist-${ai}`} className="paper">
+        <Head org={org} kicker="Settlement" title={fa.artist || d.name} sub={sub} />
         {!final && <p className="paper-flag">Not final: the settlement isn’t locked yet</p>}
+        {!flat && (
+        <>
         <section>
           <h2>Tickets</h2>
           <table className="paper-table">
@@ -254,10 +319,14 @@ export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
             </tfoot>
           </table>
         </section>
+        </>
+        )}
         <section>
           <h2>Artist payment</h2>
           <table className="paper-table">
             <tbody>
+              {!flat && (
+              <>
               <tr>
                 <td>Gross</td>
                 <td className="r num">{M.money2(s.gross)}</td>
@@ -272,27 +341,35 @@ export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
                 <td>Expenses</td>
                 <td className="r num">{M.money2(-s.cost)}</td>
               </tr>
+              {s.flat > 0 && (
+                <tr>
+                  <td>Support acts</td>
+                  <td className="r num">{M.money2(-s.flat)}</td>
+                </tr>
+              )}
               <tr className="strong">
                 <td>Net</td>
-                <td className="r num">{M.money2(s.net)}</td>
+                <td className="r num">{M.money2(s.pctNet)}</td>
               </tr>
+              </>
+              )}
               <tr>
                 <td>Deal</td>
-                <td className="r">{dealLine(d)}</td>
+                <td className="r">{dealLine(fa, flat)}</td>
               </tr>
               <tr>
-                <td>Artist earns ({s.usesPct ? `${d.artist_pct}% of net` : 'guarantee'}{s.bonus ? ' plus bonus' : ''})</td>
-                <td className="r num">{M.money2(s.artist)}</td>
+                <td>Artist earns ({flat ? 'flat fee' : r.usesPct ? `${fa.artist_pct}% of net` : 'guarantee'}{r.bonus ? ' plus bonus' : ''})</td>
+                <td className="r num">{M.money2(r.pay)}</td>
               </tr>
               <tr>
                 <td>Deposit already paid</td>
-                <td className="r num">{M.money2(-d.deposit)}</td>
+                <td className="r num">{M.money2(-fa.deposit)}</td>
               </tr>
             </tbody>
             <tfoot>
               <tr className="strong">
                 <td>Paid on the night</td>
-                <td className="r num">{M.money2(s.due)}</td>
+                <td className="r num">{M.money2(s.dues[ai])}</td>
               </tr>
             </tfoot>
           </table>
@@ -310,6 +387,8 @@ export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
           </div>
         </section>
       </article>
+        );
+      })}
 
       {d.backers.map((b, i) => {
         const p = s.payouts[i] ?? { back: 0, gain: 0, total: 0 };

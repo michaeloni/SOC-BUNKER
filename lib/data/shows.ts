@@ -158,7 +158,8 @@ export async function loadShowPage(db: D1Database, id: number) {
   const radarFlags = radar ? flagsFor(dates.find((x) => x.id === radar.id)!, dates, today, rules) : [];
   const past = !!s.date && s.date < today;
 
-  const dealLine =
+  const bill = M.artistsOf(d);
+  const leadLine =
     d.guarantee && d.artist_pct
       ? `${M.money(d.guarantee)} vs ${d.artist_pct}% of net`
       : d.guarantee
@@ -166,6 +167,8 @@ export async function loadShowPage(db: D1Database, id: number) {
         : d.artist_pct
           ? `${d.artist_pct}% of net`
           : 'No terms yet';
+  // A bill with several artists: the lead's terms, then how many more and what they cost at a sellout.
+  const dealLine = bill.length > 1 ? `${leadLine} + ${bill.length - 1} more (${M.money(r.artist)} for all artists at a sellout)` : leadLine;
   const sold = M.run(d, { sold: true, costField: 'actual' });
   const tickets =
     s.status === 'settled'

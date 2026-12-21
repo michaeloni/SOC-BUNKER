@@ -7,7 +7,7 @@ import type { Ctx } from '../actions';
 import { logStatement } from '../db';
 import * as M from '../../public/js/dealmath.js';
 import { FUND, fundLabel, getDeal, type Deal } from '../deals/store';
-import { dealLine } from '../../components/deals/print';
+import { dealLine, forArtist } from '../../components/deals/print';
 import { fmtDate } from '../format';
 import { todayCentral } from '../radar/flags';
 import { xlsx, XLSX_TYPE, type Cell, type Sheet } from '../xlsx';
@@ -35,6 +35,7 @@ const send = (bytes: Uint8Array, name: string) =>
 
 function settlementSheets(d: Deal, org: string): Sheet[] {
   const s = M.settle(d);
+  const list = M.artistsOf(d);
   const final = d.status === 'settled';
   const sub = [d.date && fmtDate(d.date), d.venue_name].filter(Boolean).join(' · ');
   const rows: Cell[][] = [
@@ -57,15 +58,32 @@ function settlementSheets(d: Deal, org: string): Sheet[] {
     ...(s.tax > 0 ? [[`Sales tax (${d.tax_rate}%)`, null, null, null, $(-s.tax)]] : []),
     ['Expenses', null, null, null, $(-s.cost)],
     [b('Net'), null, null, null, $b(s.net)],
-    ['Deal', dealLine(d)],
-    [`Artist earns (${s.usesPct ? `${d.artist_pct}% of net` : 'guarantee'}${s.bonus ? ' plus bonus' : ''})`, null, null, null, $(s.artist)],
-    ['Deposit already paid', null, null, null, $(-d.deposit)],
-    [b('Paid on the night'), null, null, null, $b(s.due)],
+    ...(list.length === 1
+      ? [
+          ['Deal', dealLine(d)],
+          [`Artist earns (${s.usesPct ? `${d.artist_pct}% of net` : 'guarantee'}${s.bonus ? ' plus bonus' : ''})`, null, null, null, $(s.artist)],
+          ['Deposit already paid', null, null, null, $(-d.deposit)],
+          [b('Paid on the night'), null, null, null, $b(s.due)],
+        ]
+      : [
+          ...(s.flat > 0 ? [['Net after flat fees (each % is of this)', null, null, null, $(s.pctNet)]] : []),
+          ...list.flatMap((a, i): Cell[][] => {
+            const r = s.artists[i];
+            const how = a.pay === 'flat' ? 'flat fee' : r.usesPct ? `${a.pct}% of net` : 'guarantee';
+            return [
+              [b(a.name || `Artist ${i + 1}`), dealLine(forArtist(d, i), a.pay === 'flat')],
+              [`Earns (${how}${r.bonus ? ' plus bonus' : ''})`, null, null, null, $(r.pay)],
+              ['Deposit already paid', null, null, null, $(-a.deposit)],
+              [b('Paid on the night'), null, null, null, $b(s.dues[i])],
+            ];
+          }),
+          [b('All artists'), null, null, null, $b(s.artist)],
+        ]),
   ];
   const backers: Cell[][] = [
     [{ v: `${d.name}: backers`, s: 'title' }],
     [sub],
-    [note(`Tickets sold ${s.qty}. Profit after the artist and every cost: ${M.money2(s.profit)}.`)],
+    [note(`Tickets sold ${s.qty}. Profit after the ${list.length > 1 ? 'artists' : 'artist'} and every cost: ${M.money2(s.profit)}.`)],
     [],
     head('Backer', 'The deal', 'Put in', 'Money back', 'Profit', 'Total paid'),
     ...d.backers.map((x, i): Cell[] => {
@@ -118,8 +136,10 @@ export const payoutsXlsx = async (c: Ctx) => {
   for (const d of deals) {
     const s = M.settle(d);
     for (const k of Object.keys(tot) as (keyof typeof tot)[]) tot[k] = cents(tot[k] + cents(s[k]));
-    shows.push([d.date, d.name, d.artist, d.venue_name, $(s.gross), $(s.tax), $(s.cost), $(s.net), $(s.artist), $(s.profit)]);
-    add(d.artist || d.name, 'artist', s.artist, d.name);
+    const list = M.artistsOf(d);
+    shows.push([d.date, d.name, list.map((a) => a.name).filter(Boolean).join(', ') || d.artist, d.venue_name, $(s.gross), $(s.tax), $(s.cost), $(s.net), $(s.artist), $(s.profit)]);
+    // Each artist on the bill, for the 1099 check.
+    list.forEach((a, i) => add(a.name || d.name, 'artist', s.artists[i].pay, d.name));
     d.backers.forEach((x, i) => {
       const p = s.payouts[i] ?? { back: 0, gain: 0, total: 0 };
       pays.push([d.date, d.name, x.pool ? FUND : x.name, $(x.amount), $(p.back), $(p.gain), $b(p.total)]);
