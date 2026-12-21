@@ -18,6 +18,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Tour radar | `radar/page.tsx` (board), `radar/dates/[id]/page.tsx` (one date), `radar/digest/page.tsx`; `route.ts` files under `artists/`, `starter/`, `dates/`, `dates/[id]/{save,pass,cancel,reopen,pipeline,delete}/`, `sweep/` | Data from `lib/data/radar.ts`, shared bits in `components/radar.tsx`, the show trail in `components/trail.tsx`. The route files hand saves to Hono |
 | Promo kit | `promo/page.tsx` (event list), `promo/[id]/page.tsx` (one kit, 7 tabs by `?tab=`); route files `promo/[id]/{save,check,links,links/[lid]/remove}/route.ts` (POST) and `promo/[id]/qr/[tag]/route.ts` (GET) | Data from `lib/data/promo.ts`, tab markup in `components/promo.tsx`. The route files hand saves and QR codes to Hono |
 | Deal Desk | `deals/page.tsx` (list), `deals/pool/page.tsx` (ledger), `deals/[id]/page.tsx` (editor, 5 views by `?view=`); route files `deals/new`, `deals/sample`, `deals/pool/entry`, `deals/[id]/{save,lock,unlock,settle,reopen,sent,delete}` (POST to Hono), `deals/[id]/{letter,statement}` (old redirects, GET to Hono) and `deals/[id]/preview/[doc]/route.tsx` (POST, Next: the letter/statements drawn from the unsaved form) | Data from `lib/data/deals.ts` and `src/deals/store.ts`; markup in `components/deals/`. The editor is written out as plain HTML (see below) |
+| Admin | `admin/people/page.tsx`, `settings/page.tsx`, `log/page.tsx`, `data/page.tsx` (all need the `admin` capability); route files `admin/route.ts` (`/admin` redirect, GET), `people/add`, `people/[id]`, `people/[id]/[state]`, `settings/[key]`, `data/backup` (POST to Hono), `data/export.json`, `data/[file]` (CSV, GET to Hono) | Data from `lib/data/admin.ts`, tab bar, help panels and settings fields in `components/admin.tsx`. Money and pool settings post as a normal page load (`data-full`) so their confirm page shows |
 | Bridge | `[...path]/route.ts` | Every address without a Next.js page goes to Hono through `lib/legacy.ts`. A real page at an address wins over `[...path]` |
 
 ### `lib/` (shared Next.js code)
@@ -30,6 +31,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 - `data/deals.ts` — Deal Desk list and pool ledger: `poolBalance()`, `loadDealList()`, `loadLedger()`. One event's data is `getDeal()` in `src/deals/store.ts`; the maths is `public/js/dealmath.js` (shared with the browser).
 - `format.ts` — `fmtDate()`.
 - `data/promo.ts` — Promo kit data: `TABS`, `TAB_HELP`, `linkBase()`, `slugOwner()`, `freeSlug()`, `loadPromo()` (also creates the kit row the first time a kit opens), `loadPromoList()`, `loadPromoPage()`. Copy, timeline and flyer specs stay in `src/promo/content.ts`.
+- `data/admin.ts` — Admin data: `SEATS`, `LOG_PAGE`, `tableNames()` (also used by the downloads in `src/admin/data.tsx`), `loadPeople()`, `loadSettings()`, `loadLog()`, `loadDataPage()`.
 - `data/shows.ts` also has `loadTrail()` for the trail on radar, deal and promo pages of a show.
 - `legacy.ts` — the bridge. Gets the Cloudflare bindings with `getCloudflareContext()`, fixes the request's host (`next dev` reports every address as localhost, which would fail the save check) and calls the Hono app.
 
@@ -42,7 +44,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Tour radar | `radar/index.tsx` (saves only), `radar/flags.ts` | Flag rules: act now, too late, coming up, SXSW, Texas run |
 | Contacts | `contacts/index.tsx` | Saves only |
 | Promo kit | `promo/index.tsx` (saves and QR codes only), `promo/content.ts` | The kit row is created the first time `/promo/:id` opens (`loadPromo()` in `lib/data/promo.ts`) |
-| Admin | `admin/index.tsx`, `people.tsx`, `settings.tsx`, `log.tsx`, `data.tsx` | `data.tsx` has the JSON export and `nightlyBackup()` |
+| Admin | `admin/index.tsx` (owners-only check, `/admin` redirect), `people.tsx`, `settings.tsx`, `data.tsx` | Saves and downloads only. `settings.tsx` also draws the "Confirm this change" page (Hono until Hono is deleted). `data.tsx` has the JSON/CSV downloads, `exportAll()` and `nightlyBackup()` (used by the Cloudflare timer) |
 | Help | `help/pages.tsx` | One guide per tool, each with the capability it needs |
 | Shared | `lib/auth.ts` (`signIn()` shared with Next.js, `requireUser`, `requireCap`), `lib/roles.ts` (`can`, `ROLE_INFO`), `lib/db.ts` (settings, change log), `lib/page.tsx` (`render`, `flash`, `takeFlash`), `lib/types.ts`, `lib/whats-new.ts` (`APP_VERSION`), `views/layout.tsx` (menu, header, frame; keep in step with `components/Shell.tsx`), `views/initials.ts`, `views/parts.tsx` (`Card`, `FlashBanner`) | Every `.tsx` here starts with `/** @jsxImportSource hono/jsx */` so Next.js compiles it with Hono's JSX |
 

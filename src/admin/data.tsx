@@ -1,19 +1,10 @@
 /** @jsxImportSource hono/jsx */
+// Admin · Data: the downloads, "Back up now" and the nightly backup. The page itself is React: app/admin/data.
 import { Hono } from 'hono';
 import type { AppEnv, Bindings } from '../lib/types';
-import { render, flash, takeFlash } from '../lib/page';
-import { AdminTabs, Card, FlashBanner, When } from '../views/parts';
+import { flash } from '../lib/page';
+import { tableNames } from '../../lib/data/admin';
 import { logChange } from '../lib/db';
-
-/** Every app table (skips Cloudflare's own bookkeeping tables). */
-async function tableNames(db: D1Database): Promise<string[]> {
-  const r = await db
-    .prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name != 'd1_migrations' ORDER BY name",
-    )
-    .all<{ name: string }>();
-  return r.results.map((x) => x.name);
-}
 
 /** The whole database as one JSON object: { exported_at, tables: { name: rows[] } }. */
 export async function exportAll(db: D1Database) {
@@ -52,109 +43,7 @@ export async function nightlyBackup(env: Bindings): Promise<string | null> {
   return key;
 }
 
-const help = {
-  title: 'Data and backups',
-  guide: '/help/admin/backups',
-  body: (
-    <>
-      <p>Download everything, and see how the data is protected.</p>
-      <ul>
-        <li>
-          <b>JSON</b> is the full copy, good for a restore or for handing to a developer.
-        </li>
-        <li>
-          <b>CSV</b> opens in Excel, Numbers or Google Sheets, one file per table.
-        </li>
-        <li>
-          <b>Time Travel</b>: Cloudflare can rewind the whole database to any minute in the recent past. The owner’s
-          handbook explains how.
-        </li>
-      </ul>
-    </>
-  ),
-};
-
 const app = new Hono<AppEnv>();
-
-app.get('/', async (c) => {
-  const db = c.env.DB;
-  const names = await tableNames(db);
-  const counts = await Promise.all(
-    names.map(async (n) => ({ n, rows: (await db.prepare(`SELECT COUNT(*) AS k FROM "${n}"`).first<{ k: number }>())?.k ?? 0 })),
-  );
-  const lastBackup = await db
-    .prepare("SELECT at FROM change_log WHERE entity = 'backup' AND action = 'backup' ORDER BY id DESC LIMIT 1")
-    .first<{ at: string }>();
-
-  return render(
-    c,
-    { title: 'Admin', nav: 'admin', help },
-    <>
-      <AdminTabs active="data" />
-      <FlashBanner flash={takeFlash(c)} />
-      <div class="bento">
-        <Card title="Download everything" class="span-6">
-          <p class="lead-sm">A full copy of every table, as it is right now.</p>
-          <div class="btns">
-            <a class="btn pri" href="/admin/data/export.json">
-              Download JSON
-            </a>
-          </div>
-          <div class="rows">
-            {counts.map((t) => (
-              <div class="row">
-                <span>
-                  {t.n}
-                  <small>
-                    {t.rows} row{t.rows === 1 ? '' : 's'}
-                  </small>
-                </span>
-                <a class="btn" href={`/admin/data/${t.n}.csv`}>
-                  CSV
-                </a>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card title="Backups" class="span-6">
-          <div class="rows">
-            <div class="row">
-              <span>
-                Nightly backup
-                <small>{c.env.BACKUPS ? 'Saved to Cloudflare storage, 30 days kept' : 'Not switched on yet'}</small>
-              </span>
-              {c.env.BACKUPS ? (
-                <When iso={lastBackup?.at ?? null} />
-              ) : (
-                <span class="pill p-hold">Off</span>
-              )}
-            </div>
-            <div class="row">
-              <span>
-                Time Travel
-                <small>Rewind the database to any minute in the last 7 days (free plan)</small>
-              </span>
-              <span class="pill p-ok">On</span>
-            </div>
-          </div>
-          {c.env.BACKUPS ? (
-            <form method="post" action="/admin/data/backup" class="btns" data-full>
-              <button class="btn" type="submit">
-                Back up now
-              </button>
-            </form>
-          ) : (
-            <p class="hint">
-              Nightly backups need a Cloudflare storage bucket. The owner’s handbook has the steps (“Switch on nightly
-              backups”).
-            </p>
-          )}
-        </Card>
-      </div>
-    </>,
-  );
-});
 
 app.get('/export.json', async (c) => {
   const me = c.get('user');

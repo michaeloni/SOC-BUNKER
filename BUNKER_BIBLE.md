@@ -128,12 +128,13 @@ SOC-BUNKER/
 │   ├── radar/                Tour radar: board, date page, digest (saves are route files into Hono)
 │   ├── deals/                Deal Desk: list, pool ledger, editor, letter preview (saves are route files into Hono)
 │   ├── promo/                Promo kit: event list and the 7-tab kit (saves and QR are route files into Hono)
+│   ├── admin/                Admin: people, settings, change log, data (saves and downloads are route files into Hono)
 │   └── [...path]/route.ts    every address not moved yet, answered by Hono
-├── components/               Shell.tsx (page frame), parts.tsx, contacts.tsx, radar.tsx, promo.tsx, trail.tsx, deals/ (editor, letter, statements)
+├── components/               Shell.tsx (page frame), parts.tsx, contacts.tsx, radar.tsx, promo.tsx, trail.tsx, admin.tsx, deals/ (editor, letter, statements)
 ├── lib/                      Shared code for the Next.js side
 │   ├── session.ts            sign-in, bindings, colour mode for pages
 │   ├── security.ts           security headers for Next.js pages
-│   ├── data/                 shows.ts, contacts.ts, radar.ts, promo.ts, deals.ts (queries and labels, no markup)
+│   ├── data/                 shows.ts, contacts.ts, radar.ts, promo.ts, deals.ts, admin.ts (queries and labels, no markup)
 │   └── legacy.ts             the bridge into the Hono app
 ├── src/                      The Hono app (each tool moves out of here, one by one)
 │   ├── index.tsx             Hono routes and security headers
@@ -215,7 +216,7 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 | Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `app/contacts/`, `lib/data/contacts.ts` (Next.js); saves in `src/contacts/` |
 | Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline, street team, budget | `app/promo/`, `lib/data/promo.ts` (Next.js); saves and QR codes in `src/promo/`, copy and timeline in `src/promo/content.ts` |
 | Help | `/help` | A guide per tool and What's new | `src/help/pages.tsx`, `src/lib/whats-new.ts` |
-| Admin | `/admin` | People, settings, change log, data and backups | `src/admin/` |
+| Admin | `/admin` | People, settings, change log, data and backups | `app/admin/`, `components/admin.tsx`, `lib/data/admin.ts` (Next.js); saves, downloads, the confirm page and the nightly backup in `src/admin/` |
 
 Every screen has a **?** button that opens its help page. When a screen changes, its help page and What's new change in the same commit.
 
@@ -262,10 +263,10 @@ BUNKER was built with Hono. It moves to Next.js one tool at a time, and works fu
 | 2. Docs: this Bible, CODEBASE.md, docs/INDEX.md | Done 2026-12-20 |
 | 3. Shows | Done 2026-12-20. Board and show pages match v0.7.0 word for word and link for link |
 | 4. Contacts | Done 2026-12-20 (pages; saves still Hono) |
-| 5. Tour radar | |
-| 6. Promo kit | |
-| 7. Deal Desk (checked to the cent) | |
-| 8. Admin | |
+| 5. Tour radar | Done 2026-12-21 (pages; saves still Hono) |
+| 6. Promo kit | Done 2026-12-21 (pages; saves and QR still Hono) |
+| 7. Deal Desk (checked to the cent) | Done 2026-12-21 (list, pool, editor, preview; saves still Hono) |
+| 8. Admin | Done 2026-12-21 (four pages; saves, downloads and the confirm page still Hono) |
 | 9. Help (shared by every tool's ? panel, so it moves last), then remove Hono | |
 
 Autosave is built once, into the Next.js version.

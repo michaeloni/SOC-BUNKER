@@ -9,6 +9,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     date: '2026-12-20',
     items: [
       'BUNKER now runs on Next.js, the same framework as the SONSOFCRISIS site. Nothing looks or works differently; the tools move over one at a time.',
+      'Admin → Settings: changing a money or pool setting shows the “Confirm this change” step again, instead of a “Not here” page.',
     ],
   },
   {

@@ -1,17 +1,10 @@
 /** @jsxImportSource hono/jsx */
+// Admin · Settings saves, and the "Confirm this change" page (a Hono page until Hono is deleted). The settings list is React: app/admin/settings.
 import { Hono } from 'hono';
 import type { AppEnv } from '../lib/types';
-import { render, flash, takeFlash } from '../lib/page';
-import { AdminTabs, Card, FlashBanner, When } from '../views/parts';
-import { allSettings, cleanSetting, logStatement, showSetting, type Setting } from '../lib/db';
-
-const GROUPS: { key: string; title: string; blurb: string }[] = [
-  { key: 'money', title: 'Money', blurb: 'Used by the Deal Desk for offers and settlements.' },
-  { key: 'pool', title: 'Pool', blurb: 'How the SOC pool and backers are paid back.' },
-  { key: 'radar', title: 'Tour radar', blurb: 'When the weekly digest goes out and what counts as act-now.' },
-  { key: 'contacts', title: 'Contacts', blurb: 'When a contact is marked as gone quiet.' },
-  { key: 'promo', title: 'Promo kit', blurb: 'Defaults for tracking links.' },
-];
+import { render, flash } from '../lib/page';
+import { AdminTabs, Card } from '../views/parts';
+import { cleanSetting, logStatement, showSetting, type Setting } from '../lib/db';
 
 const help = {
   title: 'Settings',
@@ -33,96 +26,7 @@ const help = {
   ),
 };
 
-function Field({ s }: { s: Setting }) {
-  const id = `s-${s.key.replace('.', '-')}`;
-  if (s.kind === 'choice') {
-    const list: { value: string; label: string }[] = s.choices ? JSON.parse(s.choices) : [];
-    return (
-      <select class="in" id={id} name="value">
-        {list.map((o) => (
-          <option value={o.value} selected={o.value === s.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    );
-  }
-  if (s.kind === 'bool') {
-    return (
-      <span class="sw2">
-        <input type="hidden" name="value" value="0" />
-        <input type="checkbox" id={id} name="value" value="1" checked={s.value === '1'} />
-        <span>On</span>
-      </span>
-    );
-  }
-  const pre = s.kind === 'money' ? '$' : null;
-  const post = s.kind === 'percent' ? '%' : null;
-  return (
-    <span class={`affix${pre ? ' has-pre' : ''}${post ? ' has-post' : ''}`}>
-      {pre && <span class="pre">{pre}</span>}
-      <input
-        class="in num"
-        id={id}
-        name="value"
-        value={s.value}
-        inputmode={s.kind === 'percent' || s.kind === 'money' || s.kind === 'number' ? 'decimal' : undefined}
-      />
-      {post && <span class="post">{post}</span>}
-    </span>
-  );
-}
-
 const app = new Hono<AppEnv>();
-
-app.get('/', async (c) => {
-  const settings = await allSettings(c.env.DB);
-  return render(
-    c,
-    { title: 'Admin', nav: 'admin', help },
-    <>
-      <AdminTabs active="settings" />
-      <FlashBanner flash={takeFlash(c)} />
-      <div class="stack">
-        {GROUPS.map((g) => (
-          <Card title={g.title}>
-            <p class="lead-sm">{g.blurb}</p>
-            <div class="settings">
-              {settings
-                .filter((s) => s.grp === g.key)
-                .map((s) => (
-                  <form method="post" action={`/admin/settings/${encodeURIComponent(s.key)}`} class="setting">
-                    <div class="setting-text">
-                      <label for={`s-${s.key.replace('.', '-')}`}>
-                        <b>{s.label}</b>
-                        {s.sensitive ? <span class="pill p-hold">Confirm</span> : null}
-                      </label>
-                      <p class="hint">{s.hint}</p>
-                      <p class="who-changed">
-                        {s.updated_by ? (
-                          <>
-                            Changed by {s.updated_by}, <When iso={s.updated_at} />
-                          </>
-                        ) : (
-                          'Starting value'
-                        )}
-                      </p>
-                    </div>
-                    <div class="setting-input">
-                      <Field s={s} />
-                      <button class="btn" type="submit">
-                        Save
-                      </button>
-                    </div>
-                  </form>
-                ))}
-            </div>
-          </Card>
-        ))}
-      </div>
-    </>,
-  );
-});
 
 app.post('/:key', async (c) => {
   const me = c.get('user');

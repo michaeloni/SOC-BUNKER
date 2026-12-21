@@ -3,7 +3,7 @@
 Read this first if you are a new Claude session (or a new account) picking up BUNKER.
 Keep it current: update it in the same commit as every finished step.
 
-Last updated: 2026-12-21 (Promo kit)
+Last updated: 2026-12-21 (Admin)
 
 ## Who this is for
 
@@ -29,8 +29,8 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 | Tour radar | Done (see below) |
 | Promo kit | Done (see below) |
 | Deal Desk | Done in 3 stages (see below). Check the money against his real events before `main` |
-| Admin | **Next** |
-| Help (every tool's ? panel uses it, so it goes last), then delete Hono | To do |
+| Admin | Done (see below) |
+| Help (every tool's ? panel uses it, so it goes last), then delete Hono | **Next** |
 
 Autosave gets built during the move (planned, not started).
 
@@ -172,6 +172,33 @@ is in `SOC-BUNKER-backups/state-2026-12-20-before-nextjs`.
   when he asks a session to push, push `nextjs` only.
 - Ask him before any Cloudflare change, and before creating repos. Never commit secrets.
 - He's often away: skip anything that needs his click and list it for him.
+
+## Admin: done (people, settings, change log, data and backups)
+
+Where: `lib/data/admin.ts`, `components/admin.tsx` (tab bar, help panels, settings `Field`), `app/admin/{people,settings,log,data}/page.tsx`.
+Hono's `src/admin/` is now saves and downloads only (`people.tsx`, `settings.tsx`, `data.tsx`; `log.tsx` is deleted), reached
+through bridge route files (`app/admin/route.ts` for the `/admin` redirect, `people/add`, `people/[id]`, `people/[id]/[state]`,
+`settings/[key]`, `data/backup`, `data/export.json`, `data/[file]`). `nightlyBackup()`/`exportAll()` stay in `src/admin/data.tsx`
+(the Cloudflare timer uses them). The "Confirm this change" page is still a Hono page; it goes when Hono goes.
+
+Checked against the commit before (Hono, through the bridge) on one shared local database (6 people in several roles
+and states, every settings group changed, a 240-row change log): people, settings, 3 log pages, each log filter, empty
+filter and data page show no differences (text, links, classes, form fields); CSV downloads are byte-identical and the JSON
+export matches (apart from its timestamp); 404s match; as a crew member all four pages, the downloads and every save go
+to the "no access" page, as before. Browser saves: add (valid, duplicate, bad email), rename, role change, last-owner
+block, turn off with the confirm pop-up and on again, seats count, a normal setting, an unchanged value, an invalid value,
+a money setting with its confirm page (Yes and Cancel), a yes/no setting. No overflow at 375/1280/1440, dark and light;
+console clean. Also run in the real Cloudflare build (`opennextjs-cloudflare build` + `wrangler dev`): pages, downloads,
+add person, confirm flow and change log work under the real CSP.
+
+Bug found and fixed (also in v0.7.0): with JavaScript on, saving a money or pool setting showed "Not here" instead of the
+"Confirm this change" page. `app.js` saw the answer arrive at a different address and reloaded it with GET. Those settings'
+forms now carry `data-full` (post as a normal page load), so the confirm page shows. No change to how anything looks.
+
+Notes for the next session:
+- Not checkable locally: the R2 `BACKUPS` bucket (only the "Not switched on yet" state was compared). With the bucket on, check
+  the "last backup" time and "Back up now" on Michael's Cloudflare build.
+- Pages redirect to "no access" with a 307 (Next) where Hono used a 302; the destination is the same.
 
 ## Waiting on Michael
 
