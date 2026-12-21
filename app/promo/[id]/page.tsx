@@ -1,0 +1,64 @@
+// One event's promo kit, seven tabs chosen by ?tab=. Data: loadPromoPage() in lib/data/promo.ts.
+// Saves and QR codes are still answered by Hono (src/promo).
+
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Shell } from '../../../components/Shell';
+import { FlashBanner } from '../../../components/parts';
+import { PromoTab } from '../../../components/promo';
+import { ShowTrail } from '../../../components/trail';
+import { cf, getMode, pageTitle, requireCap, takeFlash } from '../../../lib/session';
+import { TABS, TAB_HELP, loadPromoPage, type Tab } from '../../../lib/data/promo';
+import { loadTrail } from '../../../lib/data/shows';
+import { fmtDate } from '../../../src/deals/editor';
+
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string | string[] }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  // No notFound() here: the page itself sends people to "Not here". And no row is created here.
+  const { id } = await params;
+  const { env } = await cf();
+  const e = /^[0-9]+$/.test(id) ? await env.DB.prepare('SELECT name FROM events WHERE id = ?').bind(Number(id)).first<{ name: string }>() : null;
+  return { title: await pageTitle(e ? e.name || 'Promo kit' : 'Not here') };
+}
+
+export default async function PromoPage({ params, searchParams }: Props) {
+  const { id } = await params;
+  if (!/^[0-9]+$/.test(id)) notFound();
+  const q = await searchParams;
+  const [user, mode, { env }, flash] = await Promise.all([requireCap('tools'), getMode(), cf(), takeFlash()]);
+  const d = await loadPromoPage(env.DB, Number(id));
+  if (!d) notFound();
+  const { e, draft } = d;
+  const tab = (TABS.find((t) => t.key === q.tab)?.key ?? 'show') as Tab;
+  const trail = await loadTrail(env.DB, e.id, 'promo');
+
+  return (
+    <Shell
+      title={e.name || 'Promo kit'}
+      appName={env.APP_NAME}
+      orgName={env.ORG_NAME}
+      user={user}
+      mode={mode}
+      nav="promo"
+      help={{ title: `Promo kit · ${TABS.find((t) => t.key === tab)!.label}`, guide: '/help/promo-kit/start', body: <p>{TAB_HELP[tab]}</p> }}
+    >
+      {trail && <ShowTrail t={trail} />}
+      <FlashBanner flash={flash} />
+      <div className="deal-meta btns">
+        <span className={`pill ${draft ? 'p-hold' : 'p-ok'}`}>{draft ? 'Draft' : 'Announced'}</span>
+        <span className="small muted">{[e.date && fmtDate(e.date), e.venue_name].filter(Boolean).join(' · ')}</span>
+      </div>
+      <nav className="seg tabs-seg promo-tabs" aria-label="Promo kit sections">
+        {TABS.map((t) => (
+          <a key={t.key} className="seg-item" href={`/promo/${e.id}?tab=${t.key}`} aria-current={t.key === tab ? 'page' : undefined}>
+            {t.label}
+          </a>
+        ))}
+      </nav>
+      <PromoTab tab={tab} d={d} />
+    </Shell>
+  );
+}

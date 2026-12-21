@@ -3,7 +3,7 @@
 Read this first if you are a new Claude session (or a new account) picking up BUNKER.
 Keep it current: update it in the same commit as every finished step.
 
-Last updated: 2026-12-20 (Tour radar)
+Last updated: 2026-12-21 (Promo kit)
 
 ## Who this is for
 
@@ -26,9 +26,9 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 | Docs (Bible, CODEBASE, INDEX) | Done |
 | Shows (home board, show pages) | Done |
 | Contacts | Built and checked; last design look at screenshots left (see below) |
-| Tour radar | Built and checked (see below); committed on `nextjs` |
-| Promo kit | **Next** |
-| Deal Desk | To do. Check every number to the cent against v0.7.0 |
+| Tour radar | Done (see below) |
+| Promo kit | Done (see below) |
+| Deal Desk | **Next**. Check every number to the cent against v0.7.0 |
 | Admin | To do |
 | Help (every tool's ? panel uses it, so it goes last), then delete Hono | To do |
 
@@ -74,6 +74,27 @@ Notes for the next session:
 - Existing, not from this move: the shared "Not here" page logs a React "script tag" console error
   (also on `/shows/999` and `/contacts/9999`).
 - The Hono `showTrail()` is still used by the Deal Desk and Promo kit; delete it when those move.
+
+## Promo kit: what's done and what's left
+
+Done: `lib/data/promo.ts`, `components/promo.tsx` (all 7 tabs), pages `app/promo/` (list, `[id]`), bridge route
+files for the 4 saves and the QR codes (GET), `isNextPage()` updated, Hono GET pages deleted
+(`src/promo/index.tsx` is saves and QR only). `loadPromo()` (also creates the kit row on first open) is
+shared by the page and the Hono saves.
+Checked in `next dev` against the commit before this one (served by Hono through the bridge), one shared
+local database: the list and all 7 tabs (plus a bad `?tab=`) on 3 kits (announced, draft with no date,
+practice show) show no differences (text, links, classes, form fields); QR files are byte-identical;
+first-open row creation matches. Browser: short name (bad, duplicate, valid), no-change save, partners,
+add/remove/undo a link, copy, tick flyers/timeline, budget, street team add/remove, QR download. No new
+console errors; no overflow at 375/1280/1440, dark and light.
+
+Notes:
+- Not re-run in the Cloudflare build; data was a fresh seed. Do one build-and-look on Michael's machine.
+- Existing, unchanged: the Short name input's `pattern="[a-z0-9-]{2,40}"` is an invalid regex in current
+  browsers (they log it and skip the check; the server still checks). Fix is `[a-z0-9\-]{2,40}`; it makes the
+  browser check start working, so it's his call.
+- The Hono `showTrail()` is now used only by the Deal Desk; delete it when the Deal Desk moves.
+- The Deal Desk's offer letter and statements pages, print views and `/deals/pool` all need to match to the cent.
 
 ## How each tool moves (pattern from Shows and Contacts)
 

@@ -12,7 +12,9 @@ export function isNextPage(pathname: string): boolean {
     // Contacts pages only; its saves, export and starter list are still Hono's.
     /^\/contacts(\/(people|covers|new|[0-9]+))?$/.test(pathname) ||
     // Tour radar pages only; its saves are still Hono's.
-    /^\/radar(\/digest|\/dates\/[0-9]+)?$/.test(pathname)
+    /^\/radar(\/digest|\/dates\/[0-9]+)?$/.test(pathname) ||
+    // Promo kit pages only; its saves and QR codes are still Hono's.
+    /^\/promo(\/[0-9]+)?$/.test(pathname)
   );
 }
 

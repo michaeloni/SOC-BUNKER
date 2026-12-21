@@ -16,6 +16,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Shows | `page.tsx` (home: the board, or the welcome for roles without tools), `shows/[id]/page.tsx` (one show), `shows/route.ts` (`/shows` → `/`) | Data from `lib/data/shows.ts`. Needs the `tools` capability |
 | Contacts | `contacts/page.tsx` (Today), `people/`, `covers/`, `new/`, `[id]/` pages; `add/`, `starter/`, `export.csv/` route files | Data from `lib/data/contacts.ts`, markup shared in `components/contacts.tsx`. The route files hand saves to Hono |
 | Tour radar | `radar/page.tsx` (board), `radar/dates/[id]/page.tsx` (one date), `radar/digest/page.tsx`; `route.ts` files under `artists/`, `starter/`, `dates/`, `dates/[id]/{save,pass,cancel,reopen,pipeline,delete}/`, `sweep/` | Data from `lib/data/radar.ts`, shared bits in `components/radar.tsx`, the show trail in `components/trail.tsx`. The route files hand saves to Hono |
+| Promo kit | `promo/page.tsx` (event list), `promo/[id]/page.tsx` (one kit, 7 tabs by `?tab=`); route files `promo/[id]/{save,check,links,links/[lid]/remove}/route.ts` (POST) and `promo/[id]/qr/[tag]/route.ts` (GET) | Data from `lib/data/promo.ts`, tab markup in `components/promo.tsx`. The route files hand saves and QR codes to Hono |
 | Bridge | `[...path]/route.ts` | Every address without a Next.js page goes to Hono through `lib/legacy.ts`. A real page at an address wins over `[...path]` |
 
 ### `lib/` (shared Next.js code)
@@ -25,6 +26,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 - `data/shows.ts` — Shows data: `SHOW_SQL`, `stageOf()`, `loadBoard()`, `loadShowPage()` (every word on the show page, worked out once), `getShow()`, `shortDate()`.
 - `data/contacts.ts` — Contacts data: types, labels, queries, `readContact()`.
 - `data/radar.ts` — Tour radar data: `radarRules()`, `loadDates()`, `coverage()` (artist name → agent, used by Shows and Contacts too), the filters and `matches()`, `loadRadarPage()`, `loadDatePage()`, and the digest (`digestDay()`, `digestText()`, `loadDigest()`). Flag rules stay in `src/radar/flags.ts`.
+- `data/promo.ts` — Promo kit data: `TABS`, `TAB_HELP`, `linkBase()`, `slugOwner()`, `freeSlug()`, `loadPromo()` (also creates the kit row the first time a kit opens), `loadPromoList()`, `loadPromoPage()`. Copy, timeline and flyer specs stay in `src/promo/content.ts`.
 - `data/shows.ts` also has `loadTrail()` for the trail on radar, deal and promo pages of a show.
 - `legacy.ts` — the bridge. Gets the Cloudflare bindings with `getCloudflareContext()`, fixes the request's host (`next dev` reports every address as localhost, which would fail the save check) and calls the Hono app.
 
@@ -33,11 +35,11 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Area | Where | Notes |
 |---|---|---|
 | Entry | `index.tsx` | Security headers (CSP, no framing), the save check (`csrf`), no-index, colour mode cookie; `/`, `/help`, `/no-access`, `/healthz`; mounts each tool. Exports `app` and `scheduled` |
-| Shows trail | `shows/index.tsx` | Only `showTrail()` now, used by the Deal Desk and Promo kit pages (the radar date page uses `components/trail.tsx`). Reads `lib/data/shows.ts` |
+| Shows trail | `shows/index.tsx` | Only `showTrail()` now, used by the Deal Desk pages (the radar date and Promo kit pages use `components/trail.tsx`). Reads `lib/data/shows.ts` |
 | Deal Desk | `deals/index.tsx` (routes), `editor.tsx` (the event page and its tabs), `print.tsx` (offer letter, statements), `store.ts` (reading, saving, `applyForm`, `diffSummary`, statuses), `sample.ts` (the practice event) | Maths in `public/js/dealmath.js`, shared with the browser |
 | Tour radar | `radar/index.tsx` (saves only), `radar/flags.ts` | Flag rules: act now, too late, coming up, SXSW, Texas run |
 | Contacts | `contacts/index.tsx` | Saves only |
-| Promo kit | `promo/index.tsx`, `promo/content.ts` | The kit row is created the first time `/promo/:id` opens |
+| Promo kit | `promo/index.tsx` (saves and QR codes only), `promo/content.ts` | The kit row is created the first time `/promo/:id` opens (`loadPromo()` in `lib/data/promo.ts`) |
 | Admin | `admin/index.tsx`, `people.tsx`, `settings.tsx`, `log.tsx`, `data.tsx` | `data.tsx` has the JSON export and `nightlyBackup()` |
 | Help | `help/pages.tsx` | One guide per tool, each with the capability it needs |
 | Shared | `lib/auth.ts` (`signIn()` shared with Next.js, `requireUser`, `requireCap`), `lib/roles.ts` (`can`, `ROLE_INFO`), `lib/db.ts` (settings, change log), `lib/page.tsx` (`render`, `flash`, `takeFlash`), `lib/types.ts`, `lib/whats-new.ts` (`APP_VERSION`), `views/layout.tsx` (menu, header, frame; keep in step with `components/Shell.tsx`), `views/initials.ts`, `views/parts.tsx` (`Card`, `FlashBanner`) | Every `.tsx` here starts with `/** @jsxImportSource hono/jsx */` so Next.js compiles it with Hono's JSX |
