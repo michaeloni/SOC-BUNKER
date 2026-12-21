@@ -1,3 +1,6 @@
-// Answered by the Hono Promo kit code through the bridge until this moves to Next.js.
+import { act } from '../../../../../lib/actions';
+import { qr } from '../../../../../lib/saves/promo';
+
 export const dynamic = 'force-dynamic';
-export { legacy as GET } from '../../../../../lib/legacy';
+
+export const GET = act('tools', qr, ['id']);

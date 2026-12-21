@@ -1,25 +1,17 @@
-/** @jsxImportSource hono/jsx */
 // Promo kit saves and QR codes (the pages are in app/promo). One kit per Deal Desk event: tracked links and QR codes, flyer specs and checks,
 // caption drafts, a dated timeline, the street team and the budget split. Owners and crew can use it.
 
-import { Hono } from 'hono';
-import type { Context } from 'hono';
 import qrcode from 'qrcode-generator';
-import type { AppEnv } from '../lib/types';
-import { requireCap } from '../lib/auth';
-import { flash } from '../lib/page';
-import { logStatement } from '../lib/db';
-import { freeSlug, linkBase, loadPromo, slugOwner } from '../../lib/data/promo';
-import { allLinks, defaultSlug, eventLink, tagify, type Promo, type PromoLink } from './content';
-
-const promo = new Hono<AppEnv>();
-promo.use('*', requireCap('tools'));
+import { flash, type Ctx } from '../actions';
+import { logStatement } from '../../src/lib/db';
+import { freeSlug, linkBase, loadPromo, slugOwner } from '../data/promo';
+import { allLinks, defaultSlug, eventLink, tagify, type Promo, type PromoLink } from '../../src/promo/content';
 
 const TOOL = 'promo';
-const who = (c: Context<AppEnv>) => c.get('user').email;
+const who = (c: Ctx) => c.get('user').email;
 const str = (f: FormData, k: string, max = 300) => String(f.get(k) ?? '').trim().slice(0, max);
 
-const load = (c: Context<AppEnv>) => loadPromo(c.env.DB, Number(c.req.param('id')));
+const load = (c: Ctx) => loadPromo(c.env.DB, Number(c.req.param('id')));
 
 // ---------- Saves ----------
 
@@ -29,7 +21,7 @@ const num = (v: string | File | null, d: number) => {
   return Number.isFinite(n) ? n : d;
 };
 
-promo.post('/:id{[0-9]+}/save', async (c) => {
+export const save = async (c: Ctx) => {
   const data = await load(c);
   if (!data) return c.notFound();
   const { e, p } = data;
@@ -83,9 +75,9 @@ promo.post('/:id{[0-9]+}/save', async (c) => {
     flash(c, 'ok', changed.includes('announced') && next.announced ? 'Saved. The show is Announced.' : 'Saved.');
   } else flash(c, 'ok', 'No changes to save.');
   return c.redirect(back(e.id, tab), 303);
-});
+};
 
-promo.post('/:id{[0-9]+}/check', async (c) => {
+export const check = async (c: Ctx) => {
   const data = await load(c);
   if (!data) return c.notFound();
   const f = await c.req.formData();
@@ -96,9 +88,9 @@ promo.post('/:id{[0-9]+}/check', async (c) => {
   if (had) await c.env.DB.prepare('DELETE FROM promo_checks WHERE event_id = ? AND key = ?').bind(data.e.id, key).run();
   else await c.env.DB.prepare('INSERT INTO promo_checks (event_id, key, done_by) VALUES (?, ?, ?)').bind(data.e.id, key, who(c)).run();
   return c.redirect(back(data.e.id, tab), 303);
-});
+};
 
-promo.post('/:id{[0-9]+}/links', async (c) => {
+export const links = async (c: Ctx) => {
   const data = await load(c);
   if (!data) return c.notFound();
   const f = await c.req.formData();
@@ -122,9 +114,9 @@ promo.post('/:id{[0-9]+}/links', async (c) => {
   ]);
   flash(c, 'ok', `Added ${label}.`);
   return c.redirect(back(data.e.id, tab), 303);
-});
+};
 
-promo.post('/:id{[0-9]+}/links/:lid{[0-9]+}/remove', async (c) => {
+export const linksRemove = async (c: Ctx) => {
   const data = await load(c);
   if (!data) return c.notFound();
   const l = await c.env.DB.prepare('SELECT * FROM promo_links WHERE id = ? AND event_id = ?').bind(Number(c.req.param('lid')), data.e.id).first<PromoLink>();
@@ -137,11 +129,11 @@ promo.post('/:id{[0-9]+}/links/:lid{[0-9]+}/remove', async (c) => {
     undo: { action: `/promo/${data.e.id}/links`, fields: { kind: l.kind, label: l.label, tag: l.tag.replace(/^street-/, ''), detail: l.detail ?? '' } },
   });
   return c.redirect(back(data.e.id, l.kind === 'street' ? 'street' : 'links'), 303);
-});
+};
 
 // ---------- QR codes ----------
 
-promo.get('/:id{[0-9]+}/qr/:tag', async (c) => {
+export const qr = async (c: Ctx) => {
   const data = await load(c);
   if (!data) return c.notFound();
   const tag = decodeURIComponent(c.req.param('tag')).replace(/\.svg$/, '');
@@ -160,6 +152,5 @@ promo.get('/:id{[0-9]+}/qr/:tag', async (c) => {
   const headers: Record<string, string> = { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'private, max-age=300' };
   if (c.req.query('dl')) headers['content-disposition'] = `attachment; filename="soc-${slug}-${tag}-qr.svg"`;
   return new Response(svg, { headers });
-});
+};
 
-export default promo;
