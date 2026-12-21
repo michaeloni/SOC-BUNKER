@@ -30,11 +30,11 @@
     "ORG_NAME": "SONSOFCRISIS",
     // Cloudflare Access: your team name (the part before .cloudflareaccess.com)
     // and the Application Audience (AUD) tag from the Access application.
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": "",
-    // Comma-separated emails that become owners on first sign-in, only while
-    // the app has no owners yet. Clear it once Michael and Josh are in.
-    "BOOTSTRAP_OWNERS": ""
+    "ACCESS_TEAM_DOMAIN": "shrill-river-b7c0",
+    "ACCESS_AUD": "7e414ed85eb7d28aa079e1049a26ebed2eabb7c558393afd71cda8732f5c401c"
+    // BOOTSTRAP_OWNERS (comma-separated emails that become owners on first sign-in, only while the app has no
+    // owners yet) is a Cloudflare secret, so no email is in the repo: `npx wrangler secret put BOOTSTRAP_OWNERS`,
+    // then `npx wrangler secret delete BOOTSTRAP_OWNERS` once the owners are in. On your PC it comes from .dev.vars.
   },
 
   "observability": { "enabled": true }
