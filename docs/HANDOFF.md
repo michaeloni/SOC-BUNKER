@@ -339,3 +339,9 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
 - New event (lib/saves/deals.ts `newEvent`) takes an optional `template` id from the picker on /deals and counts a use. Save, rename and delete are in lib/saves/templates.ts, routes /deals/[id]/template and /deals/templates/[tid]/rename|delete. All are logged.
 - The picker is a `<details class="pick-menu">`; app.js closes it on an outside click or Escape.
 - Also on this branch: the Artists card restyle (row header with number, name, role badge and pay at a sellout; `data-lead`/`data-top`), and the break-even gauge (`breakEvenView` in dealmath.js: no arc at 0%, a plain message when there's nothing to cover, VIP note only with a VIP tier).
+
+## Message templates (branch `multi-artist`)
+- Migration 0012 adds `message_templates` (name, for_kind, subject, body, sort) with three starters: agent first offer, agent follow-up, venue hold. Remote needs `npm run db:migrate:remote`.
+- Contact page card "Write a message" (app/contacts/[id]/page.tsx) gets templates and deals from lib/data/messages.ts; public/js/messages.js fills {placeholders} live (loaded by components/PageScript.tsx). Missing values show as [word] with a note. Copy uses app.js [data-copy]; Email is a mailto. Nothing is sent.
+- Start picks: agents/managers start on the first agent message, venues on a venue one; the deal is the one where the contact is an artist's agent, else one with an artist they represent, else (venues) one at that venue.
+- Admin › Messages (owners) edits, adds and deletes them; saves in lib/saves/adminMessages.ts, all logged with old and new wording.

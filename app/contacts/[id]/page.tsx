@@ -13,6 +13,9 @@ import { cf, pageTitle, takeFlash } from '../../../lib/session';
 import { CHANNELS, CHANNEL_LABEL, KIND_LABEL, REL_INFO, dueText, getContact, lastTalked, loadContactPage, nameInitials } from '../../../lib/data/contacts';
 import { fmtDate } from '../../../lib/format';
 import { todayCentral } from '../../../lib/radar/flags';
+import { loadMessageDeals, loadMessageTemplates } from '../../../lib/data/messages';
+import { PageScript } from '../../../components/PageScript';
+import { APP_VERSION } from '../../../lib/whats-new';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +33,26 @@ export default async function ContactPage({ params }: Props) {
   if (!/^[0-9]+$/.test(id)) notFound();
   const { db, ...f } = await frame('tools');
   const today = todayCentral();
-  const [page, flash] = await Promise.all([loadContactPage(db, Number(id), today), takeFlash()]);
+  const [page, flash, templates, deals] = await Promise.all([loadContactPage(db, Number(id), today), takeFlash(), loadMessageTemplates(db), loadMessageDeals(db)]);
   if (!page) notFound();
   const { x, touches, events, shows } = page;
+  // Write a message: which wording and which deal to start on.
+  const group = x.kind === 'agent' || x.kind === 'manager' ? 'agent' : x.kind;
+  const tpl = templates.find((t) => t.for_kind === group) ?? templates.find((t) => t.for_kind === 'any') ?? templates[0];
+  const covers = x.covers.split(',').map((a) => a.trim()).filter(Boolean);
+  const mine = [x.name, x.email].map((v) => v.trim().toLowerCase()).filter(Boolean);
+  const deal =
+    deals.find((d) => d.agents.some((a) => mine.includes(a))) ??
+    deals.find((d) => d.artist && covers.some((a) => a.toLowerCase() === d.artist.toLowerCase())) ??
+    (x.kind === 'venue' ? deals.find((d) => d.venue && d.venue.toLowerCase() === (x.org || x.name).toLowerCase()) : undefined);
+  const personName = x.name.trim() && x.name.trim().toLowerCase() !== x.org.trim().toLowerCase() && !['venue', 'collective'].includes(x.kind);
+  const msgData = {
+    templates: templates.map(({ id, subject, body }) => ({ id, subject, body })),
+    deals,
+    contact: { first_name: personName ? x.name.trim().split(/\s+/)[0] : 'there', name: x.name, email: x.email, city: x.city, covers: covers[0] ?? '' },
+    me: { name: f.user.name || '', org: f.orgName || '' },
+    city: 'Austin, TX',
+  };
   const handle = x.instagram.replace(/^@/, '');
   return (
     <Shell
@@ -147,6 +167,62 @@ export default async function ContactPage({ params }: Props) {
             </form>
           </Card>
 
+          {templates.length > 0 && (
+            <Card title="Write a message" className="msg-card">
+              <div className="msg" data-msg={JSON.stringify(msgData)}>
+                <div className="msg-picks">
+                  <label className="f">
+                    Message
+                    <select className="in" data-msg-template defaultValue={tpl?.id}>
+                      {templates.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="f">
+                    About
+                    <select className="in" data-msg-deal defaultValue={deal?.id ?? ''}>
+                      <option value="">No deal yet</option>
+                      {deals.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label className="f">
+                  Subject
+                  <input className="in" id="msg-subject" />
+                </label>
+                <label className="f">
+                  Message
+                  <textarea className="in msg-body" id="msg-body" rows={15}></textarea>
+                </label>
+                <p className="hint warn-text" data-msg-missing hidden></p>
+                <div className="btns">
+                  <button className="btn pri" type="button" data-copy="#msg-body">
+                    Copy message
+                  </button>
+                  <button className="btn" type="button" data-copy="#msg-subject">
+                    Copy subject
+                  </button>
+                  {x.email && (
+                    <a className="btn" href={`mailto:${x.email}`} data-msg-mail>
+                      Open in email
+                    </a>
+                  )}
+                </div>
+                <p className="hint">
+                  Nothing is sent from here. Change the words for this one in the boxes; owners edit the wording for everyone in{' '}
+                  <a href="/admin/messages">Admin › Messages</a>. Log a touch once it’s sent.
+                </p>
+              </div>
+            </Card>
+          )}
+
           <h2 className="section-title serif">Timeline</h2>
           {touches.length ? (
             <ol className="timeline">
@@ -241,6 +317,7 @@ export default async function ContactPage({ params }: Props) {
           </form>
         </aside>
       </div>
+      <PageScript src="messages.js" version={APP_VERSION} />
     </Shell>
   );
 }

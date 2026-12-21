@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
 import { ago, formatExact } from '../lib/format';
 import type { Flash } from '../lib/flash';
 
-export function Card(p: { title?: string; className?: string; children: ReactNode; action?: ReactNode }) {
+export function Card(p: { title?: string; className?: string; id?: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className={`card ${p.className ?? ''}`}>
+    <section className={`card ${p.className ?? ''}`} id={p.id}>
       {(p.title || p.action) && (
         <div className="chead">
           {p.title && <h3>{p.title}</h3>}

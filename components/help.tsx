@@ -618,6 +618,31 @@ export const HELP: HelpPage[] = [
     ),
   },
   {
+    slug: 'contacts/messages',
+    title: 'Write a message from a contact',
+    section: 'Contacts',
+    summary: 'Agent offers, follow-ups and venue holds, filled in from the contact and a deal.',
+    needs: 'tools',
+    body: () => (
+      <>
+        <p>
+          Every contact’s page has a <b>Write a message</b> card. Pick the message and the deal it’s about. The names, date,
+          venue, city, capacity and offer fill in. Agents start on the first offer, venues on the hold request.
+        </p>
+        <p>
+          Anything with nothing to fill in shows in square brackets, like [date], with a note listing what to add. Change any
+          words in the boxes for this one message, then <b>Copy message</b> or <b>Open in email</b>. Nothing is sent from
+          BUNKER. Log a touch once you’ve sent it.
+        </p>
+        <h2>Changing the wording</h2>
+        <p>
+          Owners edit, add and delete messages in <b>Admin › Messages</b>, which also lists every word that fills in. Every change
+          is written to the Change log.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: 'contacts/fields',
     title: 'What each contact field means',
     section: 'Contacts',

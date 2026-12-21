@@ -5,11 +5,12 @@ import type { Setting } from '../lib/db';
 import { MIN_OWNERS } from '../lib/roles';
 import { SEATS } from '../lib/data/admin';
 
-export type AdminTab = 'people' | 'settings' | 'log' | 'data';
+export type AdminTab = 'people' | 'settings' | 'messages' | 'log' | 'data';
 
 const TABS: { key: AdminTab | 'health'; label: string; href: string; soon?: boolean }[] = [
   { key: 'people', label: 'People', href: '/admin/people' },
   { key: 'settings', label: 'Settings', href: '/admin/settings' },
+  { key: 'messages', label: 'Messages', href: '/admin/messages' },
   { key: 'log', label: 'Change log', href: '/admin/log' },
   { key: 'data', label: 'Data and backups', href: '/admin/data' },
   { key: 'health', label: 'Health', href: '#', soon: true },
@@ -50,6 +51,21 @@ export const peopleHelp = {
         </li>
         <li>There are always at least {MIN_OWNERS} owners. The app won’t let you remove or downgrade the last ones.</li>
         <li>Logins: Cloudflare’s free login wall allows {SEATS} logins in total. Turning someone off frees theirs.</li>
+      </ul>
+    </>
+  ),
+};
+
+export const messagesHelp = {
+  title: 'Messages',
+  guide: '/help/contacts/messages',
+  body: (
+    <>
+      <p>The wording for <b>Write a message</b> on each contact’s page. Words in curly brackets fill in from the contact and the deal picked there.</p>
+      <ul>
+        <li>A word with nothing to fill shows as [artist] in the message, so it’s clear what to add before sending.</li>
+        <li><b>For</b> decides which message a contact page starts on: agents and managers start on the first agent message.</li>
+        <li>The app never sends these. Every change is written to the Change log.</li>
       </ul>
     </>
   ),
