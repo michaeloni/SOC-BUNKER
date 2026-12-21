@@ -27,9 +27,10 @@
     apply(m);
     setTimeout(() => root.classList.remove('theme-anim'), 400);
   };
-  document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
-    b.addEventListener('click', () => setMode(root.dataset.mode === 'dark' ? 'light' : 'dark')),
-  );
+  // Delegated, like the rest: React may swap these buttons for fresh copies after this file runs.
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-theme-toggle]')) setMode(root.dataset.mode === 'dark' ? 'light' : 'dark');
+  });
 
   // Cards fade in once per screen. After that (and on any redraw of the same screen) they don't.
   try {
@@ -38,14 +39,13 @@
   setTimeout(() => root.classList.add('settled'), 700);
 
   // Phone menu.
-  const menuBtn = document.querySelector('[data-menu]');
-  const side = document.getElementById('side');
-  if (menuBtn && side) {
-    menuBtn.addEventListener('click', () => {
-      const open = side.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', String(open));
-    });
-  }
+  document.addEventListener('click', (e) => {
+    const menuBtn = e.target.closest('[data-menu]');
+    const side = document.getElementById('side');
+    if (!menuBtn || !side) return;
+    const open = side.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
 
   // Help panel, filters, confirm, print and copy. All delegated, so they keep working on
   // parts of the page that were swapped in after a save.

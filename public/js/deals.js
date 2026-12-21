@@ -3,8 +3,34 @@
 // The math is the same file the server uses: dealmath.js.
 import * as M from './dealmath.js';
 
-const form = document.getElementById('deal');
-if (form) init(form);
+// React can swap the whole editor for a fresh copy after this file has run: it redraws the page in the
+// browser when something (often a browser extension) changed it before React finished loading. The new
+// copy has none of the handlers, so typing wouldn't update the numbers and "+ Add" would do nothing.
+// So bind whichever editor is on the page now, and again whenever it's replaced.
+let bound = null;
+function boot() {
+  const form = document.getElementById('deal');
+  if (form && form !== bound) {
+    bound = form;
+    try {
+      init(form);
+    } catch (err) {
+      // Say so on the page instead of failing silently, so the problem can be reported.
+      console.error(err);
+      const note = document.createElement('div');
+      note.className = 'flash flash-err';
+      note.textContent = `The live numbers and + Add buttons didn’t start (${err && err.message ? err.message : err}). Reload the page; if it happens again, send a screenshot of this.`;
+      form.prepend(note);
+    }
+  }
+}
+boot();
+new MutationObserver(boot).observe(document.body, { childList: true, subtree: true });
+
+// Ask before leaving with unsaved changes. Set up once, whatever editor is on the page.
+window.addEventListener('beforeunload', (e) => {
+  if (document.documentElement.dataset.dirty && document.getElementById('deal')) e.preventDefault();
+});
 
 function init(form) {
   const $ = (sel, el = form) => el.querySelector(sel);
@@ -292,9 +318,6 @@ function init(form) {
   form.addEventListener('submit', () => delete root.dataset.dirty);
   // The save didn't go through (no signal, or the server said no): the changes are still unsaved.
   form.addEventListener('soc:save-failed', markDirty);
-  window.addEventListener('beforeunload', (e) => {
-    if (root.dataset.dirty) e.preventDefault();
-  });
 
   draw();
 }
