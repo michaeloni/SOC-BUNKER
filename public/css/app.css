@@ -210,13 +210,19 @@ a.chip-t{text-decoration:none}a.chip-t:hover{text-decoration:underline}
 .flash-err{background:var(--red-soft);color:var(--red)}
 
 /* ---------- People ---------- */
-.people{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+.people{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+/* Closed cards in a row share a height with Edit in a footer at the bottom. While one is open for
+   editing, cards keep their own height so the others don't stretch. */
+.people:has(.person-edit[open]){align-items:start}
+.person{display:flex;flex-direction:column}
+.person-edit{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
 .person.off{opacity:.6}
 .person-head{display:flex;align-items:center;gap:12px}
 .person-id{flex:1;display:flex;flex-direction:column}
 .person-id b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .person-id small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
+.person .facts{margin-bottom:18px}
 .facts dt{font-size:12px;color:var(--faint)}
 .facts dd{margin:0;font-size:14px;overflow-wrap:anywhere}
 .person-edit summary{list-style:none;padding:0 14px;min-height:34px;font-size:13px;width:max-content}
