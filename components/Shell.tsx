@@ -134,7 +134,7 @@ export function Shell(p: ShellProps) {
             <h1 className="serif">{p.title}</h1>
             <div className="page-tools">
               {p.help && (
-                <button type="button" className="ibtn" aria-label="Help for this screen" data-help-open>
+                <button type="button" className="ibtn" aria-label="Help for this screen" data-tip="How this screen works" data-help-open>
                   <Icon name="help" />
                 </button>
               )}

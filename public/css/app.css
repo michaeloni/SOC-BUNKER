@@ -320,8 +320,18 @@ th.r{text-align:right}
 
 /* Little (i) that explains a number. */
 .info{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;border:1px solid var(--line2);font:600 10px/1 Geist,sans-serif;color:var(--faint);cursor:help;position:relative;vertical-align:1px;font-style:normal}
-.info:hover::after,.info:focus::after{content:attr(data-tip);position:absolute;z-index:30;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:240px;padding:8px 10px;border-radius:var(--rs);
-  background:var(--ink);color:var(--bg);font:400 12.5px/1.4 Geist,sans-serif;text-align:left;box-shadow:var(--shadow);white-space:normal}
+
+/* Hover tips (public/js/app.js "Hover tips"): one box, placed over whatever is hovered, focused or held. */
+.tipbox{position:absolute;z-index:60;max-width:min(260px,calc(100vw - 16px));padding:8px 10px;border-radius:var(--rs);background:var(--ink);color:var(--bg);
+  font:400 12.5px/1.4 Geist,sans-serif;text-align:left;box-shadow:var(--shadow);pointer-events:none;animation:tip-in .12s ease-out}
+.tipbox[hidden]{display:none}
+.tipbox::after{content:"";position:absolute;top:100%;left:var(--arrow,50%);transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+.tipbox.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--ink)}
+@keyframes tip-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tipbox{animation:none}}
+/* A word with a tip: a dotted line under it. */
+.term{border-bottom:1px dotted var(--faint);cursor:help;-webkit-touch-callout:none;user-select:none}
+.term:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 
 /* ---------- Deal Desk ---------- */
 .deal-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}

@@ -68,8 +68,8 @@ export const HELP: HelpPage[] = [
       <>
         <h2>Signing in</h2>
         <p>
-          Open the app’s address and sign in with Google, or ask for a one-time code by email if you don’t use Google.
-          There are no passwords. Only people an owner has added can get in.
+          Open bunker.sonsofcrisis.com, type your email and enter the one-time code it sends you. There are no passwords.
+          Only people an owner has added can get in.
         </p>
         <h2>Finding your way around</h2>
         <p>
@@ -80,6 +80,12 @@ export const HELP: HelpPage[] = [
         <p>
           Every screen has a <b>?</b> button at the top right. It explains what the screen is for and links to the full
           guide here.
+        </p>
+        <h2>Tips</h2>
+        <p>
+          Hover over an icon button, or a word with a dotted line under it (like <b>Gross</b> or <b>Break-even</b>), and a
+          short note explains it. On a phone, press and hold for half a second; let go to close it. With a keyboard, Tab
+          to it.
         </p>
         <h2>Saving and messages</h2>
         <p>

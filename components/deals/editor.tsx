@@ -6,7 +6,7 @@ import * as M from '../../public/js/dealmath.js';
 import { Fragment, type ReactNode } from 'react';
 import type { Artist, Backer, Deal } from '../../lib/deals/store';
 import { FUND, STATUS_INFO } from '../../lib/deals/store';
-import { Card } from '../parts';
+import { Card, Term } from '../parts';
 import { ContactHint, ContactLink, PeopleList, type ContactRef } from '../contactLinks';
 import type { DealLookup } from '../../lib/data/contacts';
 import { fmtDate } from '../../lib/format';
@@ -39,6 +39,7 @@ function Field(p: {
   ro?: boolean;
   placeholder?: string;
   info?: string;
+  tip?: string;
   type?: string;
   list?: string;
   hint?: ReactNode;
@@ -47,7 +48,7 @@ function Field(p: {
   return (
     <label className="f">
       <span>
-        {p.label}
+        {p.tip ? <Term tip={p.tip}>{p.label}</Term> : p.label}
         {p.info && <Info text={p.info} />}
       </span>
       <span className={`affix${p.money ? ' has-pre' : ''}${p.pct ? ' has-post' : ''}`}>
@@ -215,9 +216,9 @@ export function ArtistRow({
   const vs = a.pay !== 'flat';
   const role = M.ROLES.find(([v]) => v === a.role)?.[1] ?? 'Headliner';
   const top = a.role === 'headliner' || a.role === 'co';
-  const sel = (name: string, value: string, opts: string[][], label: string) => (
+  const sel = (name: string, value: string, opts: string[][], label: string, tip?: string) => (
     <label className="f">
-      {label}
+      {tip ? <Term tip={tip}>{label}</Term> : label}
       <select className="in" name={name} data-calc="true" disabled={ro} defaultValue={value}>
         {opts.map(([v, l]) => (
           <option key={v} value={v}>
@@ -258,7 +259,7 @@ export function ArtistRow({
         <div className="artist-top">
           <Field label="Artist" name="artists.name" value={a.name} ro={ro} list="artist-list" hint={<ContactHint name={a.name} people={people} kind="artist" extra={extra} />} />
           {sel('artists.role', a.role, M.ROLES, 'Role')}
-          {sel('artists.pay', a.pay, [['vs', 'Guarantee vs %'], ['flat', 'Flat fee']], 'Pay')}
+          {sel('artists.pay', a.pay, [['vs', 'Guarantee vs %'], ['flat', 'Flat fee']], 'Pay', 'Guarantee vs %: the artist gets the guarantee, or their % of net if that comes to more. Flat fee: a set amount, paid before any % deals.')}
         </div>
         <div className="form artist-terms">
           <label className="f">
@@ -332,7 +333,7 @@ export function BackerCard({ b, ro, poolShares, people = [] }: { b: Backer; ro: 
             <p className="fill-note" data-fill-note="backer" hidden></p>
           </>
         )}
-        <Field label="Puts in" name="backers.amount" value={b.amount} money ro={ro} />
+        <Field label="Puts in" tip="Money this backer puts up before the show." name="backers.amount" value={b.amount} money ro={ro} />
         {b.pool ? (
           <>
             <input type="hidden" name="backers.kind" defaultValue="pro" />
@@ -359,8 +360,8 @@ export function BackerCard({ b, ro, poolShares, people = [] }: { b: Backer; ro: 
               <span data-out="valueLabel">{b.kind === 'flat' ? 'Bonus ($)' : b.kind === 'fixed' ? 'Return on money in (%)' : 'Their % of profit'}</span>
               <input className="in num" name="backers.value" defaultValue={String(b.value)} inputMode="decimal" readOnly={ro} data-calc="true" />
             </label>
-            <Field label="Most profit (0 = no cap)" name="backers.max" value={b.max} money ro={ro} />
-            <Field label="Minimum profit" name="backers.min" value={b.min} money ro={ro} />
+            <Field label="Most profit (0 = no cap)" tip="Their profit stops here. Anything over it goes to the SOC Fund." name="backers.max" value={b.max} money ro={ro} />
+            <Field label="Minimum profit" tip="If the night makes money, they get at least this, topped up from the SOC Fund’s share." name="backers.min" value={b.min} money ro={ro} />
             <label className="f">
               If the night loses money
               <select className="in" name="backers.risk" data-calc="true" disabled={ro} defaultValue={b.risk}>
@@ -478,7 +479,7 @@ export function Editor({
             </div>
             <div className="kv-row">
               <span>
-                Gross <b className="num" data-out="gross">{M.money(sell.gross)}</b>
+                <Term tip="Tickets sold times their price, before tax, fees or costs come out.">Gross</Term> <b className="num" data-out="gross">{M.money(sell.gross)}</b>
               </span>
               <span>
                 Net <Info text="What’s left from ticket money after sales tax (if it comes out of the price) and every cost." />{' '}
@@ -495,7 +496,7 @@ export function Editor({
             </div>
           </Card>
 
-          <Card className="span-3" title="Break-even">
+          <Card className="span-3" title={<Term tip="The ticket that covers every cost and all artist pay. Each one after it is profit.">Break-even</Term>}>
             <svg className="gauge" viewBox="0 0 200 116" aria-hidden="true">
               <path d="M16 106a84 84 0 0 1 168 0" fill="none" stroke="var(--raised)" strokeWidth="16" strokeLinecap="round" />
               <path
@@ -559,7 +560,7 @@ export function Editor({
               <Field label="Venue" name="venue_name" value={d.venue_name} list="venue-list" hint={<ContactHint name={d.venue_name} people={people} kind="venue" />} />
               <p className="fill-note" data-fill-note="venue" hidden></p>
               <Field label="Address" name="venue_address" value={d.venue_address} />
-              <Field label="Ticketed capacity" name="capacity" value={d.capacity} numeric ro={locked} />
+              <Field label="Ticketed capacity" tip="The most tickets the venue lets us sell." name="capacity" value={d.capacity} numeric ro={locked} />
               <Field label="Venue terms" name="venue_terms" value={d.venue_terms} placeholder="Fee, bar deal, sound, security" />
               <Field label="Buyer" name="buyer" value={d.buyer} placeholder="Name, SONSOFCRISIS" />
             </div>
@@ -686,7 +687,7 @@ export function Editor({
                   </select>
                 )}
               </label>
-              <Field label="Tax rate" name="tax_rate" value={d.tax_rate} pct ro={locked} />
+              <Field label="Tax rate" tip="Texas sales tax on tickets. Below it, pick if it’s in the price or added on top." name="tax_rate" value={d.tax_rate} pct ro={locked} />
             </div>
           </Card>
         </div>
@@ -765,7 +766,7 @@ export function Editor({
                 </tbody>
               </table>
               <div className="form two mt">
-                <Field label="Comps and guest list" name="comps" value={d.comps} numeric ro={settled} />
+                <Field label="Comps and guest list" tip="Free entries. They don’t change the money." name="comps" value={d.comps} numeric ro={settled} />
                 <Field
                   label="Venue owes us (− if they hold back)"
                   name="venue_owes"

@@ -516,3 +516,79 @@ document.addEventListener('keydown', (e) => {
     m.querySelector('summary')?.focus();
   }
 });
+
+// Hover tips. Anything with data-tip (an empty data-tip uses the aria-label), plus icon-only buttons, shows a short
+// note: after a short pause on hover, at once on keyboard focus, or on a phone after press-and-hold (gone on release).
+(() => {
+  const ICONS = '.ibtn[aria-label]:not(.menu-btn), button.x[aria-label]';
+  const SEL = '[data-tip], ' + ICONS;
+  let box = null, on = null, timer = 0, held = false;
+  const text = (el) => el.getAttribute('data-tip') || el.getAttribute('aria-label') || '';
+  const hide = () => {
+    clearTimeout(timer);
+    if (on) on.removeAttribute('aria-describedby');
+    on = null;
+    if (box) box.hidden = true;
+  };
+  const show = (el) => {
+    const t = text(el);
+    if (!t || !el.isConnected) return;
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'tipbox';
+      box.id = 'tipbox';
+      box.setAttribute('role', 'tooltip');
+      document.body.appendChild(box);
+    }
+    box.textContent = t;
+    box.hidden = false;
+    box.classList.remove('below');
+    const r = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    const pad = 8;
+    let top = r.top - b.height - 10;
+    if (top < pad) { top = r.bottom + 10; box.classList.add('below'); }
+    const mid = r.left + r.width / 2;
+    const left = Math.min(Math.max(pad, mid - b.width / 2), innerWidth - b.width - pad);
+    box.style.top = top + scrollY + 'px';
+    box.style.left = left + scrollX + 'px';
+    box.style.setProperty('--arrow', Math.min(Math.max(12, mid - left), b.width - 12) + 'px');
+    on = el;
+    if (el.hasAttribute('data-tip') && !el.hasAttribute('aria-label')) el.setAttribute('aria-describedby', 'tipbox');
+  };
+  const later = (el, ms) => { clearTimeout(timer); timer = setTimeout(() => show(el), ms); };
+
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = e.target.closest(SEL);
+    if (el === on) return;
+    if (el) later(el, 350);
+    else hide();
+  });
+  document.addEventListener('pointerout', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = e.target.closest(SEL);
+    if (el && !el.contains(e.relatedTarget)) hide();
+  });
+  document.addEventListener('focusin', (e) => {
+    const el = e.target.closest && e.target.closest(SEL);
+    if (el && el.matches(':focus-visible')) show(el);
+  });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('pointerdown', (e) => {
+    held = false;
+    if (e.pointerType !== 'touch') { hide(); return; }
+    const el = e.target.closest(SEL);
+    hide();
+    if (el) timer = setTimeout(() => { held = true; show(el); }, 500);
+  });
+  const release = () => { clearTimeout(timer); if (held) hide(); };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+  // A press-and-hold only shows the tip: it doesn't also press the button or open the long-press menu.
+  document.addEventListener('click', (e) => { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', (e) => { if (held || (e.target.closest && e.target.closest(SEL) && e.pointerType === 'touch')) e.preventDefault(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  addEventListener('scroll', hide, { passive: true });
+  addEventListener('resize', hide);
+})();

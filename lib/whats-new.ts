@@ -1,9 +1,17 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.9.0';
+export const APP_VERSION = '0.9.1';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.9.1',
+    date: '2026-12-21',
+    items: [
+      'Tips: hover over an icon button or a word with a dotted line under it (Gross, Break-even, Tax rate, a backer’s Most profit and more) for a one-line explanation. On a phone, press and hold.',
+      'Touring near us: the “Add the starter artists” button no longer touches the add-an-artist box.',
+    ],
+  },
   {
     version: '0.9.0',
     date: '2026-12-21',

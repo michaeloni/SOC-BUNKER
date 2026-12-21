@@ -21,7 +21,7 @@ export function AdminTabs({ active }: { active: AdminTab }) {
     <nav className="seg tabs-seg" aria-label="Admin sections">
       {TABS.map((t) =>
         t.soon ? (
-          <span key={t.key} className="seg-item soon" aria-disabled="true" title="Coming in admin phase 2">
+          <span key={t.key} className="seg-item soon" aria-disabled="true" tabIndex={0} data-tip="Not built yet. Coming in a later update.">
             {t.label}
           </span>
         ) : (

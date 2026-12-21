@@ -258,12 +258,12 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
                         className={`star${a.top ? ' on' : ''}`}
                         formAction={`/radar/artists/${a.id}/top`}
                         aria-pressed={a.top ? 'true' : 'false'}
-                        title={a.top ? 'Top artist: checked by hand each week' : 'Mark as top artist'}
+                        data-tip={a.top ? 'Top artist: checked by hand each week' : 'Mark as top artist'}
                         aria-label={a.top ? `Unmark ${a.name} as top` : `Mark ${a.name} as top`}
                       >
                         ★
                       </button>
-                      <button className="x" formAction={`/radar/artists/${a.id}/remove`} data-confirm={`Take ${a.name} off the watchlist? Their dates stay.`} data-confirm-ok="Remove" aria-label={`Remove ${a.name}`}>
+                      <button className="x" formAction={`/radar/artists/${a.id}/remove`} data-confirm={`Take ${a.name} off the watchlist? Their dates stay.`} data-confirm-ok="Remove" aria-label={`Remove ${a.name}`} data-tip="Take off the watchlist">
                         ×
                       </button>
                     </form>

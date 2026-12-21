@@ -358,3 +358,11 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
 
 - Tour radar watchlist empty state: `.watch-empty` adds 16px under the "Add the starter artists" button so it no longer touches the add-an-artist box. Other empty states checked: their buttons already sit on `.mt`.
 - `public/brand/soc-logo-light.svg` and `.png` (800px, transparent): off-white (#F2F2EE) logo for the Cloudflare Access sign-in page. It needs a Bypass rule in Access for `/brand/` to be reachable before sign-in.
+- Hover tips (Michael OK'd the mockup https://claude.ai/artifact/V4tkNeaYSqrEGHDxMmSZW8): one shared box in `public/js/app.js`
+  ("Hover tips") for anything with `data-tip` (empty `data-tip` uses the aria-label) and every icon-only button
+  (`.ibtn[aria-label]` except the phone menu button, `button.x[aria-label]`). Hover: 350ms pause. Keyboard focus: at
+  once, and the term gets `aria-describedby="tipbox"`. Touch: press-and-hold 500ms, hidden on release, and that press
+  doesn't click. Esc, scroll and resize hide it. The box stays inside the screen and moves below when there's no room
+  above. Words: `Term` in `components/parts.tsx` (dotted underline, focusable); `Field` and `sel` in the Deal Desk editor
+  take a `tip`. `Card` titles accept JSX. The old CSS-only `.info` tip is gone; the (i) dots use the same box. Each
+  money tip was checked against `public/js/dealmath.js`. Version 0.9.1.

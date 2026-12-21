@@ -5,7 +5,16 @@ import type { ReactNode } from 'react';
 import { ago, formatExact } from '../lib/format';
 import type { Flash } from '../lib/flash';
 
-export function Card(p: { title?: string; className?: string; id?: string; children: ReactNode; action?: ReactNode }) {
+/** A word with a hover tip (dotted underline). The tip box is drawn by public/js/app.js. */
+export function Term({ tip, children }: { tip: string; children: ReactNode }) {
+  return (
+    <span className="term" tabIndex={0} data-tip={tip}>
+      {children}
+    </span>
+  );
+}
+
+export function Card(p: { title?: ReactNode; className?: string; id?: string; children: ReactNode; action?: ReactNode }) {
   return (
     <section className={`card ${p.className ?? ''}`} id={p.id}>
       {(p.title || p.action) && (
