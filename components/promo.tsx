@@ -24,7 +24,7 @@ export const promoListHelp = {
   body: (
     <>
       <p>Every event in the Deal Desk gets a promo kit. Pick one to get its links, captions, flyer checks and timeline.</p>
-      <p>To add a show, start it in the Deal Desk (or send it there from the Tour radar). It shows up here straight away.</p>
+      <p>To add a show, start it in the Deal Desk (or send it there from Touring near us). It shows up here straight away.</p>
     </>
   ),
 };
@@ -83,7 +83,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
             <form method="post" action={`/promo/${e.id}/save`} className="form two">
               <input type="hidden" name="tab" value="show" />
               <label className="f">
-                <span>Short name</span>
+                <span>Link name</span>
                 <span className="prefixed">
                   <span className="pre">{base.replace(/^https?:\/\//, '')}</span>
                   <input className="in" name="slug" defaultValue={slug} pattern="[A-Za-z0-9\-]{2,40}" title="Letters, numbers and dashes, 2 to 40 characters" placeholder={defaultSlug(e.date) || 'mar06'} />
@@ -133,7 +133,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
               </div>
             </form>
             <p className="hint mt">
-              The short name follows the URL plan: month and day, like <code>{defaultSlug(e.date) || 'mar06'}</code>. The site needs a
+              The link name follows the URL plan: month and day, like <code>{defaultSlug(e.date) || 'mar06'}</code>. The site needs a
               matching redirect to the event page.
             </p>
           </Card>
@@ -152,7 +152,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
                 </p>
               </>
             ) : (
-              <p className="neg">Set a short name on the Show tab first.</p>
+              <p className="neg">Set a link name on the Show tab first.</p>
             )}
           </Card>
           <Card title="Where tickets are sold" className="mt">

@@ -1,4 +1,4 @@
-// Tour radar: the board of tour dates with flags, the watchlist and the weekly manual sweep.
+// Touring near us: the board of tour dates with flags, the watchlist and the weekly manual sweep.
 // Data: loadRadarPage() in lib/data/radar.ts. Saves are route files under this tool (lib/saves).
 
 import type { Metadata } from 'next';
@@ -14,7 +14,7 @@ import { FLAG_INFO, SOURCES, SOURCE_LABEL, SWEEP_SOURCES, weeksOut } from '../..
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await pageTitle('Tour radar') };
+  return { title: await pageTitle('Touring near us') };
 }
 
 const STATS: [Filter, string, string][] = [
@@ -32,7 +32,7 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
   const list = r.artists;
 
   return (
-    <Shell {...f} title="Tour radar" nav="radar" help={radarHelp}>
+    <Shell {...f} title="Touring near us" nav="radar" help={radarHelp}>
       <FlashBanner flash={flash} />
       <p className="lead">
         Week of {fmtDate(week)}. Austin dates {rules.actMin} to {rules.actMax} weeks out are <b>Act now</b>.

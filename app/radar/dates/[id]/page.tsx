@@ -40,7 +40,7 @@ export default async function RadarDatePage({ params }: Props) {
         <ShowTrail t={trail} />
       ) : (
         <p className="crumbs">
-          <a href="/radar">Tour radar</a> / {d.artist}
+          <a href="/radar">Touring near us</a> / {d.artist}
         </p>
       )}
       <FlashBanner flash={flash} />
@@ -90,7 +90,7 @@ export default async function RadarDatePage({ params }: Props) {
               </>
             ) : (
               <>
-                unknown. <a href="/contacts/new">Add who covers {d.artist}</a>
+                unknown. <a href="/contacts/new">Add who represents {d.artist}</a>
               </>
             )}
           </div>

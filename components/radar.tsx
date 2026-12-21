@@ -1,9 +1,9 @@
-// Pieces shared by the Tour radar pages (app/radar).
+// Pieces shared by the Touring near us pages (app/radar).
 
 import { FLAG_INFO, type FlagKey } from '../lib/radar/flags';
 
 export const radarHelp = {
-  title: 'Tour radar',
+  title: 'Touring near us',
   guide: '/help/tour-radar/weekly-routine',
   body: (
     <>

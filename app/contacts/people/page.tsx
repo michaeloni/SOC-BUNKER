@@ -87,10 +87,10 @@ export default async function People({ searchParams }: Props) {
           ))}
         </select>
         {artists.length > 0 && (
-          <select className="in" name="covers" data-autosubmit="" aria-label="Covers artist" defaultValue={p.covers}>
-            <option value="">Covers</option>
+          <select className="in" name="covers" data-autosubmit="" aria-label="Represents artist" defaultValue={p.covers}>
+            <option value="">Represents</option>
             {artists.map((a) => (
-              <option key={a} value={a}>{`Covers ${a}`}</option>
+              <option key={a} value={a}>{`Represents ${a}`}</option>
             ))}
           </select>
         )}
@@ -176,7 +176,7 @@ export default async function People({ searchParams }: Props) {
                   <td data-label="Company">
                     <div className="cell">{x.org || '—'}</div>
                   </td>
-                  <td data-label="Covers">
+                  <td data-label="Represents">
                     <div className="cell">{x.covers || '—'}</div>
                   </td>
                   <td data-label="Relationship">

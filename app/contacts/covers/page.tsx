@@ -1,4 +1,4 @@
-// Contacts › Who covers…: which agent or manager to ask about an artist. Data: loadCovers().
+// Contacts › Who represents…: which agent or manager to ask about an artist. Data: loadCovers().
 
 import type { Metadata } from 'next';
 import { Shell } from '../../../components/Shell';
@@ -12,7 +12,7 @@ import { todayCentral } from '../../../lib/radar/flags';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await pageTitle('Who covers…') };
+  return { title: await pageTitle('Who represents…') };
 }
 
 type Props = { searchParams: Promise<{ artist?: string | string[] }> };
@@ -24,9 +24,9 @@ export default async function Covers({ searchParams }: Props) {
   const today = todayCentral();
   const rows = await loadCovers(db, artist);
   return (
-    <Shell {...f} title="Who covers…" nav="contacts" help={contactsHelp}>
+    <Shell {...f} title="Who represents…" nav="contacts" help={contactsHelp}>
       <p className="crumbs">
-        <a href="/contacts">Contacts</a> / Who covers
+        <a href="/contacts">Contacts</a> / Who represents
       </p>
       <form method="get" className="card covers-search">
         <label className="f">
@@ -43,15 +43,15 @@ export default async function Covers({ searchParams }: Props) {
           {rows.length ? (
             <div className="contact-grid">
               {rows.map((x) => (
-                <PersonCard key={x.id} c={x} today={today} why={`${REL_INFO[x.relationship].label}. Covers ${x.covers}.`} />
+                <PersonCard key={x.id} c={x} today={today} why={`${REL_INFO[x.relationship].label}. Represents ${x.covers}.`} />
               ))}
             </div>
           ) : (
             <Card>
-              <p>We don’t know who covers {artist} yet.</p>
-              <p className="faint">Ask an agent we already talk to, then add them here so the Tour radar can show it.</p>
+              <p>We don’t know who represents {artist} yet.</p>
+              <p className="faint">Ask an agent we already talk to, then add them here so Touring near us can show it.</p>
               <a className="btn pri mt" href={`/contacts/new?covers=${encodeURIComponent(artist)}`}>
-                Add who covers {artist}
+                Add who represents {artist}
               </a>
             </Card>
           )}

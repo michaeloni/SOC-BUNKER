@@ -35,13 +35,13 @@ export const save = async (c: Ctx) => {
   } else {
     const slug = str(f, 'slug', 40).toLowerCase();
     if (slug && !/^[a-z0-9-]{2,40}$/.test(slug)) {
-      flash(c, 'err', 'The short name can only use lowercase letters, numbers and dashes.', { field: 'slug' });
+      flash(c, 'err', 'The link name can only use lowercase letters, numbers and dashes.', { field: 'slug' });
       return c.redirect(back(e.id, tab), 303);
     }
     next.slug = slug || (await freeSlug(c.env.DB, defaultSlug(e.date), e.date, e.id));
     const owner = await slugOwner(c.env.DB, next.slug, e.id);
     if (owner) {
-      flash(c, 'err', `${next.slug} is already the short name for ${owner.name}. Pick another, like ${next.slug}-${e.date.slice(2, 4) || '2'}.`, { field: 'slug' });
+      flash(c, 'err', `${next.slug} is already the link name for ${owner.name}. Pick another, like ${next.slug}-${e.date.slice(2, 4) || '2'}.`, { field: 'slug' });
       return c.redirect(back(e.id, tab), 303);
     }
     const t = str(f, 'ticket_url', 500);

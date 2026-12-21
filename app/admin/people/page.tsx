@@ -28,7 +28,7 @@ export default async function AdminPeople() {
       <AdminTabs active="people" />
       <FlashBanner flash={flash} />
       <div className="bento">
-        <Card title="Seats used" className="span-4">
+        <Card title="Logins used" className="span-4">
           <div className="big num">
             {active}
             <small> of {SEATS}</small>

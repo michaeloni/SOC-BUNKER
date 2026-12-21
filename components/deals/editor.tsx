@@ -13,7 +13,7 @@ import { fmtDate } from '../../lib/format';
 export type View = 'offer' | 'settle' | 'backers' | 'letter' | 'statements';
 
 const KINDS: [string, string][] = [
-  ['pro', 'Share by money in'],
+  ['pro', 'Split by what they put in'],
   ['pct', 'Agreed % of profit'],
   ['fixed', 'Fixed return'],
   ['flat', 'Flat bonus'],
@@ -425,7 +425,7 @@ export function Editor({
                     extra={
                       covers.length > 0 && (
                         <span className="block">
-                          Covered by{' '}
+                          Represented by{' '}
                           {covers.map((c, i) => (
                             <Fragment key={c.id}>
                               {i > 0 && ', '}
@@ -591,6 +591,7 @@ export function Editor({
 
       {/* ---------------- SETTLEMENT ---------------- */}
       <section data-view-panel="settle" hidden={view !== 'settle'}>
+        <p className="hint view-lede">The settlement is counting up the night once it’s over: what was really sold and spent, and what everyone is paid. Venues and agents call it that too.</p>
         {d.status !== 'locked' && d.status !== 'settled' && (
           <div className="flash flash-info">Lock the offer first, so the night is settled against what was agreed. You can still fill this in to try numbers.</div>
         )}
@@ -684,7 +685,7 @@ export function Editor({
               SOC Fund takes a profit share like a backer
               <select className="in" name="pool_shares" data-calc="true" disabled={settled} defaultValue={poolShares ? '1' : '0'}>
                 <option value="1">
-                  Yes, share by money in
+                  Yes, split by what it put in
                 </option>
                 <option value="0">
                   No, outside backers share all profit

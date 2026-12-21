@@ -177,7 +177,7 @@ export default async function ContactPage({ params }: Props) {
 
         <aside className="contact-side">
           {(x.covers || shows.length > 0) && (
-            <Card title="Covers">
+            <Card title="Represents">
               <p>
                 {x.covers.split(',').map((a, i) => (
                   <Fragment key={i}>

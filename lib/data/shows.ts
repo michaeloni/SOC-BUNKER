@@ -12,7 +12,7 @@ import { FLAG_INFO, addDays, flagsFor, todayCentral, type FlagKey } from '../rad
 
 export type Stage = 'spotted' | 'offer' | 'booked' | 'promo' | 'settled';
 export const STAGES: { key: Stage; label: string; empty: string }[] = [
-  { key: 'spotted', label: 'Spotted', empty: 'Dates from the Tour radar worth an offer show up here.' },
+  { key: 'spotted', label: 'Spotted', empty: 'Dates from the Touring near us worth an offer show up here.' },
   { key: 'offer', label: 'Offer', empty: 'Shows with an offer being made.' },
   { key: 'booked', label: 'Booked', empty: 'Shows land here once the offer is locked.' },
   { key: 'promo', label: 'Promo', empty: 'Booked shows that are announced and selling.' },
@@ -55,7 +55,7 @@ function nextStep(s: ShowRow, agent: Agent, today: string): string {
   const past = !!s.date && s.date < today;
   switch (s.status) {
     case 'draft':
-      if (!agent) return `Find who covers ${s.artist || 'the artist'}`;
+      if (!agent) return `Find who represents ${s.artist || 'the artist'}`;
       return `Offer is a draft: send it to ${agent.name}`;
     case 'sent':
       return `Waiting on ${agent?.name ?? 'the agent'}. Lock the offer when they agree`;
@@ -194,7 +194,7 @@ export async function loadShowPage(db: D1Database, id: number) {
   const promoEarly = at < STAGE_INDEX.promo && !!s.promo;
 
   const todo: { b: string; t: string; href: string }[] = [];
-  if (!agent) todo.push({ b: 'Find the agent.', t: `Nobody in Contacts covers ${s.artist || 'this artist'} yet.`, href: '/contacts/new' });
+  if (!agent) todo.push({ b: 'Find the agent.', t: `Nobody in Contacts represents ${s.artist || 'this artist'} yet.`, href: '/contacts/new' });
   else if (agent.unconfirmed) todo.push({ b: 'Confirm the agent.', t: `${agent.name} is marked unconfirmed.`, href: `/contacts/${agent.id}` });
   if (s.status === 'draft') todo.push({ b: 'Send the offer.', t: 'Check the letter, send it, then press Mark as sent.', href: `/deals/${id}?view=letter` });
   if (s.status === 'sent') todo.push({ b: 'Lock the offer', t: 'once the artist agrees.', href: `/deals/${id}` });
@@ -248,7 +248,7 @@ export async function loadShowPage(db: D1Database, id: number) {
       flag: radarFlags[0] ? FLAG_INFO[radarFlags[0]] : null,
       v: radar ? `${s.artist} at ${radar.venue || radar.city}` : 'Not from the radar',
       d: radar ? radar.note || `${fmtDate(radar.date)} · ${radar.city}` : 'This show was started straight in the Deal Desk.',
-      go: radar ? 'Open radar date →' : 'Open the Tour radar →',
+      go: radar ? 'Open this date →' : 'Open Touring near us →',
     },
     dealTile: { v: dealLine, d: `${tickets}.` },
     promoTile: {
@@ -263,7 +263,7 @@ export async function loadShowPage(db: D1Database, id: number) {
     peopleTile: {
       href: agent ? `/contacts/${agent.id}` : '/contacts',
       v: agent ? `${agent.name}${agent.org ? `, ${agent.org}` : ''}` : 'Agent unknown',
-      d: `${agent ? (agent.unconfirmed ? 'Agent, unconfirmed.' : 'Agent.') : `Add who covers ${s.artist || 'the artist'}.`} ${
+      d: `${agent ? (agent.unconfirmed ? 'Agent, unconfirmed.' : 'Agent.') : `Add who represents ${s.artist || 'the artist'}.`} ${
         touches?.n ? `${touches.n} contact note${touches.n === 1 ? '' : 's'} about this show.` : ''
       }`,
       go: agent ? 'Open contact →' : 'Open contacts →',

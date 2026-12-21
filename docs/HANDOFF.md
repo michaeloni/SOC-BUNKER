@@ -295,6 +295,9 @@ Only what people read changed. Code, database columns, setting keys, routes (`/d
 `FUND` and `fundLabel()` are in `lib/deals/store.ts`: the SOC's backer always shows as SOC Fund, and ledger lines written
 before the rename are shown with the new wording. Migration `0007_soc_fund_names.sql` renames two setting labels
 (applied locally; it goes to Cloudflare with `npm run db:migrate:remote`).
+Same idea for Tour radar → Touring near us, Covers → Represents, Short name → Link name, Share by money in → Split by
+what they put in, Seats used → Logins used: screen words only; routes (`/radar`, `/contacts/covers`), columns and help
+slugs keep the old names. Migration `0008_plain_labels.sql` updates two setting hints.
 
 ## Waiting on Michael
 

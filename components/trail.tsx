@@ -1,8 +1,8 @@
-// The show trail at the top of Tour radar, Deal Desk and Promo kit pages that belong to a show.
+// The show trail at the top of Touring near us, Deal Desk and Promo kit pages that belong to a show.
 
 import type { Trail } from '../lib/data/shows';
 
-const NAMES = { radar: 'Tour radar', deal: 'Deal Desk', promo: 'Promo kit' } as const;
+const NAMES = { radar: 'Touring near us', deal: 'Deal Desk', promo: 'Promo kit' } as const;
 
 export function ShowTrail({ t }: { t: Trail }) {
   return (

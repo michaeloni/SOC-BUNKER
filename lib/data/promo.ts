@@ -24,7 +24,7 @@ export const TABS = [
 export type Tab = (typeof TABS)[number]['key'];
 
 export const TAB_HELP: Record<Tab, string> = {
-  show: 'The show details come from the Deal Desk. Here you set the short name for the link, the ticket link and the partner crews, and switch it to Announced once it’s public.',
+  show: 'The show details come from the Deal Desk. Here you set the link name, the ticket link and the partner crews, and switch it to Announced once it’s public.',
   links: 'One event link, with a different ?from= tag for each place you post it, so we can see where ticket buyers came from. Copy a link, or download its QR code for flyers.',
   flyers: 'Sizes and safe zones for every flyer, and the things that must be on each one. Tick them off before anything goes out.',
   captions: 'Drafts for each step of the promo, filled in from the show details. Edit in the box, then Copy.',

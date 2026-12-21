@@ -30,7 +30,7 @@ export default async function DigestPage() {
   return (
     <Shell {...f} title="Monday digest" nav="radar" help={help}>
       <p className="crumbs">
-        <a href="/radar">Tour radar</a> / Digest
+        <a href="/radar">Touring near us</a> / Digest
       </p>
       <Card
         title="This week"

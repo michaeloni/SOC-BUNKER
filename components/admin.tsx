@@ -49,7 +49,7 @@ export const peopleHelp = {
           <b>Turn someone off</b> to stop them getting in. Their past changes stay in the log, and you can turn them back on.
         </li>
         <li>There are always at least {MIN_OWNERS} owners. The app won’t let you remove or downgrade the last ones.</li>
-        <li>Seats: Cloudflare’s free login wall allows {SEATS} people in total. Turning someone off frees their seat.</li>
+        <li>Logins: Cloudflare’s free login wall allows {SEATS} logins in total. Turning someone off frees theirs.</li>
       </ul>
     </>
   ),
@@ -115,7 +115,7 @@ export const dataHelp = {
 export const GROUPS: { key: string; title: string; blurb: string }[] = [
   { key: 'money', title: 'Money', blurb: 'Used by the Deal Desk for offers and settlements.' },
   { key: 'pool', title: 'SOC Fund', blurb: 'How the SOC Fund and backers are paid back.' },
-  { key: 'radar', title: 'Tour radar', blurb: 'When the weekly digest goes out and what counts as act-now.' },
+  { key: 'radar', title: 'Touring near us', blurb: 'When the weekly digest goes out and what counts as act-now.' },
   { key: 'contacts', title: 'Contacts', blurb: 'When a contact is marked as gone quiet.' },
   { key: 'promo', title: 'Promo kit', blurb: 'Defaults for tracking links.' },
 ];

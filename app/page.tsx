@@ -97,7 +97,7 @@ export default async function Home() {
             )}
             {x.key === 'spotted' && cols.spotted.length > 12 && (
               <a className="board-more" href="/radar">
-                {cols.spotted.length - 12} more in the Tour radar
+                {cols.spotted.length - 12} more in Touring near us
               </a>
             )}
           </section>
@@ -106,7 +106,7 @@ export default async function Home() {
       <p className="small faint board-foot">
         {total === 0 && (
           <>
-            Nothing yet. Add artists in the <a href="/radar">Tour radar</a>, or start an event in the <a href="/deals">Deal Desk</a>.{' '}
+            Nothing yet. Add artists in <a href="/radar">Touring near us</a>, or start an event in the <a href="/deals">Deal Desk</a>.{' '}
           </>
         )}
         {cancelled > 0 && (

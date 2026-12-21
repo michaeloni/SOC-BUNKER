@@ -1,4 +1,4 @@
-// Contacts: the data behind the Today screen, People, "Who covers…" and each contact's page,
+// Contacts: the data behind the Today screen, People, "Who represents…" and each contact's page,
 // plus the labels and the form reader the saves use. No markup here: app/contacts draws the
 // pages; the saves are in lib/saves/contacts.ts.
 
@@ -141,7 +141,7 @@ export const SORTS = {
   name: { label: 'Name', sql: 'name COLLATE NOCASE' },
   kind: { label: 'Type', sql: 'kind' },
   org: { label: 'Company', sql: "NULLIF(org, '') COLLATE NOCASE" },
-  covers: { label: 'Covers', sql: "NULLIF(covers, '') COLLATE NOCASE" },
+  covers: { label: 'Represents', sql: "NULLIF(covers, '') COLLATE NOCASE" },
   rel: { label: 'Relationship', sql: "CASE relationship WHEN 'worked' THEN 0 WHEN 'talking' THEN 1 WHEN 'new' THEN 2 ELSE 3 END" },
   last: { label: 'Last talked', sql: 'last_touch' },
   fu: { label: 'Follow-up', sql: 'follow_up' },

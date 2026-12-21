@@ -194,13 +194,13 @@ export function dealShort(b, poolShares) {
   if (b.kind === 'pct') return `${n(b.value)}% of profit${lim}${first}`;
   if (b.kind === 'fixed') return `${n(b.value)}% return${lim}${first}`;
   if (b.kind === 'flat') return `${money(b.value)} bonus${first}`;
-  return `Share by money in${lim}${first}`;
+  return `Split by what they put in${lim}${first}`;
 }
 
 /** A plain sentence for a backer's statement. */
 export function dealSentence(b, poolShares) {
   if (b.pool)
-    return `The SOC Fund gets its money back${poolShares ? ', shares profit by money in,' : ''} and keeps whatever is left after every backer is paid.`;
+    return `The SOC Fund gets its money back${poolShares ? ', splits profit by what it put in,' : ''} and keeps whatever is left after every backer is paid.`;
   const get =
     b.kind === 'pct' ? `${n(b.value)}% of the profit` : b.kind === 'fixed' ? `a ${n(b.value)}% return on their money` : b.kind === 'flat' ? `a ${money(b.value)} bonus` : 'a share of the profit in line with the money they put in';
   const cap = n(b.max) > 0 ? ` Their profit is capped at ${money(b.max)}.` : '';

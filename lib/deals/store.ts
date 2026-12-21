@@ -209,7 +209,7 @@ export async function newDealDefaults(db: D1Database) {
   };
 }
 
-/** A fresh event with the shop defaults. Used by New event and by Tour radar's "Send to Deal Desk". */
+/** A fresh event with the shop defaults. Used by New event and by Touring near us's "Send to Deal Desk". */
 export function blankDeal(def: Awaited<ReturnType<typeof newDealDefaults>>, over: Partial<Deal> = {}): Deal {
   return {
     name: 'New event',

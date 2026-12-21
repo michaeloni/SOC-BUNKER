@@ -43,7 +43,7 @@ export default async function ContactsToday() {
         <>
           <form method="get" action="/contacts/covers" className="card covers-search">
             <label className="f">
-              <span>Who covers this artist?</span>
+              <span>Who represents this artist?</span>
               <span className="add-inline">
                 <input className="in" name="artist" placeholder="e.g. 2hollis" required />
                 <button className="btn">Look up</button>
@@ -122,7 +122,7 @@ export default async function ContactsToday() {
               </table>
             </div>
           ) : (
-            <p className="faint">Every Act now show on the Tour radar has a known agent.</p>
+            <p className="faint">Every Act now show in Touring near us has a known agent.</p>
           )}
         </>
       )}

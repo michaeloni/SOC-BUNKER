@@ -51,7 +51,7 @@ function Icon({ name }: { name: string }) {
 const NAV: { key: NavKey; label: string; href: string; cap?: 'admin' | 'tools' }[] = [
   { key: 'home', label: 'Shows', href: '/' },
   { key: 'deal-desk', label: 'Deal Desk', href: '/deals', cap: 'tools' },
-  { key: 'radar', label: 'Tour radar', href: '/radar', cap: 'tools' },
+  { key: 'radar', label: 'Touring near us', href: '/radar', cap: 'tools' },
   { key: 'contacts', label: 'Contacts', href: '/contacts', cap: 'tools' },
   { key: 'promo', label: 'Promo kit', href: '/promo', cap: 'tools' },
   { key: 'help', label: 'Help', href: '/help' },

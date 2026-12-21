@@ -9,14 +9,14 @@ export const contactsHelp = {
     <>
       <p>
         <b>Today</b> shows who needs you: follow-ups that are due, warm contacts who’ve gone quiet, and Act now shows on the
-        Tour radar with no known agent.
+        Touring near us with no known agent.
       </p>
       <p>
         After any call, email or DM, open the contact and use <b>Log a touch</b>: channel, one line, and when to follow up.
         It takes about 10 seconds.
       </p>
       <p>
-        <b>Who covers…</b> looks up an artist and shows which agent or manager to ask. It never sends a message for you.
+        <b>Who represents…</b> looks up an artist and shows which agent or manager to ask. It never sends a message for you.
       </p>
       <p>
         <a href="/help/contacts/fields">What each field means</a>
@@ -112,8 +112,8 @@ export function ContactForm({ x, action, submit }: { x: Partial<Contact>; action
         <input className="in" name="city" defaultValue={x.city ?? 'Austin'} />
       </label>
       <label className="f wide-field">
-        <span>Covers (artists they represent)</span>
-        <input className="in" name="covers" defaultValue={x.covers ?? ''} placeholder="Comma separated, same spelling as the Tour radar watchlist" />
+        <span>Represents (artists)</span>
+        <input className="in" name="covers" defaultValue={x.covers ?? ''} placeholder="Comma separated, same spelling as the Touring near us watchlist" />
       </label>
       <label className="f">
         Relationship

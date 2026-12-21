@@ -1,4 +1,4 @@
-// Tour radar saves: the watchlist, tour dates with flags, sending a date to the Deal Desk,
+// Touring near us saves: the watchlist, tour dates with flags, sending a date to the Deal Desk,
 // the weekly manual sweep, and a Monday digest to copy. Owners and crew can use it.
 // The automatic Ticketmaster/SeatGeek check plugs in later and writes into radar_dates.
 
@@ -183,14 +183,14 @@ export const datesPipeline = async (c: Ctx) => {
     follows: d.venue ? `${d.artist} at ${d.venue}` : d.artist,
     date: d.date,
     city: d.state ? `${d.city}, ${d.state}` : d.city,
-    notes: `From Tour radar${d.url ? `: ${d.url}` : ''}.${d.note ? ` ${d.note}` : ''}`,
+    notes: `From Touring near us${d.url ? `: ${d.url}` : ''}.${d.note ? ` ${d.note}` : ''}`,
   });
   const r = await insertStatement(c.env.DB, deal, who(c)).run();
   const eventId = r.meta.last_row_id;
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE radar_dates SET status = 'pipeline', event_id = ? WHERE id = ?").bind(eventId, d.id),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'tour_date', entityId: d.id, action: 'pipeline', summary: `${d.artist}, ${d.city} ${d.date}: sent to the Deal Desk`, eventId: String(eventId) }),
-    logStatement(c.env.DB, { actor: who(c), tool: 'deal-desk', entity: 'event', entityId: eventId, action: 'create', summary: `Started from Tour radar: ${d.artist}`, eventId: String(eventId) }),
+    logStatement(c.env.DB, { actor: who(c), tool: 'deal-desk', entity: 'event', entityId: eventId, action: 'create', summary: `Started from Touring near us: ${d.artist}`, eventId: String(eventId) }),
   ]);
   flash(c, 'ok', `Started a draft offer for ${d.artist}. Fill in the venue and the deal.`);
   return c.redirect(`/deals/${eventId}`, 303);

@@ -8,7 +8,7 @@ import { WHATS_NEW } from '../lib/whats-new';
 export type HelpPage = {
   slug: string; // the address after /help/
   title: string;
-  section: 'Start here' | 'Deal Desk' | 'Tour radar' | 'Contacts' | 'Promo kit' | 'Admin guide' | 'About the app';
+  section: 'Start here' | 'Deal Desk' | 'Touring near us' | 'Contacts' | 'Promo kit' | 'Admin guide' | 'About the app';
   summary: string;
   needs?: Capability; // who can see it (default: everyone signed in)
   body: () => ReactNode;
@@ -27,7 +27,7 @@ export const HELP: HelpPage[] = [
     body: () => (
       <>
         <p>
-          Everything in BUNKER is about a show. The tools are steps of it: the <b>Tour radar</b> spots a date, the{' '}
+          Everything in BUNKER is about a show. The tools are steps of it: <b>Touring near us</b> spots a date, the{' '}
           <b>Deal Desk</b> makes and locks the offer, the <b>Promo kit</b> sells it, and the Deal Desk settles it.{' '}
           <b>Contacts</b> are the people at each step.
         </p>
@@ -338,7 +338,7 @@ export const HELP: HelpPage[] = [
       <>
         <p>The SOC Fund is show profits saved for future projects, and it’s always the first backer. Add anyone else who puts money in with <b>+ Add backer</b>. Each one gets their own deal:</p>
         <ul>
-          <li><b>Share by money in</b>: profit split in line with what each person put in.</li>
+          <li><b>Split by what they put in</b>: profit is shared in line with what each person put in.</li>
           <li><b>Agreed % of profit</b>: a set share of the night’s profit.</li>
           <li><b>Fixed return</b>: a set % on top of their money, for example 10% on $500 is $50.</li>
           <li><b>Flat bonus</b>: a set dollar amount on top of their money.</li>
@@ -408,7 +408,7 @@ export const HELP: HelpPage[] = [
         <ol>
           <li>Backers get their money back. Paid-back-first backers come before everyone else. If the night lost money, the loss comes out here.</li>
           <li>Agreed amounts are paid: agreed %, fixed returns and flat bonuses. If they add up to more than the profit, they’re scaled down evenly.</li>
-          <li>What’s left is shared by money in among share-by-money-in backers (and the SOC Fund, if the SOC Fund rule is on).</li>
+          <li>What’s left is split by what they put in, among the backers on that deal (and the SOC Fund, if the SOC Fund rule is on).</li>
           <li>Caps and minimums move money to or from the SOC Fund. Anything left over goes to the SOC Fund.</li>
         </ol>
         <p>The app and these pages use one shared copy of the math, so the screen, the letter and the statements always agree.</p>
@@ -417,14 +417,14 @@ export const HELP: HelpPage[] = [
   },
   {
     slug: 'tour-radar/weekly-routine',
-    title: 'Your Monday on the Tour radar',
-    section: 'Tour radar',
+    title: 'Your Monday on Touring near us',
+    section: 'Touring near us',
     summary: 'The 15-minute weekly routine: add dates, act on the flags, do the sweep, send the digest.',
     needs: 'tools',
     body: () => (
       <>
         <p>
-          The Tour radar keeps track of where the artists on our watchlist are playing, and flags the Austin dates we
+          Touring near us keeps track of where the artists on our watchlist are playing, and flags the Austin dates we
           should make an offer on. Do this once a week, ideally Monday morning.
         </p>
         <h2>1. Keep the watchlist current</h2>
@@ -464,7 +464,7 @@ export const HELP: HelpPage[] = [
   {
     slug: 'tour-radar/flags',
     title: 'What each flag means',
-    section: 'Tour radar',
+    section: 'Touring near us',
     summary: 'Act now, Coming up, Late, Texas run, SXSW and the rest.',
     needs: 'tools',
     body: () => (
@@ -492,7 +492,7 @@ export const HELP: HelpPage[] = [
   {
     slug: 'tour-radar/manual-sweep',
     title: 'The manual sweep',
-    section: 'Tour radar',
+    section: 'Touring near us',
     summary: 'Checking AXS, DICE, Posh and Instagram by hand, about 10 minutes a week.',
     needs: 'tools',
     body: () => (
@@ -517,7 +517,7 @@ export const HELP: HelpPage[] = [
   {
     slug: 'tour-radar/automatic-check',
     title: 'The automatic check (coming)',
-    section: 'Tour radar',
+    section: 'Touring near us',
     summary: 'How the Monday Ticketmaster and SeatGeek check and the digest email will work.',
     needs: 'tools',
     body: () => (
@@ -541,7 +541,7 @@ export const HELP: HelpPage[] = [
     slug: 'contacts/daily-routine',
     title: 'Contacts in 5 minutes a day',
     section: 'Contacts',
-    summary: 'The Today screen, logging a touch, follow-ups, and who covers an artist.',
+    summary: 'The Today screen, logging a touch, follow-ups, and who represents an artist.',
     needs: 'tools',
     body: () => (
       <>
@@ -554,7 +554,7 @@ export const HELP: HelpPage[] = [
           <li><b>Follow up now</b>: follow-ups due today or overdue. Overdue cards have a red edge.</li>
           <li><b>This week</b>: follow-ups coming in the next 7 days.</li>
           <li><b>Gone quiet</b>: people we’re Talking to or have Worked with, with no touch in 30 days and no follow-up set. The 30 days is in Admin → Settings.</li>
-          <li><b>Act now shows with no agent</b>: Tour radar dates in the offer window where nobody in Contacts covers the artist.</li>
+          <li><b>Act now shows with no agent</b>: Dates in Touring near us, in the offer window, where nobody in Contacts represents the artist.</li>
         </ul>
         <h2>Log a touch</h2>
         <p>
@@ -565,10 +565,10 @@ export const HELP: HelpPage[] = [
         <p>
           If you followed up some other way or it no longer matters, press <b>Follow-up done</b>.
         </p>
-        <h2>Who covers an artist?</h2>
+        <h2>Who represents an artist?</h2>
         <p>
-          Type an artist on the Today screen. You’ll see every agent or manager whose <b>Covers</b> list includes them, agents
-          first. Use the same spelling as the Tour radar watchlist so the radar can show the agent too.
+          Type an artist on the Today screen. You’ll see every agent or manager whose <b>Represents</b> list includes them, agents
+          first. Use the same spelling as the Touring near us watchlist so it can show the agent too.
         </p>
         <h2>Finding people</h2>
         <p>
@@ -584,7 +584,7 @@ export const HELP: HelpPage[] = [
     slug: 'contacts/fields',
     title: 'What each contact field means',
     section: 'Contacts',
-    summary: 'Type, covers, relationship, owner, unconfirmed and archive.',
+    summary: 'Type, represents, relationship, owner, unconfirmed and archive.',
     needs: 'tools',
     body: () => (
       <>
@@ -592,7 +592,7 @@ export const HELP: HelpPage[] = [
           <tbody>
             <tr><th scope="row">Type</th><td>Agent, Manager, Venue, Promoter, Collective, Artist / DJ, Crew, Press or Other. Each type has its own colour on the cards.</td></tr>
             <tr><th scope="row">Company</th><td>The agency, venue or crew they belong to, so THE.TEAM’s people group together.</td></tr>
-            <tr><th scope="row">Covers</th><td>The artists an agent or manager represents, separated by commas.</td></tr>
+            <tr><th scope="row">Represents</th><td>The artists an agent or manager represents, separated by commas.</td></tr>
             <tr><th scope="row">Relationship</th><td><b>New</b>: haven’t really talked. <b>Talking</b>: in conversation. <b>Worked with us</b>: we’ve done a show together. <b>Cold</b>: went nowhere. Shown as the small dot on each card.</td></tr>
             <tr><th scope="row">Owner</th><td>Who on our side keeps this relationship, for example Joshua.</td></tr>
             <tr><th scope="row">Next follow-up</th><td>The day this person shows on the Today screen.</td></tr>
@@ -618,7 +618,7 @@ export const HELP: HelpPage[] = [
         </p>
         <h2>Show</h2>
         <p>
-          Set the <b>short name</b> (month and day, like <code>mar06</code>, from the URL plan), the ticket link, and the
+          Set the <b>link name</b> (month and day, like <code>mar06</code>, from the URL plan), the ticket link, and the
           partner crews. Each partner crew gets its own link automatically.
         </p>
         <h2>Links + QR</h2>

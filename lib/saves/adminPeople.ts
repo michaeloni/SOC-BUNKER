@@ -28,7 +28,7 @@ export const add = async (c: Ctx) => {
   }
   const active = await db.prepare('SELECT COUNT(*) AS n FROM people WHERE active = 1').first<{ n: number }>();
   if ((active?.n ?? 0) >= SEATS) {
-    flash(c, 'err', `All ${SEATS} seats are in use. Turn someone off first.`);
+    flash(c, 'err', `All ${SEATS} logins are in use. Turn someone off first.`);
     return c.redirect('/admin/people');
   }
 
@@ -126,7 +126,7 @@ export const state = async (c: Ctx) => {
   if (turnOn) {
     const active = await db.prepare('SELECT COUNT(*) AS n FROM people WHERE active = 1').first<{ n: number }>();
     if ((active?.n ?? 0) >= SEATS) {
-      flash(c, 'err', `All ${SEATS} seats are in use. Turn someone off first.`);
+      flash(c, 'err', `All ${SEATS} logins are in use. Turn someone off first.`);
       return c.redirect('/admin/people');
     }
   }

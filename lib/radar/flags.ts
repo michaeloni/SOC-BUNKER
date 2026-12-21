@@ -1,4 +1,4 @@
-// Tour radar flag rules, kept in one place so the screen, the digest and the help agree.
+// Touring near us flag rules, kept in one place so the screen, the digest and the help agree.
 // Weeks are counted from the Monday of this week (Austin time) to the show's local date.
 
 export type RadarArtist = { id: number; name: string; note: string; top: number; tm_id: string; sg_id: string; active: number };

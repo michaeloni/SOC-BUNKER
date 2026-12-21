@@ -15,6 +15,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
       'The save bar at the bottom of the Deal Desk (like “Settled and locked.”) and the pop-up messages are easy to read again, also over the white letter and statements.',
       'The light and dark switch always switches now. Before, when the browser skipped its fade, the click could do nothing.',
       'Contacts › People: filter by relationship, follow-up (due or late, due this week, none set) and the artist someone covers, and sort by any column. In the table, click a column name to sort; click again to flip it. On a phone, use the Sort menu and the arrow next to it.',
+      'Plainer words: Tour radar is now Touring near us, Covers is Represents, Short name is Link name, Share by money in is Split by what they put in, and Seats used is Logins used. Settlement keeps its name (venues and agents use it) with a line explaining it.',
       'The pool is now the SOC Fund: show profits saved for future projects. Its ledger is the Fund ledger. Only the name changed; every number is the same.',
       'Admin › People: cards keep their own height when one is opened for editing, Edit looks like a button, long emails no longer break mid-word, an email isn’t shown twice when there’s no name, and the first owner shows “Set up BUNKER”.',
       'Hints under a form or its buttons (Admin › People, Promo kit, Deal Desk backers) have breathing room instead of touching the button.',

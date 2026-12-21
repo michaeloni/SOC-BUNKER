@@ -1,4 +1,4 @@
-// Tour radar: the data behind the board, a date's page and the Monday digest.
+// Touring near us: the data behind the board, a date's page and the Monday digest.
 // No markup here: app/radar draws it. Saves are route files under this tool (lib/saves).
 // The flag rules live in lib/radar/flags.ts so the board, the digest and the help agree.
 
@@ -49,7 +49,7 @@ export async function loadDates(db: D1Database): Promise<RadarDate[]> {
   ).results;
 }
 
-/** Who covers each artist, from Contacts (agents and managers list the artists they cover). */
+/** Who represents each artist, from Contacts (agents and managers list the artists they cover). */
 export async function coverage(db: D1Database): Promise<Map<string, { id: number; name: string; org: string; last_touch: string | null; unconfirmed: number }>> {
   const rows = (
     await db
@@ -101,7 +101,7 @@ export function digestText(today: string, rows: { d: RadarDate; flags: FlagKey[]
   const sect = (title: string, list: typeof rows) => (list.length ? `${title}\n${list.map(line).join('\n')}\n` : '');
   const changed = rows.filter((x) => x.flags.includes('changed') || (x.d.status === 'cancelled' && !x.flags.includes('past')));
   const out = [
-    `SOC tour radar, week of ${fmtDate(mondayOf(today))}`,
+    `SOC touring near us, week of ${fmtDate(mondayOf(today))}`,
     '',
     sect('CHANGED', changed),
     sect('ACT NOW (6 to 10 weeks out)', open.filter((x) => x.flags.includes('act'))),

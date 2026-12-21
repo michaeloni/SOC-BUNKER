@@ -82,7 +82,7 @@ export default async function ShowPage({ params }: Props) {
       <div className="show-tiles">
         <a className="tile" href={s.radarTile.href}>
           <span className="k">
-            Tour radar
+            Touring near us
             {s.radarTile.flag && <span className={`pill ${s.radarTile.flag.pill}`}>{s.radarTile.flag.label}</span>}
           </span>
           <span className="v">{s.radarTile.v}</span>
