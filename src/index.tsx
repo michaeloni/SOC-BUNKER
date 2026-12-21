@@ -14,7 +14,6 @@ import { BarePage } from './views/layout';
 import { Card } from './views/parts';
 import admin from './admin';
 import radar from './radar';
-import contacts from './contacts';
 import promo from './promo';
 import deals from './deals';
 import { nightlyBackup } from './admin/data';
@@ -90,7 +89,6 @@ app.use('*', requireUser);
 app.route('/admin', admin);
 app.route('/deals', deals);
 app.route('/radar', radar);
-app.route('/contacts', contacts);
 app.route('/promo', promo);
 
 app.notFound((c) => {

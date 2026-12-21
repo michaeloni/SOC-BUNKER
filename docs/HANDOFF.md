@@ -213,7 +213,18 @@ React text-node splits. The `?` panel links on Deal Desk, Radar, Admin, Contacts
 at 375/1280/1440 dark and light; console clean; also fine in the real Cloudflare build.
 Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, but the browser tab title is just "BUNKER".
 
-## Next: delete Hono (plan before building)
+## Removing Hono: progress (stages 0 to 5 are built tool by tool; the cutover waits for Michael's Cloudflare check)
+
+- Stage 0 done: `lib/actions.ts` (`act(cap, handler, ids)` runs the save check like Hono's csrf(), sign-in, role check; a small `c`
+  with `env`, `req`, `redirect`, `notFound`, `body`, `get('user')`; `flash(c, ...)` sets the same cookie) so each save's logic
+  is moved line for line. Saves live in `lib/saves/<tool>.ts`; each route file is `export const POST = act('tools', fn, ['id'])`.
+  `c.notFound()` redirects (303) to `/not-here`, which Next draws as the 404 "Not here" page.
+- Stage 1 done: Contacts saves (`lib/saves/contacts.ts`; `src/contacts` deleted).
+- Replay check (scratchpad `h/run.sh`): the same requests (good, bad, unknown ids, no/foreign Origin, multipart, text/plain, JSON)
+  against the old version and the new one, each on its own copy of the database: statuses, redirects, message cookies, file
+  bytes and every table must match. Contacts: identical except the expected `/not-here` redirect and 405 for a GET on a POST address.
+
+## Next: delete Hono (original plan)
 
 Hono still does: every save (Deal Desk, Radar, Contacts, Promo, Admin; about 1,100 lines plus `src/deals/store.ts`), the QR
 codes, the Admin downloads and "Confirm this change" page, `/no-access`, `/healthz`, the "Not here" fallback for unmoved

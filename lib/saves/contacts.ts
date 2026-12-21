@@ -1,26 +1,17 @@
-/** @jsxImportSource hono/jsx */
 // Contacts: the saves (add, save, log a touch, follow-up done, archive), the CSV export and the
-// starter list. The pages moved to Next.js (app/contacts, data in lib/data/contacts.ts); these
-// stay here until the saves move too. It only records conversations. It never sends anything to anyone.
+// starter list. The pages are in app/contacts (data in lib/data/contacts.ts); the route files there call these. It only records conversations. It never sends anything to anyone.
 
-import { Hono } from 'hono';
-import type { Context } from 'hono';
-import type { AppEnv } from '../lib/types';
-import { requireCap } from '../lib/auth';
-import { flash } from '../lib/page';
-import { logStatement } from '../lib/db';
-import { fmtDate } from '../../lib/format';
-import { addDays, todayCentral } from '../radar/flags';
-import { CHANNELS, CHANNEL_LABEL, getContact as findContact, readContact, str, validDate, type Channel, type Contact, type Kind, type Rel } from '../../lib/data/contacts';
-
-const contacts = new Hono<AppEnv>();
-contacts.use('*', requireCap('tools'));
+import { flash, type Ctx } from '../actions';
+import { logStatement } from '../../src/lib/db';
+import { fmtDate } from '../format';
+import { addDays, todayCentral } from '../../src/radar/flags';
+import { CHANNELS, CHANNEL_LABEL, getContact as findContact, readContact, str, validDate, type Channel, type Contact, type Kind, type Rel } from '../data/contacts';
 
 const TOOL = 'contacts';
-const who = (c: Context<AppEnv>) => c.get('user').email;
-const getContact = (c: Context<AppEnv>) => findContact(c.env.DB, Number(c.req.param('id')));
+const who = (c: Ctx) => c.get('user').email;
+const getContact = (c: Ctx) => findContact(c.env.DB, Number(c.req.param('id')));
 
-async function create(c: Context<AppEnv>) {
+export async function create(c: Ctx) {
   const x = readContact(await c.req.formData());
   if (!x.name) {
     flash(c, 'err', 'A contact needs a name.');
@@ -38,11 +29,7 @@ async function create(c: Context<AppEnv>) {
   flash(c, 'ok', `Added ${x.name}.`);
   return c.redirect(`/contacts/${id}`, 303);
 }
-// The form posts to /add: a POST to /contacts would land on the Next.js page instead.
-contacts.post('/add', create);
-contacts.post('/', create);
-
-contacts.post('/:id{[0-9]+}/save', async (c) => {
+export const save = async (c: Ctx) => {
   const prev = await getContact(c);
   if (!prev) return c.notFound();
   const x = readContact(await c.req.formData());
@@ -66,9 +53,9 @@ contacts.post('/:id{[0-9]+}/save', async (c) => {
   ]);
   flash(c, 'ok', 'Saved.');
   return c.redirect(`/contacts/${prev.id}`, 303);
-});
+};
 
-contacts.post('/:id{[0-9]+}/touch', async (c) => {
+export const touch = async (c: Ctx) => {
   const x = await getContact(c);
   if (!x) return c.notFound();
   const f = await c.req.formData();
@@ -98,17 +85,17 @@ contacts.post('/:id{[0-9]+}/touch', async (c) => {
   ]);
   flash(c, 'ok', fu && fu !== x.follow_up ? `Logged. Follow up ${fmtDate(fu)}.` : 'Logged.');
   return c.redirect(`/contacts/${x.id}`, 303);
-});
+};
 
-contacts.post('/:id{[0-9]+}/followup-done', async (c) => {
+export const followupDone = async (c: Ctx) => {
   const x = await getContact(c);
   if (!x) return c.notFound();
   await c.env.DB.prepare('UPDATE contacts SET follow_up = NULL WHERE id = ?').bind(x.id).run();
   flash(c, 'ok', 'Follow-up cleared. Log a touch if you talked.');
   return c.redirect(`/contacts/${x.id}`, 303);
-});
+};
 
-contacts.post('/:id{[0-9]+}/archive', async (c) => {
+export const archive = async (c: Ctx) => {
   const x = await getContact(c);
   if (!x) return c.notFound();
   const to = x.archived ? 0 : 1;
@@ -118,7 +105,7 @@ contacts.post('/:id{[0-9]+}/archive', async (c) => {
   ]);
   flash(c, 'ok', to ? `${x.name} is archived.` : `${x.name} is back.`, to ? { undo: { action: `/contacts/${x.id}/archive` } } : {});
   return c.redirect(to ? '/contacts/people' : `/contacts/${x.id}`, 303);
-});
+};
 
 // ---------- Export ----------
 
@@ -128,7 +115,7 @@ const csvCell = (v: unknown) => {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-contacts.get('/export.csv', async (c) => {
+export const exportCsv = async (c: Ctx) => {
   const rows = (await c.env.DB.prepare('SELECT * FROM contacts ORDER BY archived, name COLLATE NOCASE').all<Contact>()).results;
   const cols: (keyof Contact)[] = ['name', 'kind', 'org', 'role', 'email', 'phone', 'instagram', 'city', 'covers', 'relationship', 'owner', 'last_touch', 'follow_up', 'unconfirmed', 'archived', 'notes'];
   const body = [cols.join(','), ...rows.map((r) => cols.map((k) => csvCell(r[k])).join(','))].join('\r\n');
@@ -140,11 +127,11 @@ contacts.get('/export.csv', async (c) => {
       'cache-control': 'no-store',
     },
   });
-});
+};
 
 // ---------- Starter list (from the project notes, Dec 2026) ----------
 
-contacts.post('/starter', async (c) => {
+export const starter = async (c: Ctx) => {
   const db = c.env.DB;
   const have = await db.prepare('SELECT COUNT(*) AS n FROM contacts').first<{ n: number }>();
   if ((have?.n ?? 0) > 0) {
@@ -192,6 +179,4 @@ contacts.post('/starter', async (c) => {
   await db.batch(stmts);
   flash(c, 'ok', `Loaded ${starter.length} contacts. Check the ones marked Unconfirmed.`);
   return c.redirect('/contacts', 303);
-});
-
-export default contacts;
+};
