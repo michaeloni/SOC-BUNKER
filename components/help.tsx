@@ -370,6 +370,20 @@ export const HELP: HelpPage[] = [
           <li>Unlocking or reopening adds a reversal, so the history stays complete.</li>
         </ul>
         <p>Owners can add lines by hand, such as the pool’s starting balance. Lines can’t be edited or deleted; fix a mistake with a correcting line.</p>
+        <h2>The yearly sheet for your accountant</h2>
+        <p>
+          On the pool ledger, <b>Download Excel</b> under “For your accountant” gives one workbook for a year: every settled show (gross, tax,
+          expenses, net, artist paid, profit), every backer payout, the pool ledger with its running balance, and a <b>1099 check</b>.
+        </p>
+        <p>
+          The 1099 check adds up what each person was paid in the year. Artist fees of the 1099-NEC limit or more are flagged ($2,000 for money
+          paid in 2026; $600 for 2025 and before; the IRS adjusts it for inflation from 2027). Backer profit is listed apart, because it’s a
+          return on money put in, not a fee for work. It’s a starting point: your accountant decides what to file.
+        </p>
+        <p>
+          Each show’s own sheet is on its Statements tab: <b>Download Excel</b> next to Save as PDF. Both sheets only read; every figure
+          matches the statements to the cent.
+        </p>
       </>
     ),
   },

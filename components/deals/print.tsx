@@ -38,7 +38,7 @@ function KV({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-function dealLine(d: Deal) {
+export function dealLine(d: Deal) {
   const parts = [];
   if (d.guarantee && d.artist_pct) parts.push(`${M.money(d.guarantee)} guarantee vs ${d.artist_pct}% of net, whichever is greater`);
   else if (d.guarantee) parts.push(`${M.money(d.guarantee)} flat guarantee`);

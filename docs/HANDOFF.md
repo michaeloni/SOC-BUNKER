@@ -280,6 +280,15 @@ backer names (any contact); the editor `Field` takes `list` and `hint`. Promo st
 contacts and a link under each person. Links show the saved value and open in a new tab. Checked: all 1,125 money and
 percent figures on deals 1 and 5 (every view) identical to `main`.
 
+## Excel downloads (branch `excel-exports`)
+
+`lib/xlsx.ts` writes .xlsx with no package (stored zip + XML, inline strings, 10 styles). `lib/saves/excel.ts`:
+`/deals/:id/settlement.xlsx` (Settlement + Backers sheets, same rows as the statements) and
+`/deals/pool/payouts.xlsx?year=` (Shows, Backer payouts, 1099 check, Pool ledger). Money cells are read back from
+`M.money2`, so they equal the app to the cent; checked against the statements and the pool balance, and opened in Excel.
+1099-NEC limit: `necThreshold()` ($600 to 2025, $2,000 from 2026; update it when the IRS sets the 2027 figure).
+Each download writes a change-log line.
+
 ## Waiting on Michael
 
 Cloudflare setup, Ticketmaster/SeatGeek keys and Resend, link tracking on the site,

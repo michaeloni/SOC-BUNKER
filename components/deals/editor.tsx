@@ -761,6 +761,9 @@ export function Editor({
               {settled ? 'The artist’s statement, then one page for each backer.' : 'Not final until the settlement is locked.'}
             </p>
             <div className="btns">
+              <a className="btn" href={`/deals/${d.id}/settlement.xlsx`} download>
+                Download Excel
+              </a>
               <button type="button" className="btn pri" data-print-doc="statements">
                 Save as PDF
               </button>
