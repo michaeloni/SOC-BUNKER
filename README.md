@@ -39,7 +39,7 @@ Coming next: link tracking and analytics (the site reading `?from=` tags), then 
 | Sign-in | Cloudflare Access in front; the app verifies Access's signed token | `src/lib/auth.ts` |
 | Roles | Owner, Crew, Partner, Street team, Backer | `src/lib/roles.ts` |
 | Look | One CSS file following the approved style sheet; no build step | `public/css/app.css` |
-| Help | Help pages, one entry per feature | `src/help/pages.tsx` |
+| Help | Help pages, one entry per feature | `components/help.tsx` |
 | Settings | App name, address and Access details | `wrangler.jsonc` → `vars` |
 
 The app's name and address are set once, in `wrangler.jsonc` (`APP_NAME`, `APP_HOST`). Nothing in the code is tied to a
@@ -68,7 +68,7 @@ Before opening a pull request, run `npm run check` (type check).
 2. Cloudflare builds a preview address for the branch so you can click through it.
 3. An owner approves the pull request and merges it. Merging puts it live.
 4. Add a line to `src/lib/whats-new.ts` and bump the version in `package.json` and there.
-5. If the feature is new, add its help page in `src/help/pages.tsx` and a ? panel on its screen. A feature isn't done until
+5. If the feature is new, add its help page in `components/help.tsx` and a ? panel on its screen. A feature isn't done until
    its help is written.
 
 Changing the database: add a new file in `migrations/` (e.g. `0002_events.sql`). Never edit one that has already run.

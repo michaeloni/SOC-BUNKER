@@ -3,7 +3,7 @@
 Read this first if you are a new Claude session (or a new account) picking up BUNKER.
 Keep it current: update it in the same commit as every finished step.
 
-Last updated: 2026-12-21 (Admin)
+Last updated: 2026-12-21 (Help)
 
 ## Who this is for
 
@@ -30,7 +30,8 @@ See BUNKER_BIBLE.md section 12 and CODEBASE.md "How the move to Next.js works".
 | Promo kit | Done (see below) |
 | Deal Desk | Done in 3 stages (see below). Check the money against his real events before `main` |
 | Admin | Done (see below) |
-| Help (every tool's ? panel uses it, so it goes last), then delete Hono | **Next** |
+| Help | Done (see below) |
+| Delete Hono (saves as Next route handlers, then `src/` and the bridge) | **Next**: plan it first (see below) |
 
 Autosave gets built during the move (planned, not started).
 
@@ -199,6 +200,26 @@ Notes for the next session:
 - Not checkable locally: the R2 `BACKUPS` bucket (only the "Not switched on yet" state was compared). With the bucket on, check
   the "last backup" time and "Back up now" on Michael's Cloudflare build.
 - Pages redirect to "no access" with a 307 (Next) where Hono used a 302; the destination is the same.
+
+## Help: done
+
+Where: `components/help.tsx` (all 20 guides as React, `HELP`, `visibleHelp(role)`), `app/help/page.tsx` (Help center),
+`app/help/[...slug]/page.tsx` (one guide; `notFound()` for an unknown slug or a guide your role can't see).
+`src/help/pages.tsx` and Hono's two Help routes are deleted. New guides go in `components/help.tsx`.
+
+Checked against the commit before: the Help center and all 20 guides as an owner, and as crew (the 4 admin guides are
+"Not here" in both), plus `/help/nope`, `/help/admin`, `/help/deal-desk`: no differences (text, links, classes) apart from
+React text-node splits. The `?` panel links on Deal Desk, Radar, Admin, Contacts and Promo pages all open (200). No overflow
+at 375/1280/1440 dark and light; console clean; also fine in the real Cloudflare build.
+Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, but the browser tab title is just "BUNKER".
+
+## Next: delete Hono (plan before building)
+
+Hono still does: every save (Deal Desk, Radar, Contacts, Promo, Admin; about 1,100 lines plus `src/deals/store.ts`), the QR
+codes, the Admin downloads and "Confirm this change" page, `/no-access`, `/healthz`, the "Not here" fallback for unmoved
+addresses, the save check (csrf: Origin must equal Host) and security headers, and `nightlyBackup()` for the Cloudflare timer.
+Plan in stages, tool by tool, each checked against the one before. The Deal Desk saves need the to-the-cent check again.
+Last: `custom-worker.ts` `scheduled`, `lib/legacy.ts`, `app/[...path]`, `src/`, the `hono` dependency.
 
 ## Waiting on Michael
 

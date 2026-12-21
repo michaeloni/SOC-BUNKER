@@ -18,7 +18,9 @@ export function isNextPage(pathname: string): boolean {
     // Deal Desk pages; its saves are still Hono's.
     /^\/deals(\/pool|\/[0-9]+)?$/.test(pathname) ||
     // Admin pages; its saves and downloads are still Hono's.
-    /^\/admin\/(people|settings|log|data)$/.test(pathname)
+    /^\/admin\/(people|settings|log|data)$/.test(pathname) ||
+    // Help center and its guides.
+    /^\/help(\/.+)?$/.test(pathname)
   );
 }
 

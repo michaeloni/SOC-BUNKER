@@ -157,7 +157,7 @@ moving it to another host such as Vercel.
 - `custom-worker.ts`: the Cloudflare entry point (the app plus the nightly timer).
 - `src/index.tsx`: the Hono app's routes and security headers.
 - `src/lib/auth.ts`: sign-in checks. `src/lib/roles.ts`: who can do what.
-- `src/admin/`: the admin screens. `src/help/pages.tsx`: help pages.
+- `src/admin/`: the admin screens. `components/help.tsx`: help pages.
 - `app/page.tsx` and `app/shows/`: the Shows board (home page) and each show's page; their data is
   `lib/data/shows.ts`. `src/shows/` has the "Shows › show › tool" trail at the top of the Deal Desk, Promo kit and
   radar dates. A show is a Deal Desk event; the radar date and promo kit point at it.

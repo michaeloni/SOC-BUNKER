@@ -9,7 +9,6 @@ import { secureHeaders } from 'hono/secure-headers';
 import { HTTPException } from 'hono/http-exception';
 import type { AppEnv } from './lib/types';
 import { requireUser } from './lib/auth';
-import { can } from './lib/roles';
 import { render } from './lib/page';
 import { BarePage } from './views/layout';
 import { Card } from './views/parts';
@@ -19,7 +18,6 @@ import contacts from './contacts';
 import promo from './promo';
 import deals from './deals';
 import { nightlyBackup } from './admin/data';
-import { HELP } from './help/pages';
 
 const app = new Hono<AppEnv>();
 
@@ -87,52 +85,7 @@ app.use('*', requireUser);
 
 // '/' (the Shows board) and /shows/:id are Next.js pages now: app/page.tsx and app/shows/.
 
-app.get('/help', (c) => {
-  const user = c.get('user');
-  const pages = HELP.filter((p) => !p.needs || can(user.role, p.needs));
-  const sections = [...new Set(pages.map((p) => p.section))];
-  return render(
-    c,
-    {
-      title: 'Help',
-      nav: 'help',
-      help: { title: 'Help center', body: <p>Guides for every part of the app. Each screen’s ? button links to its guide.</p> },
-    },
-    <div class="stack">
-      {sections.map((s) => (
-        <section>
-          <h2 class="section-title serif">{s}</h2>
-          <div class="grid">
-            {pages
-              .filter((p) => p.section === s)
-              .map((p) => (
-                <a class="card link-card" href={`/help/${p.slug}`}>
-                  <b>{p.title}</b>
-                  <p>{p.summary}</p>
-                </a>
-              ))}
-          </div>
-        </section>
-      ))}
-    </div>,
-  );
-});
-
-app.get('/help/:slug{.+}', (c) => {
-  const user = c.get('user');
-  const page = HELP.find((p) => p.slug === c.req.param('slug'));
-  if (!page || (page.needs && !can(user.role, page.needs))) return c.notFound();
-  return render(
-    c,
-    { title: page.title, nav: 'help' },
-    <article class="card prose help-article">
-      <p class="crumbs">
-        <a href="/help">Help</a> · {page.section}
-      </p>
-      {page.body()}
-    </article>,
-  );
-});
+// '/help' and its guides are Next.js pages now: app/help/ (the guides are in components/help.tsx).
 
 app.route('/admin', admin);
 app.route('/deals', deals);

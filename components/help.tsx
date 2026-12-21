@@ -1,11 +1,9 @@
-/** @jsxImportSource hono/jsx */
-// The help center. Add a page here whenever a feature ships: a feature
-// isn't done until its help is written.
+// The help center: one guide per feature, written as React. Add a guide here whenever a feature ships:
+// a feature isn't done until its help is written. Drawn by app/help/ (list and one guide).
 
-import type { Child } from 'hono/jsx';
-import type { Capability } from '../lib/roles';
-import { ROLE_INFO, ROLES } from '../lib/roles';
-import { WHATS_NEW } from '../lib/whats-new';
+import type { ReactNode } from 'react';
+import { can, ROLE_INFO, ROLES, type Capability, type Role } from '../src/lib/roles';
+import { WHATS_NEW } from '../src/lib/whats-new';
 
 export type HelpPage = {
   slug: string; // the address after /help/
@@ -13,8 +11,11 @@ export type HelpPage = {
   section: 'Start here' | 'Deal Desk' | 'Tour radar' | 'Contacts' | 'Promo kit' | 'Admin guide' | 'About the app';
   summary: string;
   needs?: Capability; // who can see it (default: everyone signed in)
-  body: () => Child;
+  body: () => ReactNode;
 };
+
+/** The guides this role may see. */
+export const visibleHelp = (role: Role) => HELP.filter((p) => !p.needs || can(role, p.needs));
 
 export const HELP: HelpPage[] = [
   {
@@ -108,8 +109,8 @@ export const HELP: HelpPage[] = [
     body: () => (
       <>
         <p>Each person has one role. The app checks it on every page and every save, not just by hiding buttons.</p>
-        <div class="tbox">
-          <table class="stack-mobile">
+        <div className="tbox">
+          <table className="stack-mobile">
             <thead>
               <tr>
                 <th>Role</th>
@@ -119,7 +120,7 @@ export const HELP: HelpPage[] = [
             </thead>
             <tbody>
               {ROLES.map((r) => (
-                <tr>
+                <tr key={r}>
                   <td data-label="Role">
                     <b>{ROLE_INFO[r].label}</b>
                   </td>
@@ -651,13 +652,13 @@ export const HELP: HelpPage[] = [
     body: () => (
       <>
         {WHATS_NEW.map((v) => (
-          <section>
+          <section key={v.version}>
             <h2>
-              Version {v.version} <small class="faint">· {v.date}</small>
+              Version {v.version} <small className="faint">· {v.date}</small>
             </h2>
             <ul>
               {v.items.map((i) => (
-                <li>{i}</li>
+                <li key={i}>{i}</li>
               ))}
             </ul>
           </section>
