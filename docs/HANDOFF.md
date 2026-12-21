@@ -15,15 +15,14 @@ Use his git identity for commits: `git -c user.name=michaeloni commit ...`.
 BUNKER now runs entirely on Next.js (OpenNext on Cloudflare, same D1 database, same
 Cloudflare Access sign-in) on the branch `nextjs`. **Hono is gone** (cutover done 2026-12-21):
 no `src/`, no bridge, no `hono` package. `main` is still the old Hono version and stays the
-fallback (also tagged `v0.7.0-hono`). Nothing is merged to `main` and no version tag is made
-until Michael says go. See BUNKER_BIBLE.md section 12 and CODEBASE.md "How a request is answered".
+fallback (also tagged `v0.7.0-hono`). Merged into `main` on 2026-12-21 with Michael's OK (no version tag yet). See BUNKER_BIBLE.md section 12 and CODEBASE.md "How a request is answered".
 
 | Step | Status |
 |---|---|
 | Next.js foundation | Done |
 | Docs (Bible, CODEBASE, INDEX) | Done |
 | Shows, Contacts, Tour radar, Promo kit, Deal Desk, Admin, Help | Done (see below) |
-| Delete Hono (saves as route handlers, `/no-access`, `/healthz`, backups, bridge and `src/` removed) | **Done, 2026-12-21.** Needs Michael's check on Cloudflare with real data |
+| Delete Hono (saves as route handlers, `/no-access`, `/healthz`, backups, bridge and `src/` removed) | **Done, 2026-12-21.** Checked against `main` on Michael's real local data: 547 Deal Desk figures identical to the cent, letter and statements (also from unsaved edits) identical, 108 other pages identical. Merged into `main` with his OK |
 
 Autosave gets built during the move (planned, not started).
 
@@ -243,6 +242,12 @@ Existing quirk, same as `/shows/999`: Next draws "Not here" in the app frame, bu
 - Done (Michael's go): the phone dead space. A short page (Confirm page, "Not here") no longer stretches the top bar: the page grid
   is `grid-template-rows:auto 1fr` under 900px (`public/css/app.css`). Checked at 375/600/899/1280, dark and light: top bar 64px on
   every page, menu opens as before, desktop untouched.
+
+## Cloudflare database
+
+`wrangler.jsonc` now has the real D1 database id (`soc-bunker`, created by Michael, still empty: run
+`npm run db:migrate:remote` when setting it up). `preview_database_id` keeps the old placeholder id so local
+development keeps using the existing local copy of his data (local data is stored per id).
 
 ## Waiting on Michael
 

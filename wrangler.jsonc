@@ -16,7 +16,9 @@
     {
       "binding": "DB",
       "database_name": "soc-bunker",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5ff58335-8396-47e5-baed-df196f35858d",
+      // Your computer keeps its local copy under this older id (npm run dev, wrangler dev).
+      "preview_database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ],
