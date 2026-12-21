@@ -15,7 +15,14 @@
   };
   const setMode = (m) => {
     if (calm.matches) return apply(m);
-    if (document.startViewTransition) return document.startViewTransition(() => apply(m));
+    if (document.startViewTransition) {
+      // The crossfade is only decoration. A browser can abort or never run it (it then logs
+      // "Transition was aborted"), so the mode is set anyway shortly after, and the errors are dropped.
+      const t = document.startViewTransition(() => apply(m));
+      [t.ready, t.finished, t.updateCallbackDone].forEach((p) => p.catch(() => {}));
+      setTimeout(() => root.dataset.mode !== m && apply(m), 350);
+      return;
+    }
     root.classList.add('theme-anim');
     apply(m);
     setTimeout(() => root.classList.remove('theme-anim'), 400);

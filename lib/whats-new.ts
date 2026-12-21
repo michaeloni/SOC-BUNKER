@@ -13,6 +13,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
       'Deal Desk: deleting a draft works again after its promo kit was opened or it was locked and unlocked. Its pool lines stay in the pool’s history.',
       'Promo kit: the short name box checks letters, numbers and dashes as you type, and what you type now sits after sonsofcrisis.com/ instead of on top of it.',
       'The save bar at the bottom of the Deal Desk (like “Settled and locked.”) and the pop-up messages are easy to read again, also over the white letter and statements.',
+      'The light and dark switch always switches now. Before, when the browser skipped its fade, the click could do nothing.',
       'Promo kit: partner crews are chips. Type a crew and press Enter or a comma; × (or Backspace) removes one.',
       'Tour radar: on a laptop screen the filters and the date table fit without scrolling sideways; the watchlist sits below them.',
     ],
