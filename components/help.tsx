@@ -286,6 +286,18 @@ export const HELP: HelpPage[] = [
           and the SOC Fund’s money in is written to the fund ledger. Owners can unlock it; the ledger gets a matching reversal.
         </p>
         <p>The profit-by-sell-through chart is for us only. It never appears on the letter.</p>
+        <h2>Filled in from Contacts</h2>
+        <ul>
+          <li><b>Venue:</b> pick a venue that’s in Contacts and its address, capacity and usual terms fill in. A new venue gets an <b>Add to Contacts</b> button that saves it (with what you typed) without leaving the deal.</li>
+          <li><b>Artist:</b> if someone in Contacts represents the artist, the <b>Agent</b> and <b>Agent email</b> fill in, and the offer letter and email are addressed to them. No agent saved? Type one and press <b>Add agent to Contacts</b>.</li>
+          <li><b>Backers:</b> a backer who was in an earlier deal gets a <b>Use last terms</b> button with what they got last time. It only changes their terms when you press it, and never what they put in.</li>
+          <li><b>Buyer</b> starts as your name and SONSOFCRISIS on a new event.</li>
+        </ul>
+        <p>
+          Only empty boxes are filled. If you already typed something different, you get <b>Use saved details</b> instead,
+          and every fill has <b>Undo</b>. Nothing is saved until you press Save, a locked or settled deal is never filled in,
+          and each deal keeps its own copy: changing a contact later never changes a deal already made.
+        </p>
       </>
     ),
   },

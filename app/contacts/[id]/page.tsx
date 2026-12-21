@@ -176,6 +176,31 @@ export default async function ContactPage({ params }: Props) {
         </div>
 
         <aside className="contact-side">
+          {x.kind === 'venue' && (x.address || x.capacity > 0 || x.usual_terms) && (
+            <Card title="Venue details">
+              <dl className="facts one-col">
+                {x.address && (
+                  <>
+                    <dt>Address</dt>
+                    <dd>{x.address}</dd>
+                  </>
+                )}
+                {x.capacity > 0 && (
+                  <>
+                    <dt>Capacity</dt>
+                    <dd>{x.capacity}</dd>
+                  </>
+                )}
+                {x.usual_terms && (
+                  <>
+                    <dt>Usual terms</dt>
+                    <dd>{x.usual_terms}</dd>
+                  </>
+                )}
+              </dl>
+              <p className="hint">Picking this venue on a deal fills these in. Changing them here never changes a deal already made.</p>
+            </Card>
+          )}
           {(x.covers || shows.length > 0) && (
             <Card title="Represents">
               <p>

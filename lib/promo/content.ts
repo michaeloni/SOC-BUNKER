@@ -111,6 +111,8 @@ function niceDate(iso: string, long = false) {
 export function captions(e: PromoEvent, link: (tag: string) => string): Caption[] {
   const who = e.artist || e.name || 'TBA';
   const venue = e.venue_name || 'venue TBA';
+  // The address, from the deal (filled in from the venue's contact), for messages people act on.
+  const where = e.venue_address ? ` (${e.venue_address})` : '';
   const doors = e.doors ? `doors ${e.doors}` : 'doors TBA';
   const age = e.age_policy || '21+';
   const after = e.follows ? ` (after ${e.follows})` : '';
@@ -155,7 +157,7 @@ export function captions(e: PromoEvent, link: (tag: string) => string): Caption[
       versions: [
         { label: 'Instagram post', text: `this ${dl.split(',')[0].toLowerCase()}. ${who} afterparty.\n${venue}, ${doors}, ${age}.\nlink in bio` },
         { label: 'Story', text: `THIS WEEK\n${who} afterparty\n${d} · ${venue}` },
-        { label: 'Group text', text: `${who} afterparty is this week, ${d.toLowerCase()} at ${venue}. ${base('text')}` },
+        { label: 'Group text', text: `${who} afterparty is this week, ${d.toLowerCase()} at ${venue}${where}. ${base('text')}` },
       ],
     },
     {
@@ -164,7 +166,7 @@ export function captions(e: PromoEvent, link: (tag: string) => string): Caption[
       versions: [
         { label: 'Story', text: `TONIGHT\n${who} afterparty\n${venue} · ${doors}` },
         { label: 'X', text: `tonight: ${who} afterparty at ${venue}. ${doors}. ${base('x')}` },
-        { label: 'Group text', text: `tonight!! ${who} afterparty at ${venue}, ${doors}. ${base('text')}` },
+        { label: 'Group text', text: `tonight!! ${who} afterparty at ${venue}${where}, ${doors}. ${base('text')}` },
       ],
     },
     {
@@ -202,6 +204,7 @@ export const FLYER_SIZES: { name: string; size: string; note: string }[] = [
 export const FLYER_CHECKS: { key: string; label: string; field?: keyof PromoEvent | 'slug' }[] = [
   { key: 'date', label: 'Date, with the day of the week', field: 'date' },
   { key: 'venue', label: 'Venue name', field: 'venue_name' },
+  { key: 'address', label: 'Venue address (or “address on ticket”)', field: 'venue_address' },
   { key: 'doors', label: 'Doors time', field: 'doors' },
   { key: 'age', label: 'Age (18+ or 21+)', field: 'age_policy' },
   { key: 'link', label: 'Short link or QR code', field: 'slug' },

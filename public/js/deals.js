@@ -319,5 +319,260 @@ function init(form) {
   // The save didn't go through (no signal, or the server said no): the changes are still unsaved.
   form.addEventListener('soc:save-failed', markDirty);
 
+  fillFromContacts();
   draw();
+
+  // ---------- Fill in from Contacts ----------
+  // Venue details, the artist's agent and a backer's last terms. Rules:
+  //  * only empty boxes are filled (a capacity of 0 counts as empty); anything already typed is kept, and a
+  //    "Use saved details" button is offered instead;
+  //  * a locked or settled deal is never filled in;
+  //  * nothing is saved until Save, and each fill can be undone;
+  //  * money terms (a backer's) only change when you press the button.
+  function fillFromContacts() {
+    const holder = $('[data-lookup]');
+    if (!holder) return;
+    let L;
+    try {
+      L = JSON.parse(holder.dataset.lookup);
+    } catch {
+      return;
+    }
+    const status = form.dataset.status;
+    const frozen = status === 'locked' || status === 'settled';
+    const key = (v) => String(v ?? '').trim().toLowerCase();
+    const field = (name, scope = form) => scope.querySelector(`[name="${name}"]`);
+    const isEmpty = (el) => !el.value.trim() || (el.name === 'capacity' && Number(el.value) === 0);
+    const setVal = (el, v) => {
+      el.value = String(v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const btn = (label, onClick) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn sm';
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      return b;
+    };
+    const say = (note, parts) => {
+      if (!note) return;
+      note.replaceChildren(...parts.filter(Boolean).map((x) => (typeof x === 'string' ? document.createTextNode(x) : x)));
+      note.hidden = parts.length === 0;
+    };
+    const link = (href, text) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = text;
+      return a;
+    };
+    // Fill a set of {field: value} pairs: empty boxes now; differing ones only on "Use saved details".
+    // Returns what it did, so the note can offer Undo.
+    function apply(pairs, scope, force) {
+      const before = [];
+      const differ = [];
+      for (const [name, v] of pairs) {
+        const el = field(name, scope);
+        if (!el || el.readOnly || el.disabled || v === '' || v === 0 || v == null) continue;
+        if (String(el.value).trim() === String(v)) continue;
+        if (force || isEmpty(el)) {
+          before.push([el, el.value]);
+          setVal(el, v);
+        } else differ.push(name);
+      }
+      return { before, differ };
+    }
+    const undoBtn = (before, note) =>
+      btn('Undo', () => {
+        for (const [el, v] of before) setVal(el, v);
+        say(note, []);
+      });
+    const LABEL = { venue_address: 'address', capacity: 'capacity', venue_terms: 'terms', agent_name: 'agent', agent_email: 'agent email' };
+    const listOf = (names) => names.map((n) => LABEL[n] || n).join(', ');
+
+    async function quickAdd(data, note, done) {
+      const body = new FormData();
+      for (const [k, v] of Object.entries(data)) body.append(k, v);
+      say(note, ['Adding…']);
+      try {
+        const r = await fetch('/contacts/quick', { method: 'POST', body, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'not saved');
+        done(j);
+        say(note, [`${j.existed ? 'Already in Contacts: ' : 'Added to Contacts: '}`, link(`/contacts/${j.id}`, j.name)]);
+      } catch (e) {
+        say(note, [`Couldn’t add to Contacts (${e.message}). Your deal is unchanged.`]);
+      }
+    }
+
+    // ---- Venue ----
+    const venueNote = $('[data-fill-note="venue"]');
+    const VENUE_FIELDS = ['venue_address', 'capacity', 'venue_terms'];
+    function venue(fromTyping) {
+      const el = field('venue_name');
+      if (!el || frozen) return say(venueNote, []);
+      const name = el.value.trim();
+      if (!name) return say(venueNote, []);
+      const v = L.venues.find((x) => key(x.name) === key(name));
+      if (v) {
+        const pairs = [['venue_address', v.address], ['capacity', v.capacity], ['venue_terms', v.terms]];
+        // On page load nothing is filled; it only points out saved details that differ.
+        const { before, differ } = fromTyping ? apply(pairs, form, false) : { before: [], differ: [] };
+        const parts = [];
+        if (before.length) parts.push(`Filled in ${listOf(before.map(([e]) => e.name))} from Contacts. `, undoBtn(before, venueNote));
+        if (differ.length)
+          parts.push(
+            `${parts.length ? ' ' : ''}${v.name}’s saved ${listOf(differ)} ${differ.length > 1 ? 'are' : 'is'} different. `,
+            btn('Use saved details', () => {
+              const r = apply(pairs, form, true);
+              say(venueNote, [`Used ${v.name}’s saved details. `, undoBtn(r.before, venueNote)]);
+            }),
+          );
+        return say(venueNote, parts);
+      }
+      if (!fromTyping) return say(venueNote, []);
+      say(venueNote, [
+        `${name} isn’t in Contacts yet. `,
+        btn('Add to Contacts', () =>
+          quickAdd(
+            {
+              name,
+              kind: 'venue',
+              address: field('venue_address')?.value ?? '',
+              capacity: field('capacity')?.value ?? '',
+              usual_terms: field('venue_terms')?.value ?? '',
+              city: (field('city')?.value ?? '').split(',')[0].trim(),
+            },
+            venueNote,
+            () => {
+              L.venues.push({ name, address: field('venue_address')?.value ?? '', capacity: Number(field('capacity')?.value) || 0, terms: field('venue_terms')?.value ?? '' });
+              addOption('venue-list', name);
+            },
+          ),
+        ),
+        ' It saves the name, address, capacity and terms you’ve typed.',
+      ]);
+    }
+
+    // ---- Artist → agent ----
+    const agentNote = $('[data-fill-note="agent"]');
+    function agentFor(artist) {
+      const k = key(artist);
+      return k ? L.agents.find((a) => a.covers.some((c) => key(c) === k)) : undefined;
+    }
+    function agent(fromTyping, changedName) {
+      const artistEl = field('artist');
+      if (!artistEl || frozen) return say(agentNote, []);
+      const artist = artistEl.value.trim();
+      // Typing an agent's name that's in Contacts fills their email.
+      if (changedName === 'agent_name') {
+        const a = L.agents.find((x) => key(x.name) === key(field('agent_name').value));
+        if (a && a.email) {
+          const { before } = apply([['agent_email', a.email]], form, false);
+          if (before.length) return say(agentNote, [`Filled in ${a.name}’s email from Contacts. `, undoBtn(before, agentNote)]);
+        }
+        return;
+      }
+      if (!artist) return say(agentNote, []);
+      const a = agentFor(artist);
+      if (a) {
+        const pairs = [['agent_name', a.name], ['agent_email', a.email]];
+        const { before, differ } = fromTyping ? apply(pairs, form, false) : { before: [], differ: [] };
+        const parts = [];
+        if (before.length) parts.push(`Filled in ${listOf(before.map(([e]) => e.name))} from Contacts (${a.name} represents ${artist}). `, undoBtn(before, agentNote));
+        if (differ.length)
+          parts.push(
+            `${parts.length ? ' ' : ''}Contacts has ${a.name} as ${artist}’s agent. `,
+            btn('Use saved details', () => {
+              const r = apply(pairs, form, true);
+              say(agentNote, [`Used ${a.name}’s details. `, undoBtn(r.before, agentNote)]);
+            }),
+          );
+        return say(agentNote, parts);
+      }
+      if (!fromTyping) return say(agentNote, []);
+      say(agentNote, [
+        `No agent saved for ${artist}. Type their name and email below, then `,
+        btn('Add agent to Contacts', () => {
+          const n = field('agent_name')?.value.trim();
+          if (!n) return say(agentNote, [`Type the agent’s name in the Agent box first.`]);
+          quickAdd({ name: n, kind: 'agent', email: field('agent_email')?.value.trim() ?? '', covers: artist }, agentNote, () => {
+            L.agents.push({ name: n, email: field('agent_email')?.value.trim() ?? '', kind: 'agent', covers: [artist] });
+            addOption('agent-list', n);
+          });
+        }),
+      ]);
+    }
+
+    // ---- Backers: last terms ----
+    const TERMS = ['kind', 'value', 'max', 'min', 'risk'];
+    function backer(card) {
+      const note = card.querySelector('[data-fill-note="backer"]');
+      const nameEl = card.querySelector('[name="backers.name"]');
+      if (!note || !nameEl || status === 'settled' || nameEl.readOnly) return;
+      const t = L.lastTerms[key(nameEl.value)];
+      if (!t) return say(note, []);
+      const els = Object.fromEntries(TERMS.map((k) => [k, card.querySelector(`[name="backers.${k}"]`)]));
+      if (TERMS.some((k) => !els[k] || els[k].disabled || els[k].readOnly)) return say(note, []);
+      const same = TERMS.every((k) => (k === 'kind' || k === 'risk' ? els[k].value === String(t[k]) : Number(els[k].value) === Number(t[k])));
+      if (same) return say(note, []);
+      const label = M.dealShort({ ...t, name: nameEl.value, pool: false }, false);
+      say(note, [
+        `Last time (${t.from}): ${label}. `,
+        btn('Use last terms', () => {
+          const before = TERMS.map((k) => [els[k], els[k].value]);
+          for (const k of TERMS) setVal(els[k], t[k]);
+          for (const k of ['kind', 'risk']) els[k].dispatchEvent(new Event('change', { bubbles: true }));
+          say(note, [`Used ${nameEl.value.trim()}’s last terms. `, undoBtn(before, note)]);
+        }),
+      ]);
+    }
+
+    function addOption(listId, value) {
+      const dl = document.getElementById(listId);
+      if (!dl || [...dl.options].some((o) => key(o.value) === key(value))) return;
+      const o = document.createElement('option');
+      o.value = value;
+      dl.appendChild(o);
+    }
+
+    // Typing: fill when the box matches a saved name exactly (a pick from the suggestions does), and
+    // offer "Add to Contacts" once you leave a box with a new name.
+    const exact = (name) =>
+      name === 'venue_name' ? (v) => L.venues.some((x) => key(x.name) === key(v)) : name === 'artist' ? (v) => !!agentFor(v) : () => false;
+    // Each box is handled once per value: leaving the box (to press Undo or a button in the note) fires
+    // "change", and handling it again would redo the fill and swap the button out from under the click.
+    const fresh = (el) => {
+      const k = key(el.value);
+      if (el.dataset.fillSeen === k) return false;
+      el.dataset.fillSeen = k;
+      return true;
+    };
+    form.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!el.name || e.isTrusted === false) return;
+      if ((el.name === 'venue_name' || el.name === 'artist') && exact(el.name)(el.value)) {
+        if (fresh(el)) (el.name === 'venue_name' ? venue : agent)(true);
+      } else if (el.name === 'venue_name' || el.name === 'artist') {
+        delete el.dataset.fillSeen;
+        say(el.name === 'venue_name' ? venueNote : agentNote, []);
+      }
+      if (el.name === 'backers.name' && fresh(el)) backer(el.closest('[data-row="backer"]'));
+    });
+    form.addEventListener('change', (e) => {
+      const el = e.target;
+      if (e.isTrusted === false || !['venue_name', 'artist', 'agent_name', 'backers.name'].includes(el.name) || !fresh(el)) return;
+      if (el.name === 'venue_name') venue(true);
+      else if (el.name === 'artist') agent(true);
+      else if (el.name === 'agent_name') agent(true, 'agent_name');
+      else backer(el.closest('[data-row="backer"]'));
+    });
+    // A backer added with "+ Add backer" gets its note too (the template has the placeholder).
+    // On load: only point out differences, never fill.
+    venue(false);
+    agent(false);
+    $$('[data-row="backer"]').forEach(backer);
+  }
 }

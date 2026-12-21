@@ -43,6 +43,9 @@ export type Contact = {
   instagram: string;
   city: string;
   covers: string;
+  address: string;
+  capacity: number;
+  usual_terms: string;
   relationship: Rel;
   owner: string;
   notes: string;
@@ -97,6 +100,10 @@ export function readContact(f: FormData) {
       .map((s) => s.trim())
       .filter(Boolean)
       .join(', '),
+    // Venue details. Kept for any type, but the form only shows them for a venue.
+    address: str(f, 'address', 300),
+    capacity: Math.max(0, Math.min(100000, Math.round(Number(str(f, 'capacity', 12).replace(/[^0-9]/g, '')) || 0))),
+    usual_terms: str(f, 'usual_terms', 300),
     relationship: ((RELS as readonly string[]).includes(rel) ? rel : 'new') as Rel,
     owner: str(f, 'owner', 40),
     notes: str(f, 'notes', 4000),
@@ -238,6 +245,43 @@ export async function loadPeople(db: D1Database, p: PeopleQuery, today: string) 
 /** Every active contact's name, for linking typed names to Contacts (components/contactLinks.tsx). */
 export async function loadContactRefs(db: D1Database) {
   return (await db.prepare('SELECT id, name, kind FROM contacts WHERE archived = 0 ORDER BY name COLLATE NOCASE').all<{ id: number; name: string; kind: Kind }>()).results;
+}
+
+/** What the Deal Desk editor can fill in from: venue details, each artist's agent, and each backer's last terms.
+ *  The editor copies these into the deal (and only into empty boxes), so a later change here never alters a deal. */
+export type DealLookup = {
+  venues: { name: string; address: string; capacity: number; terms: string }[];
+  agents: { name: string; email: string; kind: string; covers: string[] }[];
+  lastTerms: Record<string, { kind: string; value: number; max: number; min: number; risk: string; from: string }>;
+};
+
+export async function loadDealLookup(db: D1Database, eventId: number): Promise<DealLookup> {
+  const [v, a, ev] = await Promise.all([
+    db.prepare("SELECT name, address, capacity, usual_terms FROM contacts WHERE archived = 0 AND kind = 'venue' ORDER BY name COLLATE NOCASE")
+      .all<{ name: string; address: string; capacity: number; usual_terms: string }>(),
+    db.prepare("SELECT name, email, kind, covers FROM contacts WHERE archived = 0 AND kind IN ('agent', 'manager') ORDER BY CASE kind WHEN 'agent' THEN 0 ELSE 1 END, last_touch DESC, name COLLATE NOCASE")
+      .all<{ name: string; email: string; kind: string; covers: string }>(),
+    // Newest first, so the first time we see a backer's name is their latest deal.
+    db.prepare("SELECT name, backers_json FROM events WHERE id != ? ORDER BY date DESC, id DESC LIMIT 200").bind(eventId)
+      .all<{ name: string; backers_json: string }>(),
+  ]);
+  const lastTerms: DealLookup['lastTerms'] = {};
+  for (const e of ev.results) {
+    let bs: { name?: string; pool?: boolean; kind?: string; value?: number; max?: number; min?: number; risk?: string }[] = [];
+    try {
+      bs = JSON.parse(e.backers_json);
+    } catch {}
+    for (const b of bs) {
+      const k = (b.name ?? '').trim().toLowerCase();
+      if (!k || b.pool || lastTerms[k]) continue;
+      lastTerms[k] = { kind: b.kind ?? 'pct', value: Number(b.value) || 0, max: Number(b.max) || 0, min: Number(b.min) || 0, risk: b.risk === 'first' ? 'first' : 'share', from: e.name };
+    }
+  }
+  return {
+    venues: v.results.map((x) => ({ name: x.name, address: x.address, capacity: Number(x.capacity) || 0, terms: x.usual_terms })),
+    agents: a.results.map((x) => ({ name: x.name, email: x.email, kind: x.kind, covers: x.covers.split(',').map((s) => s.trim()).filter(Boolean) })),
+    lastTerms,
+  };
 }
 
 /** People who cover an artist: exact matches in the covers list first, else anything close. */

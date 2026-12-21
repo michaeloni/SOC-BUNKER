@@ -19,16 +19,38 @@ export async function create(c: Ctx) {
   }
   const r = await c.env.DB
     .prepare(
-      `INSERT INTO contacts (name, kind, org, role, email, phone, instagram, city, covers, relationship, owner, notes, unconfirmed, follow_up, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO contacts (name, kind, org, role, email, phone, instagram, city, covers, address, capacity, usual_terms, relationship, owner, notes, unconfirmed, follow_up, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .bind(x.name, x.kind, x.org, x.role, x.email, x.phone, x.instagram, x.city, x.covers, x.relationship, x.owner, x.notes, x.unconfirmed, x.follow_up, who(c))
+    .bind(x.name, x.kind, x.org, x.role, x.email, x.phone, x.instagram, x.city, x.covers, x.address, x.capacity, x.usual_terms, x.relationship, x.owner, x.notes, x.unconfirmed, x.follow_up, who(c))
     .run();
   const id = r.meta.last_row_id;
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'contact', entityId: id, action: 'create', summary: `Added ${x.name}${x.org ? `, ${x.org}` : ''}` }).run();
   flash(c, 'ok', `Added ${x.name}.`);
   return c.redirect(`/contacts/${id}`, 303);
 }
+/** "Add to Contacts" from inside a deal: saves a venue or an agent without leaving the page.
+ *  Answers with JSON. If someone with that name is already in Contacts, it says so and adds nothing. */
+export async function quickAdd(c: Ctx) {
+  const f = await c.req.formData();
+  const x = readContact(f);
+  const json = (o: unknown, status = 200) => c.body(JSON.stringify(o), status, { 'content-type': 'application/json; charset=utf-8' });
+  if (!x.name) return json({ ok: false, error: 'It needs a name.' }, 400);
+  if (!['venue', 'agent', 'manager'].includes(x.kind)) return json({ ok: false, error: 'Only venues and agents can be added from a deal.' }, 400);
+  const dupe = await c.env.DB.prepare('SELECT id, name FROM contacts WHERE archived = 0 AND LOWER(name) = LOWER(?) LIMIT 1').bind(x.name).first<{ id: number; name: string }>();
+  if (dupe) return json({ ok: true, id: dupe.id, name: dupe.name, existed: true });
+  const r = await c.env.DB
+    .prepare(
+      `INSERT INTO contacts (name, kind, org, role, email, phone, instagram, city, covers, address, capacity, usual_terms, relationship, owner, notes, unconfirmed, follow_up, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(x.name, x.kind, x.org, x.role, x.email, x.phone, x.instagram, x.city, x.covers, x.address, x.capacity, x.usual_terms, x.relationship, x.owner, x.notes, x.unconfirmed, x.follow_up, who(c))
+    .run();
+  const id = r.meta.last_row_id;
+  await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'contact', entityId: id, action: 'create', summary: `Added ${x.name} from a deal` }).run();
+  return json({ ok: true, id, name: x.name, existed: false });
+}
+
 export const save = async (c: Ctx) => {
   const prev = await getContact(c);
   if (!prev) return c.notFound();
@@ -46,9 +68,9 @@ export const save = async (c: Ctx) => {
     c.env.DB
       .prepare(
         `UPDATE contacts SET name = ?, kind = ?, org = ?, role = ?, email = ?, phone = ?, instagram = ?, city = ?, covers = ?,
-         relationship = ?, owner = ?, notes = ?, unconfirmed = ?, follow_up = ? WHERE id = ?`,
+         address = ?, capacity = ?, usual_terms = ?, relationship = ?, owner = ?, notes = ?, unconfirmed = ?, follow_up = ? WHERE id = ?`,
       )
-      .bind(x.name, x.kind, x.org, x.role, x.email, x.phone, x.instagram, x.city, x.covers, x.relationship, x.owner, x.notes, x.unconfirmed, x.follow_up, prev.id),
+      .bind(x.name, x.kind, x.org, x.role, x.email, x.phone, x.instagram, x.city, x.covers, x.address, x.capacity, x.usual_terms, x.relationship, x.owner, x.notes, x.unconfirmed, x.follow_up, prev.id),
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'contact', entityId: prev.id, action: 'update', summary: `${x.name}: ${changed.join(', ')}` }),
   ]);
   flash(c, 'ok', 'Saved.');

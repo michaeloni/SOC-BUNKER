@@ -25,9 +25,15 @@ const TOOL = 'deal-desk';
 const VIEWS = ['offer', 'settle', 'backers', 'letter', 'statements'];
 const isOwner = (c: Ctx) => c.get('user').role === 'owner';
 const who = (c: Ctx) => c.get('user').email;
+/** "Michael Oni, SONSOFCRISIS": the person starting the deal is its buyer until someone changes it. */
+export const buyerFor = (c: Ctx) => {
+  const name = (c.get('user').name ?? '').trim();
+  const org = (c.env.ORG_NAME ?? '').trim();
+  return name ? [name, org].filter(Boolean).join(', ') : '';
+};
 
 export const newEvent = async (c: Ctx) => {
-  const d = blankDeal(await newDealDefaults(c.env.DB));
+  const d = blankDeal(await newDealDefaults(c.env.DB), { buyer: buyerFor(c) });
   const r = await insertStatement(c.env.DB, d, who(c)).run();
   const id = r.meta.last_row_id;
   await logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: id, action: 'create', summary: 'Started a new event', eventId: String(id) }).run();

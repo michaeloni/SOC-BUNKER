@@ -51,8 +51,9 @@ export function letterEmail(d: Deal, org: string): string {
   const sell = M.run(d);
   const lines = [
     `Offer: ${d.artist || 'Artist'}${d.date ? `, ${fmtDate(d.date)}` : ''}`,
+    d.agent_name || d.agent_email ? `To: ${[d.agent_name, d.agent_email && `<${d.agent_email}>`].filter(Boolean).join(' ')}` : '',
     '',
-    `Hi, here is our offer for ${d.artist || 'the artist'}${d.follows ? ` (following ${d.follows})` : ''}.`,
+    `Hi${d.agent_name ? ` ${d.agent_name.trim().split(/\s+/)[0]}` : ''}, here is our offer for ${d.artist || 'the artist'}${d.follows ? ` (following ${d.follows})` : ''}.`,
     '',
     `Date: ${d.date ? fmtDate(d.date) : 'TBC'}`,
     `Venue: ${[d.venue_name, d.venue_address].filter(Boolean).join(', ') || 'TBC'}`,
@@ -90,6 +91,7 @@ export function LetterDoc({ d, org, email }: { d: Deal; org: string; email: stri
           <h2>The show</h2>
           <KV
             rows={[
+              ['To', [d.agent_name, d.agent_email].filter(Boolean).join(' · ')],
               ['Artist', d.artist],
               ['Follows', d.follows],
               ['Date', d.date ? fmtDate(d.date) : 'TBC'],

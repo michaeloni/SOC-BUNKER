@@ -19,6 +19,8 @@ export function lucySample(): Omit<Deal, 'id' | 'status' | 'locked_json' | 'lock
     capacity: 450,
     venue_terms: '',
     buyer: 'Joshua Bajowa, SONSOFCRISIS (sole proprietor)',
+    agent_name: 'Greg Horbal',
+    agent_email: '',
     guarantee: 6000,
     artist_pct: 85,
     bonus_at: 0,

@@ -111,6 +111,18 @@ export function ContactForm({ x, action, submit }: { x: Partial<Contact>; action
         City
         <input className="in" name="city" defaultValue={x.city ?? 'Austin'} />
       </label>
+      <label className="f wide-field venue-only">
+        <span>Address</span>
+        <input className="in" name="address" defaultValue={x.address ?? ''} placeholder="Street, city" autoComplete="off" />
+      </label>
+      <label className="f venue-only">
+        <span>Ticketed capacity</span>
+        <input className="in num" name="capacity" defaultValue={x.capacity ? String(x.capacity) : ''} inputMode="numeric" placeholder="e.g. 450" />
+      </label>
+      <label className="f venue-only">
+        <span>Usual terms</span>
+        <input className="in" name="usual_terms" defaultValue={x.usual_terms ?? ''} placeholder="Fee, bar deal, sound, security" />
+      </label>
       <label className="f wide-field">
         <span>Represents (artists)</span>
         <input className="in" name="covers" defaultValue={x.covers ?? ''} placeholder="Comma separated, same spelling as the Touring near us watchlist" />

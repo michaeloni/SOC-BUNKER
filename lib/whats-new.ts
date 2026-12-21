@@ -8,6 +8,9 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     version: '0.9.0',
     date: '2026-12-21',
     items: [
+      'Deal Desk fills in from Contacts: pick a venue and its address, capacity and terms fill in; pick an artist and their agent and email fill in, and the offer letter is addressed to them. A new venue or agent can be added to Contacts right from the deal. Only empty boxes are filled, with Undo, and nothing saves until you press Save.',
+      'Backers: someone from an earlier deal gets a Use last terms button. It changes their terms only when pressed, never the amount they put in.',
+      'Contacts: venues have an address, ticketed capacity and usual terms. New events start with you as the buyer. The promo kit puts the venue address in the this-week and tonight group texts and the flyer check.',
       'The move to Next.js is finished: every tool, save and download now runs on it, and the old Hono code is gone. Nothing looks or works differently.',
       'On a phone, short pages (like “Confirm this change” and “Not here”) no longer stretch the top bar.',
       'Deal Desk: deleting a draft works again after its promo kit was opened or it was locked and unlocked. Its pool lines stay in the pool’s history.',

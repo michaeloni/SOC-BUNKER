@@ -722,3 +722,10 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
 .clink-new{color:var(--muted);font-weight:400}
 .clink-new:hover{color:var(--ink)}
 @media print{.contact-hint{display:none}}
+/* Contact form: venue details only show when Type is Venue. */
+.form .venue-only{display:none}
+.form:has(select[name="kind"] option[value="venue"]:checked) .venue-only{display:flex}
+/* Deal Desk: the line that offers to fill in from Contacts (or add to them). */
+.fill-note{grid-column:1/-1;margin:-4px 0 2px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;line-height:1.45}
+.fill-note[hidden]{display:none}
+.fill-note .btn.sm{min-height:28px;padding:0 10px;font-size:12.5px}

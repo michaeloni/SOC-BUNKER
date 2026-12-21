@@ -303,3 +303,16 @@ slugs keep the old names. Migration `0008_plain_labels.sql` updates two setting 
 
 Cloudflare setup, Ticketmaster/SeatGeek keys and Resend, link tracking on the site,
 the real budget split, and deleting blank drafts 3 and 6.
+
+## Fill in from Contacts (branch `autofill`, on top of `excel-exports`)
+
+Migration `0009_autofill.sql`: contacts get `address`, `capacity`, `usual_terms`; events get `agent_name`, `agent_email`
+(applied locally; Cloudflare needs `npm run db:migrate:remote`). `loadDealLookup()` (lib/data/contacts.ts) gives the
+editor venues, agents/managers by who they represent, and each backer's newest terms from other deals; it's embedded as
+`[data-lookup]` and used by `fillFromContacts()` in public/js/deals.js. Rules: only empty boxes (capacity 0 counts as
+empty), otherwise a "Use saved details" button; Undo on every fill; never on locked/settled deals; backer terms only on
+click and never the amount; nothing saved until Save. `POST /contacts/quick` (JSON) adds a venue or agent from a deal and
+returns the existing one if the name is already there. New deals get `buyerFor()` (user name, ORG_NAME). Offer letter
+and email address the agent; promo group texts and the flyer check include the venue address.
+Checked: all 1,425 money and percent figures on deals 1, 5 and 9 (every view) identical before and after; fills tested
+in Chrome at localhost and 127.0.0.1, settled deal untouched, phone width without overflow.

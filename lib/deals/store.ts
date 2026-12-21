@@ -34,6 +34,8 @@ export type EventRow = {
   capacity: number;
   venue_terms: string;
   buyer: string;
+  agent_name: string;
+  agent_email: string;
   guarantee: number;
   artist_pct: number;
   bonus_at: number;
@@ -114,6 +116,8 @@ export const TEXT_FIELDS = [
   'venue_address',
   'venue_terms',
   'buyer',
+  'agent_name',
+  'agent_email',
   'notes',
 ] as const;
 
@@ -226,6 +230,8 @@ export function blankDeal(def: Awaited<ReturnType<typeof newDealDefaults>>, over
     capacity: 0,
     venue_terms: '',
     buyer: '',
+    agent_name: '',
+    agent_email: '',
     guarantee: 0,
     artist_pct: 85,
     bonus_at: 0,
@@ -264,6 +270,8 @@ export function columns(d: Deal) {
     capacity: d.capacity,
     venue_terms: d.venue_terms,
     buyer: d.buyer,
+    agent_name: d.agent_name ?? '',
+    agent_email: d.agent_email ?? '',
     guarantee: d.guarantee,
     artist_pct: d.artist_pct,
     bonus_at: d.bonus_at,

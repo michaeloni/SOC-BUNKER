@@ -5,6 +5,7 @@
 import { flash, type Ctx } from '../actions';
 import { logStatement } from '../db';
 import { blankDeal, insertStatement, newDealDefaults } from '../deals/store';
+import { buyerFor } from './deals';
 import { SOURCES, SWEEP_SOURCES, mondayOf, todayCentral, type RadarDate } from '../radar/flags';
 
 const TOOL = 'radar';
@@ -184,6 +185,7 @@ export const datesPipeline = async (c: Ctx) => {
     date: d.date,
     city: d.state ? `${d.city}, ${d.state}` : d.city,
     notes: `From Touring near us${d.url ? `: ${d.url}` : ''}.${d.note ? ` ${d.note}` : ''}`,
+    buyer: buyerFor(c),
   });
   const r = await insertStatement(c.env.DB, deal, who(c)).run();
   const eventId = r.meta.last_row_id;

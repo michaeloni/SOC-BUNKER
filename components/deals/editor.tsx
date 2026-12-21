@@ -8,6 +8,7 @@ import type { Backer, Deal } from '../../lib/deals/store';
 import { FUND, STATUS_INFO } from '../../lib/deals/store';
 import { Card } from '../parts';
 import { ContactHint, ContactLink, PeopleList, type ContactRef } from '../contactLinks';
+import type { DealLookup } from '../../lib/data/contacts';
 import { fmtDate } from '../../lib/format';
 
 export type View = 'offer' | 'settle' | 'backers' | 'letter' | 'statements';
@@ -211,7 +212,10 @@ export function BackerCard({ b, ro, poolShares, people = [] }: { b: Backer; ro: 
         {b.pool ? (
           <input type="hidden" name="backers.name" defaultValue={FUND} />
         ) : (
-          <Field label="Name" name="backers.name" value={b.name} ro={ro} list="people-list" hint={<ContactHint name={b.name} people={people} kind="other" />} />
+          <>
+            <Field label="Name" name="backers.name" value={b.name} ro={ro} list="people-list" hint={<ContactHint name={b.name} people={people} kind="other" />} />
+            <p className="fill-note" data-fill-note="backer" hidden></p>
+          </>
         )}
         <Field label="Puts in" name="backers.amount" value={b.amount} money ro={ro} />
         {b.pool ? (
@@ -273,6 +277,7 @@ export function Editor({
   statements,
   people = [],
   covers = [],
+  lookup,
 }: {
   d: Deal;
   view: View;
@@ -281,6 +286,7 @@ export function Editor({
   statements: ReactNode;
   people?: ContactRef[];
   covers?: ContactRef[];
+  lookup?: DealLookup;
 }) {
   const locked = d.status === 'locked' || d.status === 'settled';
   const settled = d.status === 'settled';
@@ -438,6 +444,9 @@ export function Editor({
                   />
                 }
               />
+              <p className="fill-note" data-fill-note="agent" hidden></p>
+              <Field label="Agent" name="agent_name" value={d.agent_name ?? ''} list="agent-list" placeholder="Who the offer goes to" />
+              <Field label="Agent email" name="agent_email" value={d.agent_email ?? ''} type="email" />
               <Field label="Date" name="date" value={d.date} type="date" />
               <Field label="Follows (main show)" name="follows" value={d.follows} placeholder="Main show and venue" />
               <Field label="Doors" name="doors" value={d.doors} placeholder="10:00 PM" />
@@ -450,6 +459,7 @@ export function Editor({
           <Card className="span-6" title="Venue">
             <div className="form">
               <Field label="Venue" name="venue_name" value={d.venue_name} list="venue-list" hint={<ContactHint name={d.venue_name} people={people} kind="venue" />} />
+              <p className="fill-note" data-fill-note="venue" hidden></p>
               <Field label="Address" name="venue_address" value={d.venue_address} />
               <Field label="Ticketed capacity" name="capacity" value={d.capacity} numeric ro={locked} />
               <Field label="Venue terms" name="venue_terms" value={d.venue_terms} placeholder="Fee, bar deal, sound, security" />
@@ -741,6 +751,11 @@ export function Editor({
             <button type="button" className="btn" data-copy="#offer-email">
               Copy as email
             </button>
+            {d.agent_email && (
+              <a className="btn" href={`mailto:${encodeURIComponent(d.agent_email)}?subject=${encodeURIComponent(`Offer: ${d.artist || 'Artist'}`)}`}>
+                Email {d.agent_name ? d.agent_name.trim().split(/\s+/)[0] : 'the agent'}
+              </a>
+            )}
             {d.status === 'draft' && (
               <button className="btn" type="submit" formAction={`/deals/${d.id}/sent`}>
                 Mark as sent
@@ -776,6 +791,9 @@ export function Editor({
 
       {/* Suggestions from Contacts for the venue, artist and backer names. */}
       <PeopleList id="venue-list" people={people} kinds={['venue']} />
+      <PeopleList id="agent-list" people={people} kinds={['agent', 'manager']} />
+      {/* What public/js/deals.js can fill in from (venue details, agents, backers' last terms). */}
+      {lookup && <div hidden data-lookup={JSON.stringify(lookup)}></div>}
       <PeopleList id="artist-list" people={people} kinds={['artist']} />
       <PeopleList id="people-list" people={people} />
       <div className="savebar" data-savebar="true">
