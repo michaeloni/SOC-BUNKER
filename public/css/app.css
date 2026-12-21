@@ -361,6 +361,13 @@ th.r{text-align:right}
 .edit-table tbody tr:hover td{background:none}
 .edit-table tfoot td{border-top:1px solid var(--line);padding-top:12px}
 .edit-table .in{min-height:36px}
+/* Small pickers (GA/VIP) keep enough width for their value next to the arrow. */
+.edit-table select.in{min-width:88px}
+/* Tickets and Deal sit side by side only when there is room for every ticket column. */
+@media (max-width:1180px){.bento:has(>.tickets-card)>*{grid-column:1/-1}}
+.edit-table td[data-label="Tier"] .in,.edit-table td[data-label="Item"] .in{min-width:96px}
+.edit-table td[data-label="Qty"] .in{min-width:64px}
+.edit-table td[data-label="Price"] .affix{min-width:88px}
 .edit-table th[scope=row]{color:var(--ink);font-weight:500;font-size:13.5px}
 .row-x{width:40px;text-align:right}
 @media (max-width:700px){

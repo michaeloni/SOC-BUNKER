@@ -459,7 +459,7 @@ export function Editor({
         </div>
 
         <div className="bento">
-          <Card className="span-8" title="Tickets" action={<Lock on={locked} />}>
+          <Card className="span-8 tickets-card" title="Tickets" action={<Lock on={locked} />}>
             <p className="lead-sm">In the order they go on sale. Mark VIP so break-even can be shown with and without it.</p>
             <table className="stack-mobile edit-table">
               <thead>

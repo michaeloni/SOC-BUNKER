@@ -12,6 +12,13 @@ function init(form) {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const SHARES = [0.4, 0.6, 0.8, 1];
 
+  // If React had to redraw the page in the browser (a browser extension changing the page can cause that),
+  // the blank rows in each <template> end up as real form fields: they'd be saved as empty tiers, costs and
+  // backers, and "+ Add" would copy nothing. Put them back inside the template where they belong.
+  for (const t of form.querySelectorAll('template[data-tpl]')) {
+    while (t.firstChild) t.content.appendChild(t.firstChild);
+  }
+
   // ---------- Read the form into a deal (same rules as the server's readForm) ----------
   function read() {
     const f = new FormData(form);
@@ -236,7 +243,15 @@ function init(form) {
   // ---------- Add and remove rows ----------
   // A ticket tier has a row on Offer and a matching row on Settlement; so does a cost.
   const pairs = { tier: 'sold', cost: 'actual' };
-  const tpl = (name) => document.importNode($(`template[data-tpl="${name}"]`).content, true);
+  // A template's row is normally in .content. If React had to redraw the page in the browser (a browser
+  // extension changing the page can cause that), the row sits directly inside <template> instead. Take either.
+  const tpl = (name) => {
+    const t = $(`template[data-tpl="${name}"]`);
+    const src = t.content.childNodes.length ? t.content : t;
+    const out = document.createDocumentFragment();
+    src.childNodes.forEach((n) => out.appendChild(document.importNode(n, true)));
+    return out;
+  };
   $$('[data-add]').forEach((b) =>
     b.addEventListener('click', () => {
       const kind = b.dataset.add;
