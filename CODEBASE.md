@@ -1,6 +1,6 @@
 # BUNKER — Codebase Documentation
 
-> **Status (2026-12-21, v0.9.0).** BUNKER now runs entirely on Next.js on Cloudflare (branch `nextjs`; `main` is still the old Hono version until Michael says go). Hono is gone: there is no `src/` folder and no bridge. The plain-language reference is [BUNKER_BIBLE.md](BUNKER_BIBLE.md); running the app is [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md); the entry point for all docs is [docs/INDEX.md](docs/INDEX.md).
+> **Status (2026-12-22, v0.9.1).** BUNKER runs entirely on Next.js on Cloudflare and is live at https://bunker.sonsofcrisis.com (Workers Builds deploys every push to `main`). Hono is gone: there is no `src/` folder and no bridge. The plain-language reference is [BUNKER_BIBLE.md](BUNKER_BIBLE.md); running the app is [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md); the entry point for all docs is [docs/INDEX.md](docs/INDEX.md).
 
 ---
 
@@ -187,6 +187,8 @@ From `migrations/0002_deal_desk.sql`.
 | `tiers_json` | TEXT | [{name, qty, price, vip, sold}]; default `[]` |
 | `costs_json` | TEXT | [{name, budget, actual, paid_by, receipt}]; default `[]` |
 | `backers_json` | TEXT | [{name, pool, amount, kind, value, max, min, risk, note}]; default `[]` |
+| `artists_json` | TEXT | [{name, role (headliner, co, support, dj), pay (vs or flat), fee, pct, bonus_at, bonus_amount, deposit, agent_name, agent_email}] in billing order; default `[]` (added in `0010`; older shows read as one headliner) |
+| `agent_name`, `agent_email` | TEXT | the lead artist's agent, for the offer letter; default empty (added in `0009`) |
 | `comps` | INTEGER | default 0 |
 | `venue_owes` | REAL | + the venue owes us, - they hold back; default 0 |
 | `notes` | TEXT | default empty |
@@ -293,6 +295,7 @@ From `migrations/0003_radar_contacts_promo.sql`.
 | `is_sample` | INTEGER | default 0 |
 | `created_by` | TEXT |  |
 | `created_at` | TEXT | set automatically |
+| `address`, `capacity`, `usual_terms` | TEXT, INTEGER, TEXT | for venues; fill the Deal Desk when picked (added in `0009`) |
 
 ### `contact_touches`
 
@@ -325,6 +328,7 @@ From `migrations/0003_radar_contacts_promo.sql`.
 | `print_pct` | REAL | share of the budget for print; default 30 (added in `0004`) |
 | `updated_by` | TEXT |  |
 | `updated_at` | TEXT |  |
+| `plan_id` | INTEGER | the promo plan for this show; empty = the default plan (added in `0013`) |
 
 ### `promo_links`
 
@@ -351,6 +355,43 @@ From `migrations/0003_radar_contacts_promo.sql`.
 | `key` | TEXT |  |
 | `done_by` | TEXT |  |
 | `done_at` | TEXT | set automatically |
+
+### `promo_plans`
+
+From `migrations/0013_promo_plans.sql`. Seeded with "Afterparty, 5 weeks" (the default).
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | primary key |
+| `name` | TEXT | unique, any case |
+| `steps_json` | TEXT | [{key, title, days, when (before, day, after), text}]; a tick in `promo_checks` follows the step `key` |
+| `is_default` | INTEGER | 1 for the one plan new shows use |
+| `updated_by`, `updated_at` | TEXT |  |
+
+### `deal_templates`
+
+From `migrations/0011_deal_templates.sql`. Seeded with "Afterparty, 450 cap" (from the Dec 19 offer).
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | primary key |
+| `name` | TEXT | unique, any case |
+| `body_json` | TEXT | tiers, costs, fees, venue, capacity, terms, artist deal kinds; never names, fees, dates or backers (`cleanBody` in `lib/deals/templates.ts`) |
+| `uses` | INTEGER | how many events started from it |
+| `created_by`, `created_at` | TEXT |  |
+
+### `message_templates`
+
+From `migrations/0012_message_templates.sql`. Seeded with "Agent: first offer", "Agent: follow-up", "Venue: hold a date".
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | primary key |
+| `name` | TEXT |  |
+| `for_kind` | TEXT | which contact type it's offered first for; `any` by default |
+| `subject`, `body` | TEXT | with `{placeholders}` (list in `lib/data/messages.ts`) |
+| `sort` | INTEGER | order in the picker |
+| `updated_by`, `updated_at` | TEXT |  |
 
 ### `settings` keys
 

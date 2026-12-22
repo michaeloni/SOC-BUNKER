@@ -8,27 +8,30 @@ It lives at `bunker.sonsofcrisis.com` and runs on Cloudflare's free plan.
 **Owners: read [docs/OWNERS-HANDBOOK.md](docs/OWNERS-HANDBOOK.md).** It covers the accounts, costs, backups, rolling back
 a bad update, and handing the app to a developer. Nothing here depends on Claude; Claude is just one way to make changes.
 
-## What's in it today (v0.9.0)
+## What's in it today (v0.9.1)
+
+Live at https://bunker.sonsofcrisis.com since 2026-12-21. Every push to `main` goes live, so changes go on a branch first.
 
 - Shows board as the home page, a page per show, and a trail at the top of each tool linking the same show everywhere.
-- Runs on Next.js (moving over tool by tool; see the Bible, section 12).
+- Runs on Next.js on Cloudflare (OpenNext). The move from Hono is finished; see the Bible, section 12.
 
 - App shell in the SOC style: logo and SONSOFCRISIS in the header, sidebar that turns into a top menu on phones, dark by
   default with a light toggle.
-- Sign-in through Cloudflare Access (Google or an emailed one-time code), plus a role check on every page and save.
+- Sign-in through Cloudflare Access (an emailed one-time code), plus a role check on every page and save.
 - Admin phase 1: People (owners and crew), Settings (the shared numbers), Change log, and downloads (JSON and CSV).
 - Deal Desk at `/deals`: offers with live break-even and health checks, settlements, backer deals, offer letter,
-  statements and the pool ledger. Math lives in one file, `public/js/dealmath.js`, used by server and browser.
+  statements and the pool ledger; more than one artist per show; deal templates. Math lives in one file, `public/js/dealmath.js`, used by server and browser.
 - Tour radar at `/radar`: watchlist, tour dates with flags (rules in `lib/radar/flags.ts`), Send to Deal Desk, the weekly
   manual sweep and a Monday digest to copy. Dates are added by hand for now; the Ticketmaster/SeatGeek check and the
   digest email need API keys and an email sender (see Help → Tour radar → The automatic check).
 - Contacts at `/contacts`: Today screen (follow-ups, gone quiet, shows with no agent), People cards/table, contact pages
-  with a touch log, "who covers this artist?", CSV export, and a starter list from our notes.
+  with a touch log, "who covers this artist?", Write a message from a template, CSV export, and a starter list.
 - Promo kit at `/promo`: per event, tracked links (`?from=` tags) with QR codes (SVG, made in the Worker with
-  `qrcode-generator`), flyer specs and checks, caption drafts, a dated promo timeline, street team and budget split.
-- Help center at `/help` and a **?** panel on every screen.
+  `qrcode-generator`), flyer specs and checks, caption drafts, a dated timeline from an editable promo plan, street team
+  and budget split.
+- Help center at `/help`, a **?** panel on every screen, and hover tips on icons and money words.
 
-Coming next: link tracking and analytics (the site reading `?from=` tags), then admin phase 2 (partner, street team and backer roles, Health, undo from the log).
+Coming next: partner and backer logins (plan first), then link tracking (the site reading `?from=` tags), Health, and undo from the log.
 
 ## How it's built
 

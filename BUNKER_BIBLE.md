@@ -64,8 +64,8 @@ Plain settings live in `wrangler.jsonc` under `vars`. Secrets live in Cloudflare
 |---|---|---|
 | `APP_NAME`, `ORG_NAME` | `wrangler.jsonc` | Names shown in the app |
 | `APP_HOST` | `wrangler.jsonc` | The app's address, `bunker.sonsofcrisis.com` |
-| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | `wrangler.jsonc` | Which Cloudflare Access app signs people in (handbook section 3) |
-| `BOOTSTRAP_OWNERS` | `wrangler.jsonc` | Emails that become owners on first sign-in, only while there are no owners |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | `wrangler.jsonc` | Which Cloudflare Access app signs people in. Set: team `shrill-river-b7c0` and the BUNKER app's AUD tag (handbook section 3) |
+| `BOOTSTRAP_OWNERS` | Cloudflare secret, only for a first sign-in; `.dev.vars` locally | Emails that become owners on first sign-in, only while there are fewer owners than emails listed. A secret so no email is in the repo: set it, sign in, delete it. Used once on 2026-12-21; not set now |
 | `DEV_USER_EMAIL` | `.dev.vars` only | Local sign-in. Ignored anywhere but 127.0.0.1 and localhost |
 | `DB` | binding | The D1 database |
 | `BACKUPS` | binding, not on yet | R2 bucket for nightly backups |
@@ -110,8 +110,11 @@ The database's shape is the numbered SQL files in `migrations/`, applied in orde
 | `promo` | A show's promo kit (created the first time its promo page opens) | `event_id` |
 | `promo_links` | A tracked link tag (channel, street team member, partner) | `event_id` |
 | `promo_checks` | A ticked item on the promo timeline or flyer checklist | `event_id` |
+| `promo_plans` | A promo timeline: its steps (key, title, days, before/day/after, text). One is the default | `promo.plan_id` picks one per show |
+| `deal_templates` | A saved starting point for New event: tiers, costs, fees, venue, artist deal kind; never names, fees, dates or backers | |
+| `message_templates` | Wording for Write a message on a contact (subject and body with `{placeholders}`), edited in Admin › Messages | |
 
-Money is stored in dollars as numbers. Tickets, costs and backers are JSON lists inside `events` (`tiers_json`, `costs_json`, `backers_json`). Dates are `YYYY-MM-DD` text; times are UTC ISO text.
+Money is stored in dollars as numbers. Tickets, costs, backers and artists are JSON lists inside `events` (`tiers_json`, `costs_json`, `backers_json`, `artists_json`; the first headliner also fills the older single-artist columns). Dates are `YYYY-MM-DD` text; times are UTC ISO text.
 
 ---
 
@@ -168,6 +171,9 @@ Headings in Archivo (wide, heavy), body in Geist at 14 px. Sizes are set once in
 - **Toasts:** messages pop up at the bottom (`#toasts`), never browser alerts.
 - **Confirm box:** in-app box (`ask()` in `app.js`) for anything that deletes or locks.
 - **Trail:** "Shows › show › tool" at the top of every tool page for a show, with buttons to jump to the same show elsewhere.
+- **Hover tips:** `data-tip` on anything (an empty one uses the aria-label), and every icon-only button, gets one shared tip box (`app.js` "Hover tips"). Money words use `Term` in `components/parts.tsx` (dotted underline). Hover waits 350ms; keyboard focus shows it at once; on a phone press and hold.
+- **Stacked cards:** a column of cards sits in `.stack` (14px gap). A plain `div` wrapper has no gap, which is how cards ended up touching.
+- **Help panel:** slides in from the right with the page dimming, and slides out on ×, Esc or a click outside (`openHelp`/`closeHelp` in `app.js`); always closes within 300ms even if the browser cuts the animation. Reduced motion: no slide.
 
 ### The design pass (done before showing any change)
 Check at phone (375), laptop (1280) and wide (1440), in dark and light: text wrapping, alignment, pills touching, duplicate information, empty space, wrong status, and dimmed items that look broken.
@@ -210,12 +216,12 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 | Tool | Address | For | Where the code is |
 |---|---|---|---|
 | Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `app/page.tsx`, `app/shows/`, `lib/data/shows.ts`  |
-| Deal Desk | `/deals`, `/deals/:id` | Offers, tickets, costs, backers, settlement, offer letter, statements, the pool | `app/deals/`, `components/deals/`, `lib/data/deals.ts` ; saves in `lib/saves/deals.ts`, `lib/deals/store.ts` and the maths in `public/js/dealmath.js` |
+| Deal Desk | `/deals`, `/deals/:id` | Offers with one or more artists, tickets, costs, backers, settlement, offer letter, statements, the pool, deal templates (New event picker, Save as template) | `app/deals/`, `components/deals/`, `lib/data/deals.ts`, templates in `lib/deals/templates.ts` `lib/saves/templates.ts`; saves in `lib/saves/deals.ts`, `lib/deals/store.ts` and the maths in `public/js/dealmath.js` |
 | Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `app/radar/`, `lib/data/radar.ts` `lib/saves/radar.ts`, flag rules in `lib/radar/flags.ts` |
-| Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist | `app/contacts/`, `lib/data/contacts.ts` `lib/saves/contacts.ts` |
-| Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline, street team, budget | `app/promo/`, `lib/data/promo.ts` `lib/saves/promo.ts` (saves, QR codes); copy and timeline in `lib/promo/content.ts` |
+| Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist; Write a message from a template | `app/contacts/`, `lib/data/contacts.ts` `lib/saves/contacts.ts`, messages in `lib/data/messages.ts` `public/js/messages.js` |
+| Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline from a promo plan, street team, budget; `/promo/plans` edits the plans | `app/promo/`, `lib/data/promo.ts` `lib/saves/promo.ts` (saves, QR codes); copy in `lib/promo/content.ts`; plans in `lib/promo/plans.ts` `lib/saves/promoPlans.ts` |
 | Help | `/help` | A guide per tool and What's new | `app/help/`, `components/help.tsx` `lib/whats-new.ts` |
-| Admin | `/admin` | People, settings, change log, data and backups | `app/admin/`, `components/admin.tsx`, `lib/data/admin.ts` `lib/saves/admin*.ts` (saves, downloads), `lib/backup.ts` (nightly backup), confirm page at `app/admin/settings/confirm` |
+| Admin | `/admin` | People, settings, message wording, change log, data and backups | `app/admin/`, `components/admin.tsx`, `lib/data/admin.ts` `lib/saves/admin*.ts` (saves, downloads), `lib/backup.ts` (nightly backup), confirm page at `app/admin/settings/confirm` |
 
 Every screen has a **?** button that opens its help page. When a screen changes, its help page and What's new change in the same commit.
 
@@ -286,6 +292,12 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Partner and backer logins: partners view the shows they share, with editing turned on per show; backers see only their own money, terms and payout | Michael's call; plan before any build |
+| 2026-12-21 | Live at bunker.sonsofcrisis.com: Workers Builds from `main`, Access with email codes, only Michael's email in the policy to start | Pushing `main` now puts changes live, so work happens on branches |
+| 2026-12-21 | First owners come from a Cloudflare secret, deleted after use | Keeps emails out of the repo |
+| 2026-12-21 | Sign-in page logo is hosted on the public site (sonsofcrisis.com/soc-logo-dark.png) | No exception needed in BUNKER's login wall |
+| 2026-12-21 | Deal templates, message templates and promo plans are rows owners can edit, not code | Change the wording and steps without a developer |
+| 2026-12-21 | More than one artist per show; flat fees first, each % of the net after them | Real shows have support acts |
 | 2026-12-20 | Move to Next.js (OpenNext on Cloudflare) rather than React Router | Matches the main SOC site; Cloudflare support via OpenNext is enough for a small internal tool |
 | 2026-12-20 | Security headers for Next.js pages live in `custom-worker.ts`, not `proxy.ts` | OpenNext's support for Node.js proxy is experimental; move it to `proxy.ts` on another host |
 | 2026-12-20 | Move tool by tool behind a bridge, not a rewrite (the bridge is now removed) | The app keeps working at every step; old code is reused; fewer mistakes |
@@ -300,9 +312,10 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 
 ## 15. WHAT'S WAITING
 
-- Push `main` and the `nextjs` branch to GitHub (Michael runs `git push`).
-- First-time Cloudflare setup (handbook section 3), with Michael's OK.
+- Partner and backer logins (plan first, then build).
+- Add Josh: the Access policy and Admin › People.
+- Nightly backups to R2, and preview addresses behind Access.
+- Optional: Google sign-in next to email codes.
 - Ticketmaster and SeatGeek keys, and Resend for the digest email.
 - Link tracking on sonsofcrisis.com for `?from=` links.
 - The real promo budget split.
-- Autosave and Undo (plan approved in the mockup; built during the Next.js move).

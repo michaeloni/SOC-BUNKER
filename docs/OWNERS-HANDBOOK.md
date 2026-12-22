@@ -14,21 +14,21 @@ Last updated: Dec 21, 2026 (v0.9.0). The code-level docs are the [Bible](../BUNK
 | Cloudflare account | Runs the app, the database and the login wall | Michael, with Josh added as a member | $0 on the free plan |
 | Worker `soc-bunker` | The app itself | in Cloudflare | $0 up to 100,000 requests a day |
 | D1 database `soc-bunker` | All app data: people, settings, change log, events and money, tour dates, contacts, promo kits | in Cloudflare | $0 up to 5 GB |
-| Cloudflare Access (Zero Trust) | The login wall in front of the app (Google or emailed code) | in Cloudflare | $0 up to 50 people; about $7 per person a month past that |
-| `bunker.sonsofcrisis.com` | The app's address | DNS for sonsofcrisis.com | $0 extra |
+| Cloudflare Access (Zero Trust) | The login wall in front of the app. Team `shrill-river-b7c0`; sign-in is an emailed one-time code (Google sign-in can be added). The sign-in page shows the SOC logo from sonsofcrisis.com/soc-logo-dark.png | in Cloudflare | $0 up to 50 people; about $7 per person a month past that |
+| `bunker.sonsofcrisis.com` | The app's address. Live since 2026-12-21 | DNS for sonsofcrisis.com, on Michael's Cloudflare | $0 extra |
 
 Secrets (ticket data keys, the email sender key) will live in Cloudflare's secret settings for the Worker, never in the
-code or the database. None exist yet.
+code or the database. None are set right now (`BOOTSTRAP_OWNERS` was set once for the first sign-in, then deleted).
 
 ### The tools
 
 | Tool | Address | What it's for | Needs anything from you? |
 | --- | --- | --- | --- |
-| Deal Desk | `/deals` | Offers, settlements, backers, offer letters and statements, the pool ledger | No |
+| Deal Desk | `/deals` | Offers with one or more artists, settlements, backers, offer letters and statements, the pool ledger, deal templates | No |
 | Tour radar | `/radar` | Watchlist, tour dates with flags, send a date to the Deal Desk, the Monday digest | The automatic weekly check and the digest email need a Ticketmaster key, a SeatGeek key and an email sender (Resend). Until then, add dates by hand and copy the digest. |
-| Contacts | `/contacts` | Agents, venues, promoters, crew; follow-ups and who covers which artist | No |
-| Promo kit | `/promo` | Per show: tracked links and QR codes, flyer checks, captions, timeline, street team, budget | Counting clicks on `?from=` links needs link tracking on sonsofcrisis.com (next build). |
-| Admin | `/admin` | People, settings, change log, backups | No |
+| Contacts | `/contacts` | Agents, venues, promoters, crew; follow-ups, who covers which artist, and Write a message from a template | No |
+| Promo kit | `/promo` | Per show: tracked links and QR codes, flyer checks, captions, a timeline from a promo plan you can edit, street team, budget | Counting clicks on `?from=` links needs link tracking on sonsofcrisis.com (next build). |
+| Admin | `/admin` | People, settings, message wording, change log, backups | No |
 
 Every screen has a **?** button that explains it, and Help has a full guide for each tool. Owners change the shared
 numbers (deal defaults, how long before a contact counts as gone quiet, the promo budget split) in Admin → Settings.
@@ -47,7 +47,9 @@ So adding someone takes two steps: add them in Admin → People, **and** let the
 
 ## 3. First-time Cloudflare setup
 
-Done once. Claude can do this with you; these are the steps either way.
+**Done on 2026-12-21.** Kept here in case it ever has to be redone (a new account, a new host). What was actually
+chosen: Workers Builds from `main` (so a push to `main` goes live), Access with email codes only, and the first owner
+set through a secret (step 6) rather than in `wrangler.jsonc`.
 
 1. **Create the database.** In a terminal in this folder: `npx wrangler login`, then
    `npx wrangler d1 create soc-bunker`. Copy the `database_id` it prints into `wrangler.jsonc`.
@@ -66,8 +68,12 @@ Done once. Claude can do this with you; these are the steps either way.
    - Policy "BUNKER people": Allow, Include → Emails → Michael's and Josh's emails.
    - Copy the **Application Audience (AUD) tag** and your **team name** (the part before `.cloudflareaccess.com`) into
      `wrangler.jsonc` as `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN`.
-6. **First owners.** Put Michael's and Josh's emails in `BOOTSTRAP_OWNERS` in `wrangler.jsonc`, deploy, and each of you
-   sign in once. Then empty `BOOTSTRAP_OWNERS` again and deploy. From then on, people are added in Admin → People.
+6. **First owners.** `npx wrangler secret put BOOTSTRAP_OWNERS` with the owners' emails (comma-separated), each of you
+   signs in once, then `npx wrangler secret delete BOOTSTRAP_OWNERS`. No email goes in the repo. From then on, people are
+   added in Admin → People.
+7. **Sign-in page.** Zero Trust → Reusable components → Custom pages → Access login page: organization name
+   `SONSOFCRISIS`, logo `https://sonsofcrisis.com/soc-logo-dark.png`, background `#0E0E10`, header `BUNKER`, footer
+   `Team only`.
 
 ## 4. Everyday: making a change safely
 
