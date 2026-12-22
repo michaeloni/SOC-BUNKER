@@ -63,8 +63,8 @@ export const HELP: HelpPage[] = [
           and backers tab first. A partner is view only until you press <b>Let them edit promo</b>.
         </p>
         <p>
-          Nobody on this list can sign in yet. Partner and backer logins turn on in a later update, once every page checks
-          that people only see their own shows.
+          Nobody on this list can sign in yet. The locks are in place: every page, save and download now checks that a
+          partner or backer only gets into their own shows, and a test tries every door. Their logins turn on in a later update.
         </p>
       </>
     ),

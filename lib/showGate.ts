@@ -1,0 +1,29 @@
+// The per-show lock for partners and backers (step 2 of their logins; plan in docs/HANDOFF.md).
+// Owners and crew see every show. A partner or backer gets into a show's pages only if they're on its
+// "Partners and backers" list (show_access) AND guest logins are on. Guest logins are off until step 5:
+// they turn on only where the GUEST_LOGINS setting is "on" (never set online yet; tests set it on a PC).
+// Every show page, save and download that a guest could ever reach goes through guestMay() on the server.
+
+import type { Bindings, Person } from './types';
+import { can } from './roles';
+
+/** What a guest can be let into. Everything not listed here is owners and crew only. */
+export type ShowNeed = 'promo-view' | 'promo-edit';
+
+export const guestLoginsOn = (env: Pick<Bindings, 'GUEST_LOGINS'>) => env.GUEST_LOGINS === 'on';
+
+type Access = { part: 'partner' | 'backer'; can_edit: number };
+
+/** May this person do `need` on this show? Owners and crew always may. */
+export async function guestMay(env: Bindings, person: Person, eventId: number, need: ShowNeed): Promise<boolean> {
+  if (can(person.role, 'tools')) return true;
+  if (!guestLoginsOn(env) || !Number.isSafeInteger(eventId)) return false;
+  // The role must match the list too: a backer row never opens partner pages, whatever the person's role.
+  if (person.role !== 'partner') return false;
+  const a = await env.DB.prepare('SELECT part, can_edit FROM show_access WHERE event_id = ? AND email = ?')
+    .bind(eventId, person.email)
+    .first<Access>();
+  if (!a || a.part !== 'partner') return false;
+  if (need === 'promo-view') return true;
+  return need === 'promo-edit' && a.can_edit === 1;
+}

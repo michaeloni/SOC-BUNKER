@@ -9,7 +9,7 @@ import { Shell } from '../../../components/Shell';
 import { Card, FlashBanner } from '../../../components/parts';
 import { ContactForm, contactsHelp } from '../../../components/contacts';
 import { frame } from '../../../lib/frame';
-import { cf, pageTitle, takeFlash } from '../../../lib/session';
+import { cf, pageTitle, requireCap, takeFlash } from '../../../lib/session';
 import { CHANNELS, CHANNEL_LABEL, KIND_LABEL, REL_INFO, dueText, getContact, lastTalked, loadContactPage, nameInitials } from '../../../lib/data/contacts';
 import { fmtDate } from '../../../lib/format';
 import { todayCentral } from '../../../lib/radar/flags';
@@ -23,6 +23,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
+  await requireCap('tools'); // the name is only for people who may see it
   const { env } = await cf();
   const x = /^[0-9]+$/.test(id) ? await getContact(env.DB, Number(id)) : null;
   return { title: await pageTitle(x ? x.name : 'Not here') };

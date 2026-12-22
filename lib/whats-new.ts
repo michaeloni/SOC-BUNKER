@@ -9,6 +9,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     date: '2026-12-22',
     items: [
       'Shows: owners can list the partners and backers on each show, at the bottom of the show’s page. It’s the first step toward their own logins; nobody on the list can sign in yet.',
+      'Behind the scenes: every page, save and download now checks that partners and backers only get into their own shows, with a test that tries every door. Nothing changes for owners and crew.',
     ],
   },
   {

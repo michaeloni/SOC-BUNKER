@@ -10,6 +10,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import type { Bindings, Person } from './types';
 import { signIn } from './auth';
 import { can, type Capability } from './roles';
+import { guestMay, type ShowNeed } from './showGate';
 import type { Undo } from './flash';
 
 export type Ctx = {
@@ -50,17 +51,21 @@ type Handler = (c: Ctx) => Response | Promise<Response>;
  * Wraps a save (or download) in the checks above. `ids` names route parts that must be digits
  * (the old Hono `:id{[0-9]+}`); anything else is "Not here".
  */
-export function act(cap: Capability, handler: Handler, ids: string[] = []) {
+export function act(cap: Capability, handler: Handler, ids: string[] = [], show?: ShowNeed) {
   return async (req: Request, { params }: Params): Promise<Response> => {
     if (!sameOriginOk(req)) return new Response('Forbidden', { status: 403 });
     const { env, ctx } = await getCloudflareContext({ async: true });
     const e = env as unknown as Bindings;
     const r = await signIn(req, e, (p) => ctx.waitUntil(p));
     if ('why' in r) return go(`/no-access?why=${r.why}`, 302);
-    if (!can(r.person.role, cap)) return go('/no-access?why=role', 302);
-
-    const p = await params;
+    const p = (await params) ?? {}; // routes with no [parts] get no params
     const param = (n: string) => String(Array.isArray(p[n]) ? (p[n] as string[]).join('/') : (p[n] ?? ''));
+    if (!can(r.person.role, cap)) {
+      // A partner may reach a few show routes (`show`), only for shows they're on. Everyone else: not allowed.
+      const id = param('id');
+      if (!show || cap !== 'tools' || !/^[0-9]+$/.test(id)) return go('/no-access?why=role', 302);
+      if (!(await guestMay(e, r.person, Number(id), show))) return go('/no-access?why=show', 302);
+    }
     for (const n of ids) if (!/^[0-9]+$/.test(param(n))) return go('/not-here', 303);
 
     const url = new URL(req.url);

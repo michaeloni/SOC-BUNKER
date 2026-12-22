@@ -9,6 +9,7 @@ import type { Bindings, Person } from './types';
 import { signIn } from './auth';
 import { can, type Capability } from './roles';
 import { parseFlash } from './flash';
+import { guestMay, type ShowNeed } from './showGate';
 import type { Flash } from './flash';
 
 /** Cloudflare's bindings (DB, settings) and the request's context. */
@@ -38,6 +39,14 @@ export const currentUser = cache(async (): Promise<Person> => {
 export async function requireCap(cap: Capability): Promise<Person> {
   const user = await currentUser();
   if (!can(user.role, cap)) redirect('/no-access?why=role');
+  return user;
+}
+
+/** The signed-in person, if they may do `need` on this show (owners and crew always may; see lib/showGate.ts). */
+export async function requireShow(eventId: number, need: ShowNeed): Promise<Person> {
+  const user = await currentUser();
+  const { env } = await cf();
+  if (!(await guestMay(env, user, eventId, need))) redirect('/no-access?why=show');
   return user;
 }
 

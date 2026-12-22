@@ -4,6 +4,8 @@ import type { Role } from './roles';
 // (run `npx wrangler types` after changing it).
 export type Bindings = Env & {
   DEV_USER_EMAIL?: string;
+  /** "on" lets partners into their own shows (lib/showGate.ts). Not set online until partner logins launch. */
+  GUEST_LOGINS?: string;
   BACKUPS?: R2Bucket;
 };
 

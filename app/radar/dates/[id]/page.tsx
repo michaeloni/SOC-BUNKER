@@ -20,6 +20,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // No notFound() here: the page itself sends people to "Not here".
   const { id } = await params;
+  await requireCap('tools'); // the name is only for people who may see it
   const { env } = await cf();
   const p = /^[0-9]+$/.test(id) ? await loadDatePage(env.DB, Number(id)) : null;
   return { title: await pageTitle(p ? `${p.d.artist}, ${p.d.city}` : 'Not here') };

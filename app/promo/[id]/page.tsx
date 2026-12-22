@@ -7,7 +7,7 @@ import { Shell } from '../../../components/Shell';
 import { FlashBanner } from '../../../components/parts';
 import { PromoTab } from '../../../components/promo';
 import { ShowTrail } from '../../../components/trail';
-import { cf, getMode, pageTitle, requireCap, takeFlash } from '../../../lib/session';
+import { cf, getMode, pageTitle, requireCap, requireShow, takeFlash } from '../../../lib/session';
 import { TABS, TAB_HELP, loadPromoPage, type Tab } from '../../../lib/data/promo';
 import { loadTrail } from '../../../lib/data/shows';
 import { fmtDate } from '../../../lib/format';
@@ -19,6 +19,9 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: st
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // No notFound() here: the page itself sends people to "Not here". And no row is created here.
   const { id } = await params;
+  // The name is only for people who may see this show.
+  if (/^[0-9]+$/.test(id)) await requireShow(Number(id), 'promo-view');
+  else await requireCap('tools');
   const { env } = await cf();
   const e = /^[0-9]+$/.test(id) ? await env.DB.prepare('SELECT name FROM events WHERE id = ?').bind(Number(id)).first<{ name: string }>() : null;
   return { title: await pageTitle(e ? e.name || 'Promo kit' : 'Not here') };
@@ -28,7 +31,7 @@ export default async function PromoPage({ params, searchParams }: Props) {
   const { id } = await params;
   if (!/^[0-9]+$/.test(id)) notFound();
   const q = await searchParams;
-  const [user, mode, { env }, flash] = await Promise.all([requireCap('tools'), getMode(), cf(), takeFlash()]);
+  const [user, mode, { env }, flash] = await Promise.all([requireShow(Number(id), 'promo-view'), getMode(), cf(), takeFlash()]);
   const d = await loadPromoPage(env.DB, Number(id));
   if (!d) notFound();
   const { e, draft } = d;

@@ -51,6 +51,7 @@ const help = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // No notFound() here: the page itself sends people to "Not here".
   const { id } = await params;
+  await requireCap('tools'); // the name is only for people who may see it
   const { env } = await cf();
   const d = /^[0-9]+$/.test(id) ? await env.DB.prepare('SELECT name FROM events WHERE id = ?').bind(Number(id)).first<{ name: string }>() : null;
   return { title: await pageTitle(d ? d.name || 'Untitled event' : 'Not here') };

@@ -66,6 +66,7 @@ Plain settings live in `wrangler.jsonc` under `vars`. Secrets live in Cloudflare
 | `APP_HOST` | `wrangler.jsonc` | The app's address, `bunker.sonsofcrisis.com` |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | `wrangler.jsonc` | Which Cloudflare Access app signs people in. Set: team `shrill-river-b7c0` and the BUNKER app's AUD tag (handbook section 3) |
 | `BOOTSTRAP_OWNERS` | Cloudflare secret, only for a first sign-in; `.dev.vars` locally | Emails that become owners on first sign-in, only while there are fewer owners than emails listed. A secret so no email is in the repo: set it, sign in, delete it. Used once on 2026-12-21; not set now |
+| `GUEST_LOGINS` | not set anywhere yet | `on` lets partners into the shows they're listed on (`lib/showGate.ts`). Off online until partner logins launch (step 5). Set it in `.dev.vars` only to run `node tests/show-locks.mjs --guests` |
 | `DEV_USER_EMAIL` | `.dev.vars` only | Local sign-in. Ignored anywhere but 127.0.0.1 and localhost |
 | `DB` | binding | The D1 database |
 | `BACKUPS` | binding, not on yet | R2 bucket for nightly backups |
@@ -198,6 +199,10 @@ Only `lib/session.ts`, `lib/actions.ts` and the data and auth modules touch Clou
 | Crew | Every tool. No Admin, no restoring backups, no changing shared numbers |
 | Partner, Street team, Backer | Roles exist; their screens come later |
 
+**Per-show lock (partners and backers).** Owners list who is on each show (`show_access`, the "Partners and backers" card on a show page). `lib/showGate.ts` `guestMay(env, person, eventId, need)` decides: owners and crew always pass; a partner passes only for a show they're listed on as a partner, only for `promo-view` (promo page, QR) or `promo-edit` (promo saves, and only with editing on), and only when `GUEST_LOGINS` is `on`. Backers pass nothing here; their own page comes in step 3. Pages use `requireShow(id, need)` (`lib/session.ts`); saves pass the need as `act`'s 4th argument. Page titles (`generateMetadata`) check too, so a show's name never leaks. Refusals go to `/no-access?why=show`.
+
+**The lock test.** `node tests/show-locks.mjs` (and `--guests` with `GUEST_LOGINS=on`) knocks on every page and route in `app/` as a partner, a backer and street team, with mismatched list rows, on a show they're on and one they're not, and expects "not allowed" everywhere except home, Help and a partner's own promo kit. It switches the local DEV_USER_EMAIL person's role and makes two throwaway shows, then puts everything back. Run it after any change to routes or roles; a new route is picked up automatically.
+
 ### Saving in place
 A save sends the form in the background, then updates only what changed (Idiomorph). A toast says what happened. If the page has unsaved changes and you try to leave, it asks first. With JavaScript off, forms still work with full page loads.
 
@@ -313,7 +318,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 
 ## 15. WHAT'S WAITING
 
-- Partner and backer logins (plan first, then build).
+- Partner and backer logins: steps 1 (who's on which show) and 2 (the locks and their test) built on branch `show-people`; next the backer view, the partner view, then one-step invites.
 - Nightly backups to R2, and preview addresses behind Access.
 - Optional: Google sign-in next to email codes.
 - Ticketmaster and SeatGeek keys, and Resend for the digest email.

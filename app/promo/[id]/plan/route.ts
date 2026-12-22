@@ -3,4 +3,4 @@ import { setPlan } from '../../../../lib/saves/promo';
 
 export const dynamic = 'force-dynamic';
 
-export const POST = act('tools', setPlan, ['id']);
+export const POST = act('tools', setPlan, ['id'], 'promo-edit');

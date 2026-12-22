@@ -16,6 +16,7 @@ const WHY: Record<string, { title: string; text: string }> = {
   },
   off: { title: 'Your access is turned off', text: 'Ask Michael or Josh if you think this is a mistake.' },
   role: { title: 'Not available to your role', text: 'This part of the app is for owners. Head back home.' },
+  show: { title: 'Not one of your shows', text: 'You can only open the shows you’ve been added to. Head back home.' },
 };
 
 export async function GET(req: Request) {
@@ -55,7 +56,7 @@ export async function GET(req: Request) {
     </html>
   );
   return new Response('<!DOCTYPE html>' + renderToStaticMarkup(page), {
-    status: q === 'role' ? 403 : 401,
+    status: q === 'role' || q === 'show' ? 403 : 401,
     headers: { 'content-type': 'text/html; charset=UTF-8' },
   });
 }
