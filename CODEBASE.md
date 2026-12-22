@@ -13,7 +13,8 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Area | Where | Notes |
 |---|---|---|
 | Frame | `layout.tsx` (the `<head>`: fonts, `app.css`, `early.js`, `app.js`; colour mode on `<html>`), `not-found.tsx` ("Not here") | The frame inside `<body>` is `components/Shell.tsx` |
-| Shows | `page.tsx` (home: the board, or the welcome for roles without tools), `shows/[id]/page.tsx` (one show), `shows/route.ts` (`/shows` → `/`) | Data from `lib/data/shows.ts`. Needs the `tools` capability |
+| Home | `page.tsx` (owners and crew: next show, this week, SOC Fund, show cards; partners and backers: their own list; others: the welcome) | Data from `lib/data/home.ts`; the step bar is `components/MiniSteps.tsx` |
+| Shows | `shows/page.tsx` (the board), `shows/[id]/page.tsx` (one show) | Data from `lib/data/shows.ts`. Needs the `tools` capability |
 | Contacts | `contacts/page.tsx` (Today), `people/`, `covers/`, `new/`, `[id]/` pages; `add/`, `starter/`, `export.csv/` route files | Data from `lib/data/contacts.ts`, markup shared in `components/contacts.tsx`. The route files hand saves to Hono |
 | Tour radar | `radar/page.tsx` (board), `radar/dates/[id]/page.tsx` (one date), `radar/digest/page.tsx`; `route.ts` files under `artists/`, `starter/`, `dates/`, `dates/[id]/{save,pass,cancel,reopen,pipeline,delete}/`, `sweep/` | Data from `lib/data/radar.ts`, shared bits in `components/radar.tsx`, the show trail in `components/trail.tsx`. The route files hand saves to Hono |
 | Promo kit | `promo/page.tsx` (event list), `promo/[id]/page.tsx` (one kit, 7 tabs by `?tab=`); route files `promo/[id]/{save,check,links,links/[lid]/remove}/route.ts` (POST) and `promo/[id]/qr/[tag]/route.ts` (GET) | Data from `lib/data/promo.ts`, tab markup in `components/promo.tsx`. The route files hand saves and QR codes to Hono |

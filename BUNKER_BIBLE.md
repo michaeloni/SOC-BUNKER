@@ -20,7 +20,7 @@ Replace the spreadsheets, notes apps and DMs with tools that know how a SOC show
 Michael and Josh (owners) and trusted crew today. Partners, street team and backers have roles ready but get no screens yet.
 
 ### What makes it different
-- **Show-first.** Everything hangs off a show (a Deal Desk event). The Shows board on the home page shows where each one stands.
+- **Show-first.** Everything hangs off a show (a Deal Desk event). The Shows board (`/shows`) shows where each one stands; the home page sums up the next show, this week and the SOC Fund.
 - **The money is exact.** The Deal Desk maths (`public/js/dealmath.js`) runs the same in the browser and on the server, and a locked or settled event freezes its numbers so later setting changes never rewrite history.
 - **Nothing is lost.** Every change is written to a change log that can't be edited or deleted.
 - **Private by default.** Two locks: Cloudflare Access, then the app's own People list.
@@ -126,7 +126,7 @@ Money is stored in dollars as numbers. Tickets, costs, backers and artists are J
 SOC-BUNKER/
 ├── app/                      Next.js pages (App Router)
 │   ├── layout.tsx            <head>, fonts, scripts, colour mode
-│   ├── page.tsx              "/" the Shows board
+│   ├── page.tsx              "/" home: next show, this week, SOC Fund, show cards (lib/data/home.ts)
 │   ├── shows/[id]/page.tsx   one show's page
 │   ├── contacts/             Contacts pages and saves (route files)
 │   ├── radar/                Tour radar: board, date page, digest, saves
@@ -223,7 +223,8 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 
 | Tool | Address | For | Where the code is |
 |---|---|---|---|
-| Shows | `/`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `app/page.tsx`, `app/shows/`, `lib/data/shows.ts`  |
+| Home | `/` | Next show, what's due this week (contact follow-ups, unticked promo steps on booked shows, late ones from the last 7 days), the SOC Fund balance and last two lines, and the shows as plain name cards (flyer pictures later) | `app/page.tsx`, `lib/data/home.ts` |
+| Shows | `/shows`, `/shows/:id` | The board of every show by stage; one page per show with its progress, tiles and next steps | `app/page.tsx`, `app/shows/`, `lib/data/shows.ts`  |
 | Deal Desk | `/deals`, `/deals/:id` | Offers with one or more artists, tickets, costs, backers, settlement, offer letter, statements, the pool, deal templates (New event picker, Save as template) | `app/deals/`, `components/deals/`, `lib/data/deals.ts`, templates in `lib/deals/templates.ts` `lib/saves/templates.ts`; saves in `lib/saves/deals.ts`, `lib/deals/store.ts` and the maths in `public/js/dealmath.js` |
 | Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `app/radar/`, `lib/data/radar.ts` `lib/saves/radar.ts`, flag rules in `lib/radar/flags.ts` |
 | Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist; Write a message from a template | `app/contacts/`, `lib/data/contacts.ts` `lib/saves/contacts.ts`, messages in `lib/data/messages.ts` `public/js/messages.js` |
@@ -310,6 +311,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 | 2026-12-20 | Security headers for Next.js pages live in `custom-worker.ts`, not `proxy.ts` | OpenNext's support for Node.js proxy is experimental; move it to `proxy.ts` on another host |
 | 2026-12-20 | Move tool by tool behind a bridge, not a rewrite (the bridge is now removed) | The app keeps working at every step; old code is reused; fewer mistakes |
 | 2026-12-20 | Shows board becomes the home page | The tools didn't show how they relate; a show ties them together |
+| 2026-12-22 | New home page; the board moves to `/shows` | Michael liked the home page design (canvas: claude.ai/artifact/RAEA3qCUGzcWjLtJN23F2k) |
 | 2026-12-20 | Offer letter and Statements are Deal Desk tabs | They broke the flow as separate pages |
 | 2026-12 | In-app toasts and confirm box instead of browser alerts | Browser alerts look broken and block the page |
 | 2026-12 | Locked and settled numbers are frozen copies | Later setting changes must never rewrite history |

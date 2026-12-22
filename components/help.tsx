@@ -33,7 +33,7 @@ export const HELP: HelpPage[] = [
         </p>
         <h2>The board</h2>
         <p>
-          <b>Shows</b> (the first page) has five columns. A show moves along by itself as you work:
+          <b>Shows</b> (in the menu, or “See the board” on the home page) has five columns. A show moves along by itself as you work:
         </p>
         <ul>
           <li><b>Spotted:</b> open radar dates worth an offer (Act now, Late, Coming up, SXSW, Texas run).</li>
@@ -84,8 +84,9 @@ export const HELP: HelpPage[] = [
         <h2>Finding your way around</h2>
         <p>
           The menu on the left (the ☰ button at the top on a phone) lists the tools you can use. For owners and crew, the
-          first page is <b>Shows</b>: every show on one board, and a page for each show that links its radar date, deal,
-          promo and people. See <a href="/help/shows">Shows</a>.
+          first page is <b>Home</b>: the next show, what’s due this week, the SOC Fund and your shows as cards. <b>Shows</b>
+          has every show on one board, and a page for each show that links its radar date, deal, promo and people. See{' '}
+          <a href="/help/shows">Shows</a>.
         </p>
         <p>
           Every screen has a <b>?</b> button at the top right. It explains what the screen is for and links to the full

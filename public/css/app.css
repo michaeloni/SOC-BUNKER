@@ -894,3 +894,46 @@ fieldset.guest-view{border:0;margin:0;padding:0;min-width:0}
 .guest-view a[href^="/deals"],.guest-view a[href^="/contacts"],.guest-view a[href^="/promo/plans"],.guest-view .chip-add{display:none!important}
 .guest-view[disabled] .plan-pick{display:none}
 .guest-view[disabled] .btn,.guest-view[disabled] .in{opacity:.55;cursor:not-allowed}
+/* Home page (owners and crew): next show, this week, SOC Fund, then the shows as cards */
+.home-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 16px;margin:-8px 0 22px}
+.home-top .lead{margin:0}
+.home-top .btn{min-height:44px}
+.home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.home-cards .card{display:flex;flex-direction:column;padding:20px;min-height:260px}
+.hc-label{margin:0;font-size:14px;font-weight:500;color:var(--muted);line-height:20px}
+.home-cards .big{font-size:56px;font-weight:300;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.home-fund .big{margin-top:14px}
+.hn-name{font-size:20px;font-weight:500;line-height:26px;margin-top:14px}
+.hn-meta{font-size:14px;line-height:20px;color:var(--muted);margin:4px 0 0}
+.hn-count{margin-top:auto;padding-top:22px;font-size:20px;font-weight:500;display:flex;align-items:baseline;gap:10px}
+.hn-count .big{font-size:80px;line-height:.9;letter-spacing:-.04em}
+.home-next .btn{margin-top:16px;align-self:flex-start;min-height:44px}
+.hw-body{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}
+.hw-day{display:flex;gap:10px;align-items:center;align-self:flex-start;font-size:14px;line-height:20px;font-weight:500}
+.hw-list{list-style:none;margin:-8px 0 0;padding:0;flex:1 1 200px;min-width:0}
+.hw-list li{display:flex;flex-direction:column;padding:10px 0 10px 16px;position:relative}
+.hw-list li::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--accent)}
+.hw-list li.contact::before{background:var(--amber)}
+.hw-list li.late::before{background:var(--red)}
+.hw-list a{color:var(--ink);font-weight:500;text-decoration:none;line-height:22px;overflow-wrap:anywhere}
+.hw-list a:hover{text-decoration:underline}
+.hw-list span{font-size:13.5px;line-height:20px;color:var(--muted)}
+.hw-list li.late span{color:var(--red)}
+.hw-more{margin:auto 0 0;padding-top:10px}
+.hf-list{list-style:none;margin:auto 0 0;padding:18px 0 0}
+.hf-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:20px}
+.hf-list b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hc-more{margin-top:10px;color:var(--accent-ink);font-weight:500;text-decoration:none}
+.home-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:36px 0 12px}
+.home-head h2{margin:0;font:800 26px/1.1 var(--tf);font-stretch:125%;letter-spacing:-.02em}
+.home-head a{font-size:15px;font-weight:500;color:var(--accent-ink);text-decoration:none;padding:10px 0}
+.home-shows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:24px 20px}
+.hs{display:flex;flex-direction:column;min-width:0}
+.hs-tile{position:relative;display:block;aspect-ratio:4/3;border-radius:var(--r);border:1px solid var(--line);background:var(--raised);padding:16px;color:var(--ink);text-decoration:none;overflow:hidden;transition:border-color .2s,transform .2s}
+.hs-tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.hs-tile h3{margin:0;font:800 23px/1.04 var(--tf);font-stretch:125%;letter-spacing:-.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hs-badge{position:absolute;right:10px;bottom:10px;font-size:13px;font-weight:500;line-height:18px;padding:4px 10px;border-radius:var(--rb);background:var(--card);border:1px solid var(--line2)}
+.hs-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hs-meta{font-size:14px;line-height:20px;color:var(--muted);margin-top:8px}
+.hs-next{font-size:14px;line-height:20px;margin-top:10px}
+@media (max-width:640px){.home-cards .card{min-height:0}.hn-count .big{font-size:64px}.hs-tile{aspect-ratio:auto;min-height:118px;padding-bottom:48px}}

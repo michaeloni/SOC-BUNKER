@@ -1,10 +1,14 @@
-// Home. Crew and owners get the Shows board: every show from Spotted to Settled.
-// Other roles keep the simple welcome. Data: lib/data/shows.ts.
+// Home. Crew and owners get the next show, what's due this week, the SOC Fund and their shows as cards.
+// The full board is app/shows/page.tsx. Partners and backers get their own list; others the simple welcome.
+// Data: lib/data/home.ts.
 
 import type { Metadata } from 'next';
 import { Shell } from '../components/Shell';
 import { cf, currentUser, getMode, pageTitle } from '../lib/session';
-import { STAGES, loadBoard, STAGE_INDEX, type Stage } from '../lib/data/shows';
+import { loadHome, dueWhen, greeting } from '../lib/data/home';
+import { MiniSteps } from '../components/MiniSteps';
+import { fmtDate } from '../lib/format';
+import * as M from '../public/js/dealmath.js';
 import { can, ROLE_INFO } from '../lib/roles';
 import { backedShows } from '../lib/data/backed';
 import { BackedRow } from '../components/backed/parts';
@@ -18,18 +22,7 @@ const firstName = (u: { name: string; email: string }) => (u.name || u.email).sp
 
 export async function generateMetadata(): Promise<Metadata> {
   const user = await currentUser();
-  return { title: await pageTitle(can(user.role, 'tools') ? 'Shows' : `Hey ${firstName(user)}`) };
-}
-
-/** The little five-segment bar on a board card. */
-function MiniSteps({ stage }: { stage: Stage }) {
-  return (
-    <span className="mini-steps" aria-label={`Step ${STAGE_INDEX[stage] + 1} of 5`}>
-      {STAGES.map((x) => (
-        <span key={x.key} className={STAGE_INDEX[x.key] <= STAGE_INDEX[stage] ? 'on' : undefined} />
-      ))}
-    </span>
-  );
+  return { title: await pageTitle(can(user.role, 'tools') ? 'Home' : `Hey ${firstName(user)}`) };
 }
 
 export default async function Home() {
@@ -105,66 +98,148 @@ export default async function Home() {
     );
   }
 
-  const { cols, cancelled, total } = await loadBoard(env.DB);
+  const h = await loadHome(env.DB);
+  const todayDue = h.due.filter((d) => d.date <= h.today).length;
+  const lead =
+    (todayDue > 0 ? `${todayDue === 1 ? 'One thing needs' : `${todayDue} things need`} doing today` : h.due.length > 0 ? 'Nothing due today' : 'Nothing due this week') +
+    (h.nextShow ? `, and ${h.nextShow.title} is ${h.nextDays === 0 ? 'tonight' : h.nextDays === 1 ? 'tomorrow' : `in ${h.nextDays} days`}.` : '.');
+  const [, mo, dd] = h.today.split('-');
+  const dayName = new Date(`${h.today}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+  const monName = new Date(`${h.today}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+  const SHOW_MAX = 8;
   return (
     <Shell
       {...frame}
-      title="Shows"
+      title={`${greeting()}, ${first.charAt(0).toUpperCase()}${first.slice(1)}`}
       help={{
-        title: 'Shows',
+        title: 'Home',
         guide: '/help/shows',
         body: (
           <>
-            <p>Every show, in five steps: Spotted, Offer, Booked, Promo and Settled. Each card says the one next thing to do.</p>
-            <p>Open a show to see its radar date, deal, promo and people together. The tools are still in the menu.</p>
+            <p>Your next show, what’s due this week, the SOC Fund and every show at a glance.</p>
+            <p>The full board, with every show from Spotted to Settled, is on the Shows page.</p>
           </>
         ),
       }}
     >
-      <p className="lead">
-        Hey {first}. Every show, from first spotted to settled. Open one to see its radar date, deal, promo and people together.
-      </p>
-      <div className="board" role="list">
-        {STAGES.map((x) => (
-          <section key={x.key} className="board-col" role="listitem" aria-label={x.label}>
-            <h2>
-              {x.label} <span>{cols[x.key].length}</span>
-            </h2>
-            {cols[x.key].length === 0 ? (
-              <p className="board-empty">{x.empty}</p>
-            ) : (
-              cols[x.key].slice(0, 12).map((s) => (
-                <a key={s.href} className="show-card" href={s.href}>
-                  <b>
-                    {s.title}
-                    {s.tag && <span className="pill p-out">{s.tag}</span>}
-                  </b>
-                  <span className="meta">{s.meta}</span>
-                  {s.stage !== 'spotted' && <MiniSteps stage={s.stage} />}
-                  {s.next && <span className="next">{s.next}</span>}
-                </a>
-              ))
-            )}
-            {x.key === 'spotted' && cols.spotted.length > 12 && (
-              <a className="board-more" href="/radar">
-                {cols.spotted.length - 12} more in Touring near us
-              </a>
-            )}
-          </section>
-        ))}
+      <div className="home-top">
+        <p className="lead">{lead}</p>
+        <a className="btn" href="/deals">
+          + New show
+        </a>
       </div>
-      <p className="small faint board-foot">
-        {total === 0 && (
-          <>
-            Nothing yet. Add artists in <a href="/radar">Touring near us</a>, or start an event in the <a href="/deals">Deal Desk</a>.{' '}
-          </>
-        )}
-        {cancelled > 0 && (
-          <>
-            {cancelled} cancelled {cancelled === 1 ? 'show is' : 'shows are'} left off; they’re in the <a href="/deals">Deal Desk</a>.{' '}
-          </>
-        )}
-      </p>
+      <div className="home-cards">
+        <section className="card home-next" aria-label="Next show">
+          <h2 className="hc-label">Next show</h2>
+          {h.nextShow ? (
+            <>
+              <div className="hn-name">{h.nextShow.title}</div>
+              <div className="hn-meta">
+                {fmtDate(h.nextShow.date)}
+                <br />
+                {h.nextShow.where}
+              </div>
+              <div className="hn-count">
+                <span className="big">{h.nextDays}</span> {h.nextDays === 1 ? 'day' : 'days'}
+              </div>
+              <a className="btn pri" href={`/shows/${h.nextShow.id}`}>
+                Open the show →
+              </a>
+            </>
+          ) : (
+            <p className="hn-meta">
+              No booked shows coming up. <a href="/shows">See the board</a>.
+            </p>
+          )}
+        </section>
+        <section className="card home-week" aria-label="This week">
+          <h2 className="hc-label">This week</h2>
+          <div className="hw-body">
+            <div className="hw-day">
+              <span className="big">{Number(dd)}</span>
+              <span>
+                {monName}
+                <br />
+                <span className="faint">{dayName}</span>
+              </span>
+            </div>
+            {h.due.length === 0 ? (
+              <p className="hn-meta">Nothing due. Follow-ups from Contacts and promo steps for booked shows show up here.</p>
+            ) : (
+              <ul className="hw-list">
+                {h.due.slice(0, 5).map((d) => (
+                  <li key={d.href + d.title} className={d.late ? 'late' : d.kind}>
+                    <a href={d.href}>{d.title}</a>
+                    <span>
+                      {d.where} · {dueWhen(d.date, h.today)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {h.due.length > 5 && <p className="small faint hw-more">and {h.due.length - 5} more this week</p>}
+        </section>
+        <section className="card home-fund" aria-label="SOC Fund">
+          <h2 className="hc-label">SOC Fund</h2>
+          <div className="big">{M.money(h.fund.balance)}</div>
+          <div className="hn-meta">
+            {h.fund.settled === 0 ? 'No settled shows yet' : `${h.fund.settled} settled ${h.fund.settled === 1 ? 'show' : 'shows'} so far`}
+          </div>
+          {h.fund.recent.length > 0 && (
+            <ul className="hf-list">
+              {h.fund.recent.map((r, i) => (
+                <li key={i}>
+                  <span>
+                    {r.event_name || r.label} <span className="faint">{fmtDate(r.at.slice(0, 10)).replace(/^\w+, /, '').replace(/, \d{4}$/, '')}</span>
+                  </span>
+                  <b>
+                    {r.amount >= 0 ? '+' : '−'}
+                    {M.money(Math.abs(r.amount))}
+                  </b>
+                </li>
+              ))}
+            </ul>
+          )}
+          <a className="small hc-more" href="/deals/pool">
+            The SOC Fund ledger →
+          </a>
+        </section>
+      </div>
+      <div className="home-head">
+        <h2>Your shows</h2>
+        <a href="/shows">See the board →</a>
+      </div>
+      {h.shows.length === 0 ? (
+        <p className="lead">
+          No shows yet. Add artists in <a href="/radar">Touring near us</a>, or start one in the <a href="/deals">Deal Desk</a>.
+        </p>
+      ) : (
+        <div className="home-shows">
+          {h.shows.slice(0, SHOW_MAX).map((s) => (
+            <article key={s.id} className="hs">
+              <a className="hs-tile" href={`/shows/${s.id}`}>
+                <h3>{s.title}</h3>
+                <span className="hs-badge">{s.badge}</span>
+              </a>
+              <div className="hs-pills">
+                <span className={`pill ${s.pill.cls}`}>{s.pill.label}</span>
+                {s.sample && <span className="pill p-out">Practice</span>}
+              </div>
+              <div className="hs-meta">
+                {s.date ? fmtDate(s.date).replace(/, \d{4}$/, '') : 'Date TBC'} · {s.where}
+              </div>
+              <MiniSteps stage={s.stage} />
+              {s.next && <div className="hs-next">{s.next}</div>}
+            </article>
+          ))}
+        </div>
+      )}
+      {h.shows.length > SHOW_MAX && (
+        <p className="small faint board-foot">
+          {h.shows.length - SHOW_MAX} more on the <a href="/shows">Shows board</a>.
+        </p>
+      )}
     </Shell>
   );
 }

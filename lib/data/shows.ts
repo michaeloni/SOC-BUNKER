@@ -48,10 +48,10 @@ export function stageOf(s: { status: Status; announced: number | null }): Stage 
   return 'offer';
 }
 
-type Agent = { id: number; name: string; org: string; unconfirmed: number } | undefined;
+export type Agent = { id: number; name: string; org: string; unconfirmed: number } | undefined;
 
 /** The one next thing to do for a show, in plain words. */
-function nextStep(s: ShowRow, agent: Agent, today: string): string {
+export function nextStep(s: ShowRow, agent: Agent, today: string): string {
   const past = !!s.date && s.date < today;
   switch (s.status) {
     case 'draft':
@@ -70,7 +70,7 @@ function nextStep(s: ShowRow, agent: Agent, today: string): string {
   }
 }
 
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
+export const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
 export const shortDate = (iso: string) => (iso ? fmtDate(iso).replace(/^\w+, /, '') : 'Date TBC');
 
 // ---------- The board ----------

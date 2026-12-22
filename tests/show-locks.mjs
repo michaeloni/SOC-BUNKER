@@ -50,7 +50,7 @@ function routes() {
   return list;
 }
 
-const OPEN = new Set(['/', '/help', '/help/[...slug]', '/no-access', '/healthz', '/shows', '/backed', '/partner']);
+const OPEN = new Set(['/', '/help', '/help/[...slug]', '/no-access', '/healthz', '/backed', '/partner']);
 const EVENT_ROUTES = /^\/(deals|promo|shows|backed|partner)\/\[id\]/;
 // A backer's own page. Their statement opens only once the show is settled (the test shows aren't), so it stays refused here.
 const BACKER_VIEW = new Set(['/backed/[id]']);
