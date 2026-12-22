@@ -4,13 +4,14 @@
 import { flash, type Ctx } from '../actions';
 import { logStatement } from '../db';
 import { backerLines } from '../data/showAccess';
+import { splitWords } from '../partnerSplit';
 
 const TOOL = 'shows';
 const who = (c: Ctx) => c.get('user').email;
 const back = (id: number) => `/shows/${id}#access`;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-type Row = { id: number; event_id: number; email: string; name: string; part: 'partner' | 'backer'; can_edit: number; backer_line: string };
+type Row = { id: number; event_id: number; email: string; name: string; part: 'partner' | 'backer'; can_edit: number; backer_line: string; split_kind: '' | 'pct' | 'flat'; split_value: number };
 const event = (db: D1Database, id: number) =>
   db.prepare('SELECT id, name, backers_json FROM events WHERE id = ?').bind(id).first<{ id: number; name: string; backers_json: string }>();
 const row = (db: D1Database, id: number, eventId: number) =>
@@ -95,6 +96,45 @@ export const setEdit = async (c: Ctx) => {
     ]);
   }
   flash(c, 'ok', on ? `${label(r)} can edit this show’s promo kit once partner logins are on.` : `${label(r)} can view only.`);
+  return c.redirect(back(ev.id), 303);
+};
+
+/** A partner's split: a % of the profit after backers, or a set payout (Michael, 2026-12-22). */
+export const setSplit = async (c: Ctx) => {
+  const db = c.env.DB;
+  const ev = await event(db, Number(c.req.param('id')));
+  if (!ev) return c.notFound();
+  const r = await row(db, Number(c.req.param('aid')), ev.id);
+  if (!r) return c.notFound();
+  if (r.part !== 'partner') {
+    flash(c, 'err', 'Only partners have a split. A backer’s terms are on the deal.');
+    return c.redirect(back(ev.id), 303);
+  }
+  const f = await c.req.formData();
+  const kind = String(f.get('split_kind') ?? '');
+  const value = Number(String(f.get('split_value') ?? '').replace(/[$,%\s]/g, '') || 0);
+  if (!['', 'pct', 'flat'].includes(kind) || !Number.isFinite(value) || value < 0 || (kind === 'pct' && value > 100) || (kind && value === 0)) {
+    flash(c, 'err', kind === 'pct' ? 'Give a % between 1 and 100.' : kind === 'flat' ? 'Give the payout in dollars, like 800.' : 'Pick a kind of split.');
+    return c.redirect(back(ev.id), 303);
+  }
+  const next = { split_kind: kind as Row['split_kind'], split_value: kind ? Math.round(value * 100) / 100 : 0 };
+  if (next.split_kind !== r.split_kind || next.split_value !== r.split_value) {
+    await db.batch([
+      db.prepare('UPDATE show_access SET split_kind = ?, split_value = ? WHERE id = ?').bind(next.split_kind, next.split_value, r.id),
+      logStatement(db, {
+        actor: who(c),
+        tool: TOOL,
+        entity: 'show-access',
+        entityId: r.id,
+        action: 'update',
+        summary: `Set ${label(r)}’s split on “${ev.name}”: ${splitWords(next)}`,
+        oldValue: splitWords(r),
+        newValue: splitWords(next),
+        eventId: String(ev.id),
+      }),
+    ]);
+  }
+  flash(c, 'ok', `${label(r)}’s split: ${splitWords(next)}.`);
   return c.redirect(back(ev.id), 303);
 };
 

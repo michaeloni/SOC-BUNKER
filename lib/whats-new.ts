@@ -10,6 +10,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     items: [
       'Shows: owners can list the partners and backers on each show, at the bottom of the show’s page. It’s the first step toward their own logins; nobody on the list can sign in yet.',
       'Backers (not switched on yet): a backer’s own view, with the shows they backed, their terms, what they’d get at a few ticket levels before the show, and the final payout and their own statement after it. New Help page: For backers.',
+      'Partners (not switched on yet): a partner’s own view of each shared show, with the offer, the settlement, their split and the promo kit (editable only when you switch it on). Set a partner’s split on the show page: a % of the profit or a set payout, out of what’s left after backers. New Help page: For partners.',
       'Behind the scenes: every page, save and download now checks that partners and backers only get into their own shows, with a test that tries every door. Nothing changes for owners and crew.',
     ],
   },

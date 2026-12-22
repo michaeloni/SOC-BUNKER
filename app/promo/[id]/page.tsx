@@ -11,6 +11,8 @@ import { cf, getMode, pageTitle, requireCap, requireShow, takeFlash } from '../.
 import { TABS, TAB_HELP, loadPromoPage, type Tab } from '../../../lib/data/promo';
 import { loadTrail } from '../../../lib/data/shows';
 import { fmtDate } from '../../../lib/format';
+import { can } from '../../../lib/roles';
+import { guestMay } from '../../../lib/showGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +38,10 @@ export default async function PromoPage({ params, searchParams }: Props) {
   if (!d) notFound();
   const { e, draft } = d;
   const tab = (TABS.find((t) => t.key === q.tab)?.key ?? 'show') as Tab;
-  const trail = await loadTrail(env.DB, e.id, 'promo');
+  // A partner (lib/showGate.ts) sees this show's kit; they can change it only with editing switched on for them.
+  const guest = !can(user.role, 'tools');
+  const canEdit = !guest || (await guestMay(env, user, e.id, 'promo-edit'));
+  const trail = guest ? null : await loadTrail(env.DB, e.id, 'promo');
 
   return (
     <Shell
@@ -49,6 +54,15 @@ export default async function PromoPage({ params, searchParams }: Props) {
       help={{ title: `Promo kit · ${TABS.find((t) => t.key === tab)!.label}`, guide: '/help/promo-kit/start', body: <p>{TAB_HELP[tab]}</p> }}
     >
       {trail && <ShowTrail t={trail} />}
+      {guest && (
+        <p className="crumbs trail-crumbs">
+          <a href="/">Your shows</a>
+          <span aria-hidden="true">›</span>
+          <a href={`/partner/${e.id}`}>{e.name || 'Show'}</a>
+          <span aria-hidden="true">›</span>
+          <span className="here">Promo kit{canEdit ? '' : ' · view only'}</span>
+        </p>
+      )}
       <FlashBanner flash={flash} />
       <div className="deal-meta btns">
         <span className={`pill ${draft ? 'p-hold' : 'p-ok'}`}>{draft ? 'Draft' : 'Announced'}</span>
@@ -61,7 +75,14 @@ export default async function PromoPage({ params, searchParams }: Props) {
           </a>
         ))}
       </nav>
-      <PromoTab tab={tab} d={d} />
+      {guest ? (
+        // Partners: links into owners' tools are hidden (the server refuses them anyway); view only disables every control.
+        <fieldset className="guest-view" disabled={!canEdit}>
+          <PromoTab tab={tab} d={d} />
+        </fieldset>
+      ) : (
+        <PromoTab tab={tab} d={d} />
+      )}
     </Shell>
   );
 }

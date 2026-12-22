@@ -50,11 +50,12 @@ function routes() {
   return list;
 }
 
-const OPEN = new Set(['/', '/help', '/help/[...slug]', '/no-access', '/healthz', '/shows', '/backed']);
-const EVENT_ROUTES = /^\/(deals|promo|shows|backed)\/\[id\]/;
+const OPEN = new Set(['/', '/help', '/help/[...slug]', '/no-access', '/healthz', '/shows', '/backed', '/partner']);
+const EVENT_ROUTES = /^\/(deals|promo|shows|backed|partner)\/\[id\]/;
 // A backer's own page. Their statement opens only once the show is settled (the test shows aren't), so it stays refused here.
 const BACKER_VIEW = new Set(['/backed/[id]']);
-const PARTNER_VIEW = new Set(['/promo/[id]', '/promo/[id]/qr/[tag]']);
+// A partner's own page (their statement needs a settled show, so it stays refused here) and the promo kit.
+const PARTNER_VIEW = new Set(['/partner/[id]', '/promo/[id]', '/promo/[id]/qr/[tag]']);
 const PARTNER_EDIT = new Set(['/promo/[id]/check', '/promo/[id]/links', '/promo/[id]/plan', '/promo/[id]/save', '/promo/[id]/links/[lid]/remove']);
 const FILL = { aid: '999999', lid: '999999', pid: '999999', tid: '999999', mid: '999999', key: 'nope', state: 'off', file: 'nope', tag: 'nope', doc: 'letter', '...slug': 'getting-started' };
 

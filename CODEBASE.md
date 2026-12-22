@@ -408,6 +408,8 @@ sign in yet.
 | `part` | TEXT | `partner` or `backer` |
 | `can_edit` | INTEGER | partners: 1 = may edit this show's promo kit |
 | `backer_line` | TEXT | backers: the name of their backer line on the deal |
+| `split_kind` | TEXT | partners: `''` (none), `pct` or `flat` (0015) |
+| `split_value` | REAL | partners: the % or the set payout in dollars |
 | `added_by`, `added_at` | TEXT |  |
 
 ### `settings` keys

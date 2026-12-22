@@ -880,3 +880,17 @@ dialog.confirm.out::backdrop{animation:fade-out .14s ease forwards}
   .bk-n{text-align:left}
   .bk-n small{display:inline;margin-left:6px}
 }
+.split-form{display:flex;gap:6px;align-items:center}
+.split-form .in.sm{min-height:32px;padding:4px 8px;font-size:13px;width:auto}
+.split-form input.in.sm{width:72px}
+.access-rows .row{flex-wrap:wrap}
+@media (max-width:600px){.access-rows .btns{width:100%}.split-form{flex-wrap:wrap}}
+.bk-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.bk-two .bk-card+.bk-card{margin-top:0}
+.bk-card tr.tot td{font-weight:600;border-top:1px solid var(--line2)}
+@media (max-width:700px){.bk-two{grid-template-columns:1fr}}
+/* A partner on the promo kit: no way into owners' tools; view only turns every control off */
+fieldset.guest-view{border:0;margin:0;padding:0;min-width:0}
+.guest-view a[href^="/deals"],.guest-view a[href^="/contacts"],.guest-view a[href^="/promo/plans"],.guest-view .chip-add{display:none!important}
+.guest-view[disabled] .plan-pick{display:none}
+.guest-view[disabled] .btn,.guest-view[disabled] .in{opacity:.55;cursor:not-allowed}

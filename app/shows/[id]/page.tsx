@@ -9,6 +9,7 @@ import { getShow, loadShowPage } from '../../../lib/data/shows';
 import { loadShowAccess } from '../../../lib/data/showAccess';
 import { can } from '../../../lib/roles';
 import { Card } from '../../../components/parts';
+import { splitWords } from '../../../lib/partnerSplit';
 
 export const dynamic = 'force-dynamic';
 
@@ -136,8 +137,9 @@ export default async function ShowPage({ params }: Props) {
       {access && (
         <Card title="Partners and backers" id="access" className="access-card">
           <p className="muted">
-            Who outside SOC is on this show. Partners will see this show and its promo kit; backers will see only their own
-            money. <b>Nobody here can sign in yet</b>: partner and backer logins turn on in a later update.
+            Who outside SOC is on this show. Partners will see this show’s offer, settlement, their split and promo kit;
+            backers will see only their own money. A partner’s split is a % of the profit or a set payout, out of what’s
+            left after backers are paid. <b>Nobody here can sign in yet</b>: partner and backer logins turn on in a later update.
           </p>
           {access.rows.length > 0 ? (
             <ul className="rows access-rows">
@@ -147,10 +149,23 @@ export default async function ShowPage({ params }: Props) {
                     <b>{r.name || r.email}</b> <span className={`pill ${r.part === 'partner' ? 'p-info' : 'p-ok'}`}>{r.part === 'partner' ? 'Partner' : 'Backer'}</span>
                     <small className="faint block">
                       {r.name ? `${r.email} · ` : ''}
-                      {r.part === 'backer' ? `Backer line: ${r.backer_line}` : r.can_edit ? 'Can edit the promo kit' : 'View only'}
+                      {r.part === 'backer' ? `Backer line: ${r.backer_line}` : `${r.can_edit ? 'Can edit the promo kit' : 'View only'} · Split: ${splitWords(r)}`}
                     </small>
                   </span>
                   <span className="btns">
+                    {r.part === 'partner' && (
+                      <form method="post" action={`/shows/${s.id}/access/${r.id}/split`} className="split-form">
+                        <select className="in sm" name="split_kind" defaultValue={r.split_kind} aria-label={`Split for ${r.name || r.email}`}>
+                          <option value="">No split</option>
+                          <option value="pct">% of profit</option>
+                          <option value="flat">Set payout $</option>
+                        </select>
+                        <input className="in sm num" name="split_value" inputMode="decimal" defaultValue={r.split_value || ''} placeholder="40" aria-label="Amount" />
+                        <button className="btn sm" type="submit">
+                          Save split
+                        </button>
+                      </form>
+                    )}
                     {r.part === 'partner' && (
                       <form method="post" action={`/shows/${s.id}/access/${r.id}/edit`}>
                         <input type="hidden" name="can_edit" value={r.can_edit ? '0' : '1'} />

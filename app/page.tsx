@@ -8,6 +8,8 @@ import { STAGES, loadBoard, STAGE_INDEX, type Stage } from '../lib/data/shows';
 import { can, ROLE_INFO } from '../lib/roles';
 import { backedShows } from '../lib/data/backed';
 import { BackedRow } from '../components/backed/parts';
+import { partnerShows } from '../lib/data/partner';
+import { PartnerRow } from '../components/partner/parts';
 import { Card } from '../components/parts';
 
 export const dynamic = 'force-dynamic';
@@ -38,6 +40,28 @@ export default async function Home() {
   if (!can(user.role, 'tools')) {
     // A backer sees the shows they put money into (none while guest logins are off).
     const backed = user.role === 'backer' ? await backedShows(env, user) : [];
+    const shared = user.role === 'partner' ? await partnerShows(env, user) : [];
+    if (shared.length > 0)
+      return (
+        <Shell
+          {...frame}
+          title={`Hey ${first}`}
+          help={{
+            title: 'Your shows',
+            guide: '/help/partners',
+            body: <p>Every show you’re doing with {env.ORG_NAME}. Open one for the offer, the settlement, your split and the promo kit.</p>,
+          }}
+        >
+          <p className="lead">The shows you’re doing with {env.ORG_NAME}.</p>
+          <Card>
+            <ul className="bk-list">
+              {shared.map((s) => (
+                <PartnerRow key={s.id} s={s} />
+              ))}
+            </ul>
+          </Card>
+        </Shell>
+      );
     if (backed.length > 0)
       return (
         <Shell

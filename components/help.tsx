@@ -155,6 +155,41 @@ export const HELP: HelpPage[] = [
     ),
   },
   {
+    slug: 'partners',
+    title: 'For partners',
+    section: 'Start here',
+    summary: 'What a partner sees: the shows you do together, the offer, the settlement, their split and the promo kit.',
+    body: () => (
+      <>
+        <p>
+          A partner is a crew or collective doing a show with SOC. When you sign in as a partner, your home page lists the
+          shows you’re on. Each one has three tabs.
+        </p>
+        <h2>The offer</h2>
+        <p>
+          The lineup and what each artist is paid, the ticket tiers, the cost budget, the break-even ticket, and your split
+          if the show sells out. Backers appear only as the total they put in.
+        </p>
+        <h2>The settlement</h2>
+        <p>
+          After the night: tickets sold, the money in and out, the profit and your split, plus <b>Download your
+          statement</b>.
+        </p>
+        <h2>Your split</h2>
+        <p>
+          Either a % of the profit or a set payout, set by Michael or Josh on the show. Both come out of what’s left after
+          backers are paid their money back and their agreed profit. A set payout gets only what’s left, so if a night makes
+          less, you get less.
+        </p>
+        <h2>Promo kit</h2>
+        <p>
+          The show’s promo kit. You can see all of it; you can change it only if editing is switched on for you on that show.
+          Owners do that on the show’s page, under <b>Partners and backers</b>.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: 'backers',
     title: 'For backers',
     section: 'Start here',

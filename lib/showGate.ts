@@ -8,8 +8,8 @@
 import type { Bindings, Person } from './types';
 import { can } from './roles';
 
-/** What a guest can be let into. Everything not listed here is owners and crew only. */
-export type ShowNeed = 'promo-view' | 'promo-edit';
+/** What a guest can be let into: their show page (app/partner), the promo kit, promo saves. Everything else is owners and crew only. */
+export type ShowNeed = 'show-view' | 'promo-view' | 'promo-edit';
 
 export const guestLoginsOn = (env: Pick<Bindings, 'GUEST_LOGINS'>) => env.GUEST_LOGINS === 'on';
 
@@ -25,7 +25,7 @@ export async function guestMay(env: Bindings, person: Person, eventId: number, n
     .bind(eventId, person.email)
     .first<Access>();
   if (!a || a.part !== 'partner') return false;
-  if (need === 'promo-view') return true;
+  if (need === 'promo-view' || need === 'show-view') return true;
   return need === 'promo-edit' && a.can_edit === 1;
 }
 

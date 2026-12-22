@@ -11,6 +11,8 @@ export type ShowAccess = {
   part: 'partner' | 'backer';
   can_edit: number;
   backer_line: string;
+  split_kind: '' | 'pct' | 'flat';
+  split_value: number;
   added_by: string;
   added_at: string;
 };
