@@ -33,12 +33,12 @@ const PILL: Record<string, { label: string; cls: string }> = {
   settled: { label: 'Settled', cls: 'p-out' },
 };
 
-/** "Tonight", "Tomorrow", "25 days"; "Done" once settled. */
+/** The countdown on a card: "Tonight", "Tomorrow", "25 days", "To settle" for a booked show that's been. Nothing when
+ * there's no date (the line under the card says Date TBC) or for an unbooked show already past. Never repeats the status. */
 function badgeFor(s: ShowRow, today: string): string {
-  if (s.status === 'settled') return 'Done';
-  if (!s.date) return 'Date TBC';
+  if (s.status === 'settled' || !s.date) return '';
   const n = daysBetween(today, s.date);
-  if (n < 0) return 'To settle';
+  if (n < 0) return s.status === 'locked' ? 'To settle' : '';
   return n === 0 ? 'Tonight' : n === 1 ? 'Tomorrow' : `${n} days`;
 }
 
@@ -87,9 +87,12 @@ export async function loadHome(db: D1Database) {
   }
   const all = [...live, ...done.reverse()];
 
-  // The next booked show still to come.
+  // The next booked show still to come; with none, the closest show still being offered (dated first, then undated).
   const nextRow = shows.results.find((s) => s.status === 'locked' && s.date && s.date >= today);
-  const nextShow = nextRow ? all.find((h) => h.id === nextRow.id) ?? null : null;
+  const openRows = shows.results.filter((s) => (s.status === 'draft' || s.status === 'sent') && (!s.date || s.date >= today));
+  const openRow = nextRow ? undefined : openRows.find((s) => s.date) ?? openRows[0];
+  const featured = nextRow ?? openRow;
+  const nextShow = featured ? all.find((h) => h.id === featured.id) ?? null : null;
 
   // Due this week: contact follow-ups, and promo steps on booked shows not yet ticked (late ones from the last week too).
   const due: DueItem[] = contacts.results.map((c) => ({
@@ -123,7 +126,8 @@ export async function loadHome(db: D1Database) {
     today,
     shows: all,
     nextShow,
-    nextDays: nextRow ? daysBetween(today, nextRow.date) : 0,
+    nextBooked: !!nextRow,
+    nextDays: featured?.date ? daysBetween(today, featured.date) : null,
     due,
     fund: { balance, recent: fund.results, settled: settledCount?.n ?? 0 },
   };

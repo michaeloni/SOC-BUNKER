@@ -102,7 +102,9 @@ export default async function Home() {
   const todayDue = h.due.filter((d) => d.date <= h.today).length;
   const lead =
     (todayDue > 0 ? `${todayDue === 1 ? 'One thing needs' : `${todayDue} things need`} doing today` : h.due.length > 0 ? 'Nothing due today' : 'Nothing due this week') +
-    (h.nextShow ? `, and ${h.nextShow.title} is ${h.nextDays === 0 ? 'tonight' : h.nextDays === 1 ? 'tomorrow' : `in ${h.nextDays} days`}.` : '.');
+    (h.nextShow && h.nextBooked && h.nextDays !== null
+      ? `, and ${h.nextShow.title} is ${h.nextDays === 0 ? 'tonight' : h.nextDays === 1 ? 'tomorrow' : `in ${h.nextDays} days`}.`
+      : '.');
   const [, mo, dd] = h.today.split('-');
   const dayName = new Date(`${h.today}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
   const monName = new Date(`${h.today}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
@@ -111,6 +113,11 @@ export default async function Home() {
     <Shell
       {...frame}
       title={`${greeting()}, ${first.charAt(0).toUpperCase()}${first.slice(1)}`}
+      action={
+        <a className="btn pri act-new" href="/deals" aria-label="New show">
+          + <span>New show</span>
+        </a>
+      }
       help={{
         title: 'Home',
         guide: '/help/shows',
@@ -122,35 +129,38 @@ export default async function Home() {
         ),
       }}
     >
-      <div className="home-top">
-        <p className="lead">{lead}</p>
-        <a className="btn" href="/deals">
-          + New show
-        </a>
-      </div>
+      <p className="lead home-lead">{lead}</p>
       <div className="home-cards">
         <section className={`card home-next${h.nextShow?.img ? ' has-img' : ''}`} aria-label="Next show">
           {h.nextShow?.img && <img className="hn-art" src={h.nextShow.img} alt="" />}
-          <h2 className="hc-label">Next show</h2>
+          <h2 className="hc-label">{h.nextShow && !h.nextBooked ? 'Next show · not booked yet' : 'Next show'}</h2>
           {h.nextShow ? (
             <>
               <div className="hn-name">{h.nextShow.title}</div>
               <div className="hn-meta">
-                {fmtDate(h.nextShow.date)}
-                <br />
-                {h.nextShow.where}
+                {h.nextShow.date ? fmtDate(h.nextShow.date) : 'Date TBC'} · {h.nextShow.where}
               </div>
-              <div className="hn-count">
-                <span className="big">{h.nextDays}</span> {h.nextDays === 1 ? 'day' : 'days'}
+              {!h.nextBooked && <div className="hn-next">{h.nextShow.next}</div>}
+              <div className="hn-foot">
+                {h.nextDays !== null && (
+                  <div className="hn-count">
+                    <span className="big">{h.nextDays}</span> {h.nextDays === 1 ? 'day' : 'days'}
+                  </div>
+                )}
+                <a className="btn pri" href={`/shows/${h.nextShow.id}`}>
+                  Open the show →
+                </a>
               </div>
-              <a className="btn pri" href={`/shows/${h.nextShow.id}`}>
-                Open the show →
-              </a>
             </>
           ) : (
-            <p className="hn-meta">
-              No booked shows coming up. <a href="/shows">See the board</a>.
-            </p>
+            <>
+              <p className="hn-meta">No shows coming up yet.</p>
+              <div className="hn-foot">
+                <a className="btn pri" href="/deals">
+                  Start a show →
+                </a>
+              </div>
+            </>
           )}
         </section>
         <section className="card home-week" aria-label="This week">
@@ -221,7 +231,7 @@ export default async function Home() {
             <article key={s.id} className="hs">
               <a className={`hs-tile${s.img ? ' has-img' : ''}`} href={`/shows/${s.id}`}>
                 {s.img ? <img src={s.img} alt={`Flyer for ${s.title}`} loading="lazy" /> : <h3>{s.title}</h3>}
-                <span className="hs-badge">{s.badge}</span>
+                {s.badge && <span className="hs-badge">{s.badge}</span>}
               </a>
               <div className="hs-pills">
                 <span className={`pill ${s.pill.cls}`}>{s.pill.label}</span>

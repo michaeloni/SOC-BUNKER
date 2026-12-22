@@ -89,6 +89,8 @@ export type ShellProps = {
   nav?: NavKey;
   /** What the ? panel says on this screen. */
   help?: { title: string; body: ReactNode; guide?: string };
+  /** The page's main action, beside the ? button (e.g. + New show on the home page). */
+  action?: ReactNode;
   children: ReactNode;
 };
 
@@ -141,6 +143,7 @@ export function Shell(p: ShellProps) {
           <header className="page-top">
             <h1 className="serif">{p.title}</h1>
             <div className="page-tools">
+              {p.action}
               {p.help && (
                 <button type="button" className="ibtn" aria-label="Help for this screen" data-tip="How this screen works" data-help-open>
                   <Icon name="help" />
