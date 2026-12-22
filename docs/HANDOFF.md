@@ -3,7 +3,7 @@
 Read this first if you are a new Claude session (or a new account) picking up BUNKER.
 Keep it current: update it in the same commit as every finished step.
 
-Last updated: 2026-12-21 (Help)
+Last updated: 2026-12-22 (docs catch-up)
 
 ## Who this is for
 
@@ -11,6 +11,12 @@ The owner is **Michael** (GitHub `michaeloni`). Repo: `github.com/michaeloni/SOC
 Use his git identity for commits: `git -c user.name=michaeloni commit ...`.
 
 ## Where things stand
+
+**Live at https://bunker.sonsofcrisis.com since 2026-12-21 (v0.9.1).** Workers Builds deploys every push to `main`,
+so work goes on a branch and is merged only on Michael's yes; Michael pushes. Online D1 has migrations 0001 to 0013.
+Access: team `shrill-river-b7c0`, email codes, only Michael's email in the policy so far (Josh is next: the policy plus
+Admin › People). `BOOTSTRAP_OWNERS` is not set (it's a secret, used once). The sign-in page logo comes from
+sonsofcrisis.com/soc-logo-dark.png. Next build: partner and backer logins, plan first (BUNKER_BIBLE.md section 15).
 
 BUNKER now runs entirely on Next.js (OpenNext on Cloudflare, same D1 database, same
 Cloudflare Access sign-in). **Hono is gone** (cutover done 2026-12-21): no `src/`, no bridge, no
