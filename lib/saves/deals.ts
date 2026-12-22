@@ -280,6 +280,7 @@ export const remove = async (c: Ctx) => {
     c.env.DB.prepare('DELETE FROM promo_checks WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('DELETE FROM promo_links WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('DELETE FROM promo WHERE event_id = ?').bind(prev.id),
+    c.env.DB.prepare('DELETE FROM show_access WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('UPDATE pool_ledger SET event_id = NULL WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('DELETE FROM events WHERE id = ?').bind(prev.id),
     logStatement(c.env.DB, {

@@ -112,6 +112,7 @@ The database's shape is the numbered SQL files in `migrations/`, applied in orde
 | `promo_checks` | A ticked item on the promo timeline or flyer checklist | `event_id` |
 | `promo_plans` | A promo timeline: its steps (key, title, days, before/day/after, text). One is the default | `promo.plan_id` picks one per show |
 | `deal_templates` | A saved starting point for New event: tiers, costs, fees, venue, artist deal kind; never names, fees, dates or backers | |
+| `show_access` | A partner or backer on a show (email, part, partner edit switch, backer line). Nobody here can sign in yet | `event_id` |
 | `message_templates` | Wording for Write a message on a contact (subject and body with `{placeholders}`), edited in Admin › Messages | |
 
 Money is stored in dollars as numbers. Tickets, costs, backers and artists are JSON lists inside `events` (`tiers_json`, `costs_json`, `backers_json`, `artists_json`; the first headliner also fills the older single-artist columns). Dates are `YYYY-MM-DD` text; times are UTC ISO text.

@@ -393,6 +393,23 @@ From `migrations/0012_message_templates.sql`. Seeded with "Agent: first offer", 
 | `sort` | INTEGER | order in the picker |
 | `updated_by`, `updated_at` | TEXT |  |
 
+### `show_access`
+
+From `migrations/0014_show_access.sql`. Step 1 of partner and backer logins: who outside SOC is on which show. Managed by
+owners on the show page (`app/shows/[id]`, saves in `lib/saves/showAccess.ts`, routes `act('admin')`). Nobody listed can
+sign in yet.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | primary key |
+| `event_id` | INTEGER | the show; rows go when a draft is deleted |
+| `email` | TEXT | any case; unique per show |
+| `name` | TEXT | person or crew name |
+| `part` | TEXT | `partner` or `backer` |
+| `can_edit` | INTEGER | partners: 1 = may edit this show's promo kit |
+| `backer_line` | TEXT | backers: the name of their backer line on the deal |
+| `added_by`, `added_at` | TEXT |  |
+
 ### `settings` keys
 
 Groups and keys (values are edited in Admin → Settings; `sensitive` ones ask to confirm):

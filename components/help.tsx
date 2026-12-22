@@ -56,6 +56,16 @@ export const HELP: HelpPage[] = [
           jump to the same show in another tool.
         </p>
         <p>A radar date joins a show when you press Send to Deal Desk. The promo kit joins it the first time you open it.</p>
+        <h2>Partners and backers on a show</h2>
+        <p>
+          Owners see a <b>Partners and backers</b> card at the bottom of a show’s page. Add someone’s email and say whether
+          they’re a partner or a backer. A backer is matched to their line on the deal, so add them on the deal’s SOC Fund
+          and backers tab first. A partner is view only until you press <b>Let them edit promo</b>.
+        </p>
+        <p>
+          Nobody on this list can sign in yet. Partner and backer logins turn on in a later update, once every page checks
+          that people only see their own shows.
+        </p>
       </>
     ),
   },

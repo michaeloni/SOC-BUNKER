@@ -6,6 +6,9 @@ import { notFound } from 'next/navigation';
 import { Shell } from '../../../components/Shell';
 import { cf, getMode, pageTitle, requireCap } from '../../../lib/session';
 import { getShow, loadShowPage } from '../../../lib/data/shows';
+import { loadShowAccess } from '../../../lib/data/showAccess';
+import { can } from '../../../lib/roles';
+import { Card } from '../../../components/parts';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ShowPage({ params }: Props) {
   const [s, user, mode, { env }] = await Promise.all([load(params), requireCap('tools'), getMode(), cf()]);
+  const owner = can(user.role, 'admin');
+  const access = owner ? await loadShowAccess(env.DB, s.id) : null;
   return (
     <Shell
       title={s.title}
@@ -125,6 +130,80 @@ export default async function ShowPage({ params }: Props) {
             ))}
           </ul>
         </section>
+      )}
+
+      {access && (
+        <Card title="Partners and backers" id="access" className="access-card">
+          <p className="muted">
+            Who outside SOC is on this show. Partners will see this show and its promo kit; backers will see only their own
+            money. <b>Nobody here can sign in yet</b>: partner and backer logins turn on in a later update.
+          </p>
+          {access.rows.length > 0 ? (
+            <ul className="rows access-rows">
+              {access.rows.map((r) => (
+                <li key={r.id} className="row">
+                  <span>
+                    <b>{r.name || r.email}</b> <span className={`pill ${r.part === 'partner' ? 'p-info' : 'p-ok'}`}>{r.part === 'partner' ? 'Partner' : 'Backer'}</span>
+                    <small className="faint block">
+                      {r.name ? `${r.email} · ` : ''}
+                      {r.part === 'backer' ? `Backer line: ${r.backer_line}` : r.can_edit ? 'Can edit the promo kit' : 'View only'}
+                    </small>
+                  </span>
+                  <span className="btns">
+                    {r.part === 'partner' && (
+                      <form method="post" action={`/shows/${s.id}/access/${r.id}/edit`}>
+                        <input type="hidden" name="can_edit" value={r.can_edit ? '0' : '1'} />
+                        <button className="btn sm" type="submit">
+                          {r.can_edit ? 'Make view only' : 'Let them edit promo'}
+                        </button>
+                      </form>
+                    )}
+                    <form method="post" action={`/shows/${s.id}/access/${r.id}/remove`}>
+                      <button className="btn sm" type="submit" data-confirm={`Take ${r.name || r.email} off this show?`} data-confirm-ok="Remove">
+                        Remove
+                      </button>
+                    </form>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="faint mt">No one yet.</p>
+          )}
+          <form method="post" action={`/shows/${s.id}/access/add`} className="form mt">
+            <label className="f">
+              Email
+              <input className="in" type="email" name="email" required autoComplete="off" placeholder="name@example.com" />
+            </label>
+            <label className="f">
+              Name
+              <input className="in" name="name" autoComplete="off" placeholder="Person or crew" />
+            </label>
+            <label className="f">
+              They are
+              <select className="in" name="part" defaultValue="partner">
+                <option value="partner">Partner</option>
+                <option value="backer">Backer</option>
+              </select>
+            </label>
+            <label className="f">
+              Backer line (backers only)
+              <select className="in" name="backer_line" defaultValue="">
+                <option value="">{access.backerLines.length ? 'Pick their line' : 'No backers on the deal yet'}</option>
+                {access.backerLines.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="form-end">
+              <button className="btn pri" type="submit">
+                Add to this show
+              </button>
+            </div>
+          </form>
+        </Card>
       )}
     </Shell>
   );

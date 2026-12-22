@@ -1,9 +1,16 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.9.1';
+export const APP_VERSION = '0.10.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.10.0',
+    date: '2026-12-22',
+    items: [
+      'Shows: owners can list the partners and backers on each show, at the bottom of the show’s page. It’s the first step toward their own logins; nobody on the list can sign in yet.',
+    ],
+  },
   {
     version: '0.9.1',
     date: '2026-12-21',
