@@ -14,7 +14,7 @@ Use his git identity for commits: `git -c user.name=michaeloni commit ...`.
 
 **Live at https://bunker.sonsofcrisis.com since 2026-12-21 (v0.9.1).** Workers Builds deploys every push to `main`,
 so work goes on a branch and is merged only on Michael's yes; Michael pushes. Online D1 has migrations 0001 to 0013.
-Access: team `shrill-river-b7c0`, email codes, only Michael's email in the policy so far (Josh is next: the policy plus
+Access: team `shrill-river-b7c0`, email codes. Two owners: Michael and Josh (each added in both the Access policy and
 Admin › People). `BOOTSTRAP_OWNERS` is not set (it's a secret, used once). The sign-in page logo comes from
 sonsofcrisis.com/soc-logo-dark.png. Next build: partner and backer logins, plan first (BUNKER_BIBLE.md section 15).
 

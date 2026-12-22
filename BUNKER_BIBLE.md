@@ -293,7 +293,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-22 | Partner and backer logins: partners view the shows they share, with editing turned on per show; backers see only their own money, terms and payout | Michael's call; plan before any build |
-| 2026-12-21 | Live at bunker.sonsofcrisis.com: Workers Builds from `main`, Access with email codes, only Michael's email in the policy to start | Pushing `main` now puts changes live, so work happens on branches |
+| 2026-12-21 | Live at bunker.sonsofcrisis.com: Workers Builds from `main`, Access with email codes; owners Michael and Josh | Pushing `main` now puts changes live, so work happens on branches |
 | 2026-12-21 | First owners come from a Cloudflare secret, deleted after use | Keeps emails out of the repo |
 | 2026-12-21 | Sign-in page logo is hosted on the public site (sonsofcrisis.com/soc-logo-dark.png) | No exception needed in BUNKER's login wall |
 | 2026-12-21 | Deal templates, message templates and promo plans are rows owners can edit, not code | Change the wording and steps without a developer |
@@ -313,7 +313,6 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 ## 15. WHAT'S WAITING
 
 - Partner and backer logins (plan first, then build).
-- Add Josh: the Access policy and Admin › People.
 - Nightly backups to R2, and preview addresses behind Access.
 - Optional: Google sign-in next to email codes.
 - Ticketmaster and SeatGeek keys, and Resend for the digest email.
