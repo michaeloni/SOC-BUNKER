@@ -199,7 +199,7 @@ Only `lib/session.ts`, `lib/actions.ts` and the data and auth modules touch Clou
 | Crew | Every tool. No Admin, no restoring backups, no changing shared numbers |
 | Partner, Street team, Backer | Roles exist; their screens come later |
 
-**Per-show lock (partners and backers).** Owners list who is on each show (`show_access`, the "Partners and backers" card on a show page). `lib/showGate.ts` `guestMay(env, person, eventId, need)` decides: owners and crew always pass; a partner passes only for a show they're listed on as a partner, only for `promo-view` (promo page, QR) or `promo-edit` (promo saves, and only with editing on), and only when `GUEST_LOGINS` is `on`. Backers pass nothing here; their own page comes in step 3. Pages use `requireShow(id, need)` (`lib/session.ts`); saves pass the need as `act`'s 4th argument. Page titles (`generateMetadata`) check too, so a show's name never leaks. Refusals go to `/no-access?why=show`.
+**Per-show lock (partners and backers).** Owners list who is on each show (`show_access`, the "Partners and backers" card on a show page). `lib/showGate.ts` `guestMay(env, person, eventId, need)` decides: owners and crew always pass; a partner passes only for a show they're listed on as a partner, only for `promo-view` (promo page, QR) or `promo-edit` (promo saves, and only with editing on), and only when `GUEST_LOGINS` is `on`. Backers pass nothing here. Their own pages are `app/backed/[id]` and `app/backed/[id]/statement` (settled shows only), plus their list on the home page; those use `backerLine()` (role backer, listed as a backer, guest logins on) and `lib/data/backed.ts`, which builds everything from their own backer line, matched by name. Other backers, the SOC Fund, fees and costs never leave the server, and the show's profit appears only when their payout is a share of it (`pct` or `pro`). If their line was renamed on the deal they see "Being updated", never someone else's numbers. Pages use `requireShow(id, need)` (`lib/session.ts`); saves pass the need as `act`'s 4th argument. Page titles (`generateMetadata`) check too, so a show's name never leaks. Refusals go to `/no-access?why=show`.
 
 **The lock test.** `node tests/show-locks.mjs` (and `--guests` with `GUEST_LOGINS=on`) knocks on every page and route in `app/` as a partner, a backer and street team, with mismatched list rows, on a show they're on and one they're not, and expects "not allowed" everywhere except home, Help and a partner's own promo kit. It switches the local DEV_USER_EMAIL person's role and makes two throwaway shows, then puts everything back. Run it after any change to routes or roles; a new route is picked up automatically.
 
@@ -318,7 +318,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 
 ## 15. WHAT'S WAITING
 
-- Partner and backer logins: steps 1 (who's on which show) and 2 (the locks and their test) built on branch `show-people`; next the backer view, the partner view, then one-step invites.
+- Partner and backer logins: steps 1 (who's on which show), 2 (the locks and their test) and 3 (the backer view) built on branch `show-people`; next the partner view, then one-step invites.
 - Nightly backups to R2, and preview addresses behind Access.
 - Optional: Google sign-in next to email codes.
 - Ticketmaster and SeatGeek keys, and Resend for the digest email.

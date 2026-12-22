@@ -2,7 +2,8 @@
 // Owners and crew see every show. A partner or backer gets into a show's pages only if they're on its
 // "Partners and backers" list (show_access) AND guest logins are on. Guest logins are off until step 5:
 // they turn on only where the GUEST_LOGINS setting is "on" (never set online yet; tests set it on a PC).
-// Every show page, save and download that a guest could ever reach goes through guestMay() on the server.
+// Every show page, save and download that a guest could ever reach goes through guestMay() or, for a backer's
+// own pages (app/backed), backerLine() on the server.
 
 import type { Bindings, Person } from './types';
 import { can } from './roles';
@@ -26,4 +27,16 @@ export async function guestMay(env: Bindings, person: Person, eventId: number, n
   if (!a || a.part !== 'partner') return false;
   if (need === 'promo-view') return true;
   return need === 'promo-edit' && a.can_edit === 1;
+}
+
+/**
+ * A backer's own line on a show, or null. Only for someone whose role is backer, listed on that show as a backer,
+ * with guest logins on. Owners and crew use the Deal Desk instead, so they get null here too.
+ */
+export async function backerLine(env: Bindings, person: Person, eventId: number): Promise<string | null> {
+  if (person.role !== 'backer' || !guestLoginsOn(env) || !Number.isSafeInteger(eventId)) return null;
+  const a = await env.DB.prepare("SELECT backer_line FROM show_access WHERE event_id = ? AND email = ? AND part = 'backer'")
+    .bind(eventId, person.email)
+    .first<{ backer_line: string }>();
+  return a ? a.backer_line : null;
 }

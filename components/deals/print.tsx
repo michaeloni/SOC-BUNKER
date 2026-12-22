@@ -390,60 +390,74 @@ export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
         );
       })}
 
-      {d.backers.map((b, i) => {
-        const p = s.payouts[i] ?? { back: 0, gain: 0, total: 0 };
-        return (
-          <article key={i} className="paper">
-            <Head org={org} kicker="Backer statement" title={b.name} sub={`${d.name}${sub ? ` · ${sub}` : ''}`} />
-            {!final && <p className="paper-flag">Not final: the settlement isn’t locked yet</p>}
-            <section>
-              <h2>The deal</h2>
-              <p>{M.dealSentence(b, !!d.pool_shares)}</p>
-              {b.note && <p className="faint">{b.note}</p>}
-            </section>
-            <section>
-              <h2>How the night went</h2>
-              <table className="paper-table">
-                <tbody>
-                  <tr>
-                    <td>Tickets sold</td>
-                    <td className="r num">{s.qty}</td>
-                  </tr>
-                  <tr>
-                    <td>Profit after the artist and every cost</td>
-                    <td className="r num">{M.money2(s.profit)}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
-            <section>
-              <h2>What {b.pool ? 'the SOC Fund gets' : 'you get'}</h2>
-              <table className="paper-table">
-                <tbody>
-                  <tr>
-                    <td>Put in</td>
-                    <td className="r num">{M.money2(b.amount)}</td>
-                  </tr>
-                  <tr>
-                    <td>Money back</td>
-                    <td className="r num">{M.money2(p.back)}</td>
-                  </tr>
-                  <tr>
-                    <td>Profit</td>
-                    <td className="r num">{M.money2(p.gain)}</td>
-                  </tr>
-                </tbody>
-                <tfoot>
-                  <tr className="strong">
-                    <td>Total paid {b.pool ? 'back to the SOC Fund' : 'to you'}</td>
-                    <td className="r num">{M.money2(p.total)}</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </section>
-          </article>
-        );
-      })}
+      {d.backers.map((_, i) => (
+        <BackerStatement key={i} d={d} org={org} i={i} />
+      ))}
     </div>
+  );
+}
+
+/**
+ * One backer's statement page. Also what a backer downloads for themselves (app/backed): it shows only them, and
+ * there (`own`) the show's profit only when their payout is a share of it.
+ */
+export function BackerStatement({ d, org, i, own = false }: { d: Deal; org: string; i: number; own?: boolean }) {
+  const s = M.settle(d);
+  const b = d.backers[i];
+  const p = s.payouts[i] ?? { back: 0, gain: 0, total: 0 };
+  const final = d.status === 'settled';
+  const sub = [d.date && fmtDate(d.date), d.venue_name].filter(Boolean).join(' · ');
+  return (
+    <article className="paper">
+      <Head org={org} kicker="Backer statement" title={b.name} sub={`${d.name}${sub ? ` · ${sub}` : ''}`} />
+      {!final && <p className="paper-flag">Not final: the settlement isn’t locked yet</p>}
+      <section>
+        <h2>The deal</h2>
+        <p>{M.dealSentence(b, !!d.pool_shares)}</p>
+        {b.note && <p className="faint">{b.note}</p>}
+      </section>
+      <section>
+        <h2>How the night went</h2>
+        <table className="paper-table">
+          <tbody>
+            <tr>
+              <td>Tickets sold</td>
+              <td className="r num">{s.qty}</td>
+            </tr>
+            {(!own || b.kind === 'pct' || b.kind === 'pro') && (
+              <tr>
+                <td>Profit after the artist and every cost</td>
+                <td className="r num">{M.money2(s.profit)}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>What {b.pool ? 'the SOC Fund gets' : 'you get'}</h2>
+        <table className="paper-table">
+          <tbody>
+            <tr>
+              <td>Put in</td>
+              <td className="r num">{M.money2(b.amount)}</td>
+            </tr>
+            <tr>
+              <td>Money back</td>
+              <td className="r num">{M.money2(p.back)}</td>
+            </tr>
+            <tr>
+              <td>Profit</td>
+              <td className="r num">{M.money2(p.gain)}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr className="strong">
+              <td>Total paid {b.pool ? 'back to the SOC Fund' : 'to you'}</td>
+              <td className="r num">{M.money2(p.total)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+    </article>
   );
 }

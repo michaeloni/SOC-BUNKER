@@ -155,6 +155,36 @@ export const HELP: HelpPage[] = [
     ),
   },
   {
+    slug: 'backers',
+    title: 'For backers',
+    section: 'Start here',
+    summary: 'What a backer sees: the shows they put money into, their terms and their payout.',
+    body: () => (
+      <>
+        <p>
+          A backer is someone who puts money into a show. When you sign in as a backer, your home page lists every show
+          you’ve backed. Open one to see what you put in, your terms in plain words, and your payout.
+        </p>
+        <h2>Before the show</h2>
+        <p>
+          <b>What you’d get</b> shows your payout if we sell half the tickets, three quarters, or sell out, from the deal
+          as it stands. If your payout is a share of the profit, the show’s profit is shown too, so you can see how it’s
+          worked out. The numbers can change until the show settles.
+        </p>
+        <h2>After the show</h2>
+        <p>
+          Once the show settles you see the final number, and <b>Download your statement</b> gives you your own statement
+          to save as a PDF.
+        </p>
+        <h2>What stays private</h2>
+        <p>
+          You only see your own money. Other backers, the SOC Fund, artist fees, costs and other shows stay with Michael and
+          Josh. Owners add backers on a show’s page, under <b>Partners and backers</b>.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: 'admin/people',
     title: 'Adding and removing people',
     section: 'Admin guide',

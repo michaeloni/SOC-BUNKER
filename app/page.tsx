@@ -6,6 +6,9 @@ import { Shell } from '../components/Shell';
 import { cf, currentUser, getMode, pageTitle } from '../lib/session';
 import { STAGES, loadBoard, STAGE_INDEX, type Stage } from '../lib/data/shows';
 import { can, ROLE_INFO } from '../lib/roles';
+import { backedShows } from '../lib/data/backed';
+import { BackedRow } from '../components/backed/parts';
+import { Card } from '../components/parts';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +36,29 @@ export default async function Home() {
   const frame = { appName: env.APP_NAME, orgName: env.ORG_NAME, user, mode, nav: 'home' as const };
 
   if (!can(user.role, 'tools')) {
+    // A backer sees the shows they put money into (none while guest logins are off).
+    const backed = user.role === 'backer' ? await backedShows(env, user) : [];
+    if (backed.length > 0)
+      return (
+        <Shell
+          {...frame}
+          title={`Hey ${first}`}
+          help={{
+            title: 'Your shows',
+            guide: '/help/backers',
+            body: <p>Every show you’ve backed with {env.ORG_NAME}. Open one to see your terms and your payout.</p>,
+          }}
+        >
+          <p className="lead">The shows you’ve backed with {env.ORG_NAME}.</p>
+          <Card>
+            <ul className="bk-list">
+              {backed.map((s) => (
+                <BackedRow key={s.id} s={s} />
+              ))}
+            </ul>
+          </Card>
+        </Shell>
+      );
     return (
       <Shell
         {...frame}

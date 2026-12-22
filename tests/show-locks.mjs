@@ -50,8 +50,10 @@ function routes() {
   return list;
 }
 
-const OPEN = new Set(['/', '/help', '/help/[...slug]', '/no-access', '/healthz', '/shows']);
-const EVENT_ROUTES = /^\/(deals|promo|shows)\/\[id\]/;
+const OPEN = new Set(['/', '/help', '/help/[...slug]', '/no-access', '/healthz', '/shows', '/backed']);
+const EVENT_ROUTES = /^\/(deals|promo|shows|backed)\/\[id\]/;
+// A backer's own page. Their statement opens only once the show is settled (the test shows aren't), so it stays refused here.
+const BACKER_VIEW = new Set(['/backed/[id]']);
 const PARTNER_VIEW = new Set(['/promo/[id]', '/promo/[id]/qr/[tag]']);
 const PARTNER_EDIT = new Set(['/promo/[id]/check', '/promo/[id]/links', '/promo/[id]/plan', '/promo/[id]/save', '/promo/[id]/links/[lid]/remove']);
 const FILL = { aid: '999999', lid: '999999', pid: '999999', tid: '999999', mid: '999999', key: 'nope', state: 'off', file: 'nope', tag: 'nope', doc: 'letter', '...slug': 'getting-started' };
@@ -100,7 +102,8 @@ try {
       if (OPEN.has(path)) continue;
       for (const ev of EVENT_ROUTES.test(path) ? [A, B] : [A]) {
         const partnerOk = GUESTS && c.role === 'partner' && c.part === 'partner' && ev === A;
-        const allowed = partnerOk && ((PARTNER_VIEW.has(path) && method === 'GET') || (PARTNER_EDIT.has(path) && method === 'POST' && c.edit === 1));
+        const backerOk = GUESTS && c.role === 'backer' && c.part === 'backer' && ev === A && BACKER_VIEW.has(path) && method === 'GET';
+        const allowed = backerOk || (partnerOk && ((PARTNER_VIEW.has(path) && method === 'GET') || (PARTNER_EDIT.has(path) && method === 'POST' && c.edit === 1)));
         const r = await knock(method, url(path, ev));
         checks++;
         if (allowed === r.refused) fails.push(`${label}: ${method} ${url(path, ev)} should be ${allowed ? 'allowed' : 'refused'}, got ${r.status} ${r.loc}`);
