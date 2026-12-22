@@ -1,5 +1,6 @@
 // Pieces of the Promo kit pages (app/promo).
 
+import { MAX_FLYERS, flyerUrl } from '../lib/data/files';
 import { ContactHint, PeopleList } from './contactLinks';
 import { Card } from './parts';
 import { fmtDate } from '../lib/format';
@@ -239,6 +240,43 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
     case 'flyers':
       return (
         <div className="bento">
+          <Card title="Flyers" className="span-12 flyers-card">
+            {d.flyers.length > 0 ? (
+              <ul className="flyer-grid">
+                {d.flyers.map((x) => (
+                  <li key={x.id} className={x.is_cover ? 'cover' : undefined}>
+                    <a href={flyerUrl(e.id, x.id)} target="_blank" rel="noopener" className="flyer-img">
+                      <img src={flyerUrl(e.id, x.id)} alt={`Flyer: ${x.name}`} loading="lazy" />
+                    </a>
+                    <div className="flyer-meta">
+                      <span className="small">{x.is_cover ? <span className="pill p-ok">Cover</span> : x.name}</span>
+                      <span className="flyer-acts">
+                        {!x.is_cover && (
+                          <form method="post" action={`/promo/${e.id}/flyers/${x.id}/cover`}>
+                            <button className="btn sm">Make cover</button>
+                          </form>
+                        )}
+                        <form method="post" action={`/promo/${e.id}/flyers/${x.id}/remove`} data-confirm="Remove this flyer? This can’t be undone.">
+                          <button className="btn sm">Remove</button>
+                        </form>
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="lead-sm">No flyers yet. The cover shows on the home page and the show’s page.</p>
+            )}
+            {d.flyers.length < MAX_FLYERS && (
+              <form method="post" action={`/promo/${e.id}/flyers`} encType="multipart/form-data" className="flyer-up">
+                <label className="f">
+                  <span>Add flyers (PNG, JPG or WebP, up to 10 MB each)</span>
+                  <input className="in" type="file" name="file" accept="image/png,image/jpeg,image/webp" multiple required />
+                </label>
+                <button className="btn pri">Upload</button>
+              </form>
+            )}
+          </Card>
           <Card title="Must be on every flyer" className="span-5">
             <ul className="sweep">
               {FLYER_CHECKS.map((f) => {

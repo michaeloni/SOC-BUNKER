@@ -778,7 +778,9 @@ export const HELP: HelpPage[] = [
         </p>
         <h2>Flyers</h2>
         <p>
-          The sizes and safe zones for every format, and the checklist of what must be on each flyer. Items with missing
+          Upload the finished flyers here (PNG, JPG or WebP, up to 10 MB each, 12 per show). The first one is the{' '}
+          <b>cover</b>, which shows on the home page; <b>Make cover</b> picks another. Partners can upload when their promo
+          editing is on. Below that: the sizes and safe zones for every format, and the checklist of what must be on each flyer. Items with missing
           details show <em>Not filled in yet</em>.
         </p>
         <h2>Captions</h2>

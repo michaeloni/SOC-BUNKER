@@ -24,6 +24,9 @@
   ],
 
   // Plain settings. These are not secret. Change the app's name or address here only.
+  // Flyer pictures (lib/saves/files.ts). The bucket must exist in Cloudflare before this goes live.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "bunker-files" }],
+
   "vars": {
     "APP_NAME": "BUNKER",
     "APP_HOST": "bunker.sonsofcrisis.com",

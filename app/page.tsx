@@ -129,7 +129,8 @@ export default async function Home() {
         </a>
       </div>
       <div className="home-cards">
-        <section className="card home-next" aria-label="Next show">
+        <section className={`card home-next${h.nextShow?.img ? ' has-img' : ''}`} aria-label="Next show">
+          {h.nextShow?.img && <img className="hn-art" src={h.nextShow.img} alt="" />}
           <h2 className="hc-label">Next show</h2>
           {h.nextShow ? (
             <>
@@ -218,14 +219,19 @@ export default async function Home() {
         <div className="home-shows">
           {h.shows.slice(0, SHOW_MAX).map((s) => (
             <article key={s.id} className="hs">
-              <a className="hs-tile" href={`/shows/${s.id}`}>
-                <h3>{s.title}</h3>
+              <a className={`hs-tile${s.img ? ' has-img' : ''}`} href={`/shows/${s.id}`}>
+                {s.img ? <img src={s.img} alt={`Flyer for ${s.title}`} loading="lazy" /> : <h3>{s.title}</h3>}
                 <span className="hs-badge">{s.badge}</span>
               </a>
               <div className="hs-pills">
                 <span className={`pill ${s.pill.cls}`}>{s.pill.label}</span>
                 {s.sample && <span className="pill p-out">Practice</span>}
               </div>
+              {s.img && (
+                <h3 className="hs-name">
+                  <a href={`/shows/${s.id}`}>{s.title}</a>
+                </h3>
+              )}
               <div className="hs-meta">
                 {s.date ? fmtDate(s.date).replace(/, \d{4}$/, '') : 'Date TBC'} · {s.where}
               </div>

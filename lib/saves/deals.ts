@@ -274,13 +274,15 @@ export const remove = async (c: Ctx) => {
     flash(c, 'err', 'Only drafts can be deleted.');
     return backTo(c, prev.id);
   }
-  // Its promo kit goes with it. Pool ledger lines stay (they're money history; for a draft, locking and
+  const files = await c.env.DB.prepare('SELECT r2_key FROM show_files WHERE event_id = ?').bind(prev.id).all<{ r2_key: string }>();
+  // Its promo kit and flyers go with it. Pool ledger lines stay (they're money history; for a draft, locking and
   // unlocking net to zero), just no longer tied to the deleted event.
   await c.env.DB.batch([
     c.env.DB.prepare('DELETE FROM promo_checks WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('DELETE FROM promo_links WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('DELETE FROM promo WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('DELETE FROM show_access WHERE event_id = ?').bind(prev.id),
+    c.env.DB.prepare('DELETE FROM show_files WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('UPDATE pool_ledger SET event_id = NULL WHERE event_id = ?').bind(prev.id),
     c.env.DB.prepare('DELETE FROM events WHERE id = ?').bind(prev.id),
     logStatement(c.env.DB, {
@@ -294,6 +296,7 @@ export const remove = async (c: Ctx) => {
       eventId: String(prev.id),
     }),
   ]);
+  if (c.env.FILES && files.results.length) await c.env.FILES.delete(files.results.map((x) => x.r2_key));
   flash(c, 'ok', `Deleted ${prev.name}.`);
   return c.redirect('/deals', 303);
 };

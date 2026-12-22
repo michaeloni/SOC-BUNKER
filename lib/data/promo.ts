@@ -2,6 +2,7 @@
 // Saves and QR codes are route files under app/promo (lib/saves/promo.ts). Copy, timeline and flyer specs live in
 // lib/promo/content.ts (plain data and functions) and are imported as they are.
 
+import { loadFlyers } from './files';
 import { allSettings } from '../db';
 import { todayCentral } from '../radar/flags';
 import { loadPlans, planFor } from '../promo/plans';
@@ -104,19 +105,20 @@ export async function loadPromoPage(db: D1Database, id: number) {
   const data = await loadPromo(db, id);
   if (!data) return null;
   const { e, p } = data;
-  const [base, extra, checks, crews, plans] = await Promise.all([
+  const [base, extra, checks, crews, plans, flyers] = await Promise.all([
     linkBase(db),
     db.prepare('SELECT id, tag, label, kind, detail FROM promo_links WHERE event_id = ? ORDER BY kind, id').bind(e.id).all<PromoLink>(),
     db.prepare('SELECT key, done_by FROM promo_checks WHERE event_id = ?').bind(e.id).all<{ key: string; done_by: string }>(),
     // Crews, collectives and promoters in Contacts: suggested in Partner crews, and a partner with the same name links to them.
     db.prepare('SELECT id, name, kind FROM contacts WHERE archived = 0 ORDER BY name COLLATE NOCASE').all<{ id: number; name: string; kind: string }>(),
     loadPlans(db),
+    loadFlyers(db, id),
   ]);
   const { plan, steps } = planFor(plans, p.plan_id);
   const done = new Map(checks.results.map((x) => [x.key, x.done_by]));
   const links = allLinks(p, extra.results);
   const slug = p.slug || defaultSlug(e.date);
   const tiers: { price: number }[] = JSON.parse(e.tiers_json || '[]');
-  return { e, p, base, extra: extra.results, done, links, slug, tiers, plans, plan, steps, today: todayCentral(), draft: !p.announced, crews: crews.results.filter((c) => c.kind === 'collective' || c.kind === 'crew' || c.kind === 'promoter'), people: crews.results };
+  return { e, p, base, extra: extra.results, done, links, slug, tiers, plans, plan, steps, today: todayCentral(), draft: !p.announced, flyers, crews: crews.results.filter((c) => c.kind === 'collective' || c.kind === 'crew' || c.kind === 'promoter'), people: crews.results };
 }
 export type PromoPage = NonNullable<Awaited<ReturnType<typeof loadPromoPage>>>;

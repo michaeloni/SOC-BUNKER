@@ -937,3 +937,26 @@ fieldset.guest-view{border:0;margin:0;padding:0;min-width:0}
 .hs-meta{font-size:14px;line-height:20px;color:var(--muted);margin-top:8px}
 .hs-next{font-size:14px;line-height:20px;margin-top:10px}
 @media (max-width:640px){.home-cards .card{min-height:0}.hn-count .big{font-size:64px}.hs-tile{aspect-ratio:auto;min-height:118px;padding-bottom:48px}}
+/* Flyers in the promo kit */
+.flyer-grid{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:16px}
+.flyer-grid li{display:flex;flex-direction:column;gap:8px;min-width:0}
+.flyer-img{display:block;aspect-ratio:4/5;border-radius:var(--r2);overflow:hidden;border:1px solid var(--line);background:var(--raised)}
+.flyer-grid li.cover .flyer-img{border-color:var(--accent)}
+.flyer-img img{width:100%;height:100%;object-fit:cover;display:block}
+.flyer-meta{display:flex;flex-direction:column;gap:6px;min-width:0}
+.flyer-meta>.small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flyer-acts{display:flex;flex-wrap:wrap;gap:6px}
+.flyer-acts form{margin:0}
+.flyer-up{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.flyer-up .f{flex:1 1 260px;margin:0}
+/* A cover flyer on home cards and the next show */
+.hs-tile.has-img{padding:0}
+.hs-tile.has-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.home-next.has-img{overflow:hidden}
+.home-next.has-img>.hn-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.home-next.has-img::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(78deg,var(--card) 34%,transparent 75%)}
+.home-next.has-img>*:not(.hn-art){position:relative;z-index:2}
+.hs-name{margin:8px 0 0;font-size:17px;font-weight:600;line-height:24px}
+.hs-name a{color:var(--ink);text-decoration:none}
+.hs-name a:hover{text-decoration:underline}
+.hs-name+.hs-meta{margin-top:0}

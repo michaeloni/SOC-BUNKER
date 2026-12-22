@@ -1,5 +1,7 @@
 node_modules/
 .wrangler/
+.wrangler-test/
+.next-test/
 .dev.vars
 .env*
 dist/

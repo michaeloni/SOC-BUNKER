@@ -8,6 +8,7 @@ import { poolBalance } from './deals';
 import { loadPlans, planFor } from '../promo/plans';
 import { addDays, todayCentral } from '../radar/flags';
 import { fmtDate } from '../format';
+import { coverMap } from './files';
 
 export type HomeShow = {
   id: number;
@@ -19,6 +20,8 @@ export type HomeShow = {
   badge: string;
   next: string;
   sample: boolean;
+  /** The cover flyer's address, if the show has one. */
+  img?: string;
 };
 export type DueItem = { date: string; title: string; where: string; href: string; kind: 'contact' | 'promo'; late: boolean };
 
@@ -43,7 +46,7 @@ export async function loadHome(db: D1Database) {
   const today = todayCentral();
   const weekEnd = addDays(today, 7);
   const lateFrom = addDays(today, -7);
-  const [shows, cover, promo, ticks, contacts, plans, balance, fund, settledCount] = await Promise.all([
+  const [shows, cover, promo, ticks, contacts, plans, balance, fund, settledCount, covers] = await Promise.all([
     db.prepare(`${SHOW_SQL} ORDER BY e.date`).all<ShowRow>(),
     coverage(db),
     db.prepare('SELECT event_id, plan_id FROM promo').all<{ event_id: number; plan_id: number | null }>(),
@@ -58,6 +61,7 @@ export async function loadHome(db: D1Database) {
       .prepare('SELECT l.label, l.amount, l.at, e.name AS event_name FROM pool_ledger l LEFT JOIN events e ON e.id = l.event_id ORDER BY l.at DESC, l.id DESC LIMIT 2')
       .all<{ label: string; amount: number; at: string; event_name: string | null }>(),
     db.prepare("SELECT COUNT(*) AS n FROM events WHERE status = 'settled'").first<{ n: number }>(),
+    coverMap(db),
   ]);
 
   // The shows: coming up first (soonest first), then ones settled in the last 60 days (newest first).
@@ -77,6 +81,7 @@ export async function loadHome(db: D1Database) {
       badge: badgeFor(s, today),
       next: nextStep(s, cover.get(s.artist.toLowerCase()), today),
       sample: !!s.is_sample,
+      img: covers.get(s.id),
     };
     (stage === 'settled' ? done : live).push(h);
   }

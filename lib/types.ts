@@ -7,6 +7,8 @@ export type Bindings = Env & {
   /** "on" lets partners into their own shows (lib/showGate.ts). Not set online until partner logins launch. */
   GUEST_LOGINS?: string;
   BACKUPS?: R2Bucket;
+  /** Flyer pictures (show_files). Not connected online until the bunker-files bucket exists. */
+  FILES?: R2Bucket;
 };
 
 export type Person = {

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev -p 8787",
+    "dev:test": "node scripts/dev-test.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "build": "next build",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",

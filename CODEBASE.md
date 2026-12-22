@@ -394,6 +394,20 @@ From `migrations/0012_message_templates.sql`. Seeded with "Agent: first offer", 
 | `sort` | INTEGER | order in the picker |
 | `updated_by`, `updated_at` | TEXT |  |
 
+### `show_files`
+
+From `migrations/0016_show_files.sql`. Flyer pictures for a show; the file itself is in R2 (`FILES`). Saves in `lib/saves/files.ts`, data in `lib/data/files.ts`.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | |
+| `event_id` | INTEGER | the show (events.id) |
+| `kind` | TEXT | `flyer` |
+| `r2_key` | TEXT | where the picture is in R2 |
+| `name`, `type`, `size` | TEXT, TEXT, INTEGER | file name, `image/png` / `image/jpeg` / `image/webp`, bytes |
+| `is_cover` | INTEGER | 1 = the show's cover |
+| `added_by`, `added_at` | TEXT | |
+
 ### `show_access`
 
 From `migrations/0014_show_access.sql`. Step 1 of partner and backer logins: who outside SOC is on which show. Managed by

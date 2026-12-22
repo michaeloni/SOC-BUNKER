@@ -1,6 +1,6 @@
 # Plan: flyer uploads
 
-Status: plan only (2026-12-22). Nothing built, nothing switched on in Cloudflare.
+Status: built and tested on this PC on branch `flyers` (2026-12-22). Not merged. Nothing switched on in Cloudflare; the `bunker-files` bucket must exist before it goes live.
 
 ## What it does
 - On a show's Promo kit, Flyers tab: **Upload flyer** (PNG, JPG or WebP, up to 10 MB each). Several per show (post, story, square).
