@@ -1000,3 +1000,18 @@ fieldset.guest-view{border:0;margin:0;padding:0;min-width:0}
   .home-next.has-img>*:not(.hn-art){max-width:none}
   .home-next.has-img::before{background:linear-gradient(90deg,var(--card) 30%,color-mix(in srgb,var(--card) 60%,transparent))}
 }
+/* Home at scale: two groups of up to four, two small cards a row on phones */
+.home-group{margin-top:30px}
+.home-group .home-head{margin-top:0}
+.home-head h2 .faint{font-size:.6em;font-weight:500;margin-left:6px}
+.home-group+.home-group{margin-top:36px}
+@media (max-width:640px){
+  .home-shows{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+  .hs-tile,.hs-tile:not(.has-img),.hs-tile.has-img{aspect-ratio:4/5;min-height:0;padding:12px}
+  .hs-tile.has-img{padding:0}
+  .hs-tile h3{font-size:17px}
+  .hs-badge{right:6px;bottom:6px;font-size:12px;padding:2px 8px}
+  .hs-name{font-size:15px;line-height:20px}
+  .hs-meta,.hs-next{font-size:13px;line-height:18px}
+}
+.page-top h1{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}.page-tools{flex:none}

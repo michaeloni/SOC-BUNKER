@@ -46,7 +46,7 @@ export default async function ShowsBoard() {
             {cols[x.key].length === 0 ? (
               <p className="board-empty">{x.empty}</p>
             ) : (
-              cols[x.key].slice(0, 12).map((s) => (
+              (x.key === 'spotted' ? cols[x.key].slice(0, 12) : cols[x.key]).map((s) => (
                 <a key={s.href} className="show-card" href={s.href}>
                   <b>
                     {s.title}

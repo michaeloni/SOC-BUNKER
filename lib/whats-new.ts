@@ -9,7 +9,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     date: '2026-12-22',
     items: [
       'Flyers (not on BUNKER online yet): upload a show’s flyers on the Promo kit’s Flyers tab and pick a cover; the cover shows on the home page. Needs the picture storage switched on in Cloudflare first.',
-      'New home page: your next show, what’s due this week (contact follow-ups and promo steps), the SOC Fund and your shows as cards. The board of every show is now its own Shows page in the menu.',
+      'New home page: your next show, what’s due this week (contact follow-ups and promo steps), the SOC Fund and your shows as cards in two rows: Coming up (booked, ones to settle first) and In the works (offers), four of each. Promo steps for one show are grouped into one line. The board of every show is now its own Shows page in the menu, and its columns no longer hide shows past 12.',
       'Shows: owners can list the partners and backers on each show, at the bottom of the show’s page. It’s the first step toward their own logins; nobody on the list can sign in yet.',
       'Backers (not switched on yet): a backer’s own view, with the shows they backed, their terms, what they’d get at a few ticket levels before the show, and the final payout and their own statement after it. New Help page: For backers.',
       'Partners (not switched on yet): a partner’s own view of each shared show, with the offer, the settlement, their split and the promo kit (editable only when you switch it on). Set a partner’s split on the show page: a % of the profit or a set payout, out of what’s left after backers. New Help page: For partners.',

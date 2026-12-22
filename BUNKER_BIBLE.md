@@ -20,7 +20,7 @@ Replace the spreadsheets, notes apps and DMs with tools that know how a SOC show
 Michael and Josh (owners) and trusted crew today. Partners, street team and backers have roles ready but get no screens yet.
 
 ### What makes it different
-- **Show-first.** Everything hangs off a show (a Deal Desk event). The Shows board (`/shows`) shows where each one stands; the home page sums up the next show, this week and the SOC Fund.
+- **Show-first.** Everything hangs off a show (a Deal Desk event). The Shows board (`/shows`) shows where each one stands; the home page sums up the next show, this week and the SOC Fund, then shows up to four cards each of Coming up (booked: to settle first, then by date) and In the works (offers: dated, undated, then past-dated). Settled shows stay on the board. Several promo steps for one show collapse into one This week line.
 - **The money is exact.** The Deal Desk maths (`public/js/dealmath.js`) runs the same in the browser and on the server, and a locked or settled event freezes its numbers so later setting changes never rewrite history.
 - **Nothing is lost.** Every change is written to a change log that can't be edited or deleted.
 - **Private by default.** Two locks: Cloudflare Access, then the app's own People list.

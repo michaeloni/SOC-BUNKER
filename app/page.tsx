@@ -5,7 +5,7 @@
 import type { Metadata } from 'next';
 import { Shell } from '../components/Shell';
 import { cf, currentUser, getMode, pageTitle } from '../lib/session';
-import { loadHome, dueWhen, greeting } from '../lib/data/home';
+import { loadHome, dueWhen, greeting, type HomeShow } from '../lib/data/home';
 import { MiniSteps } from '../components/MiniSteps';
 import { fmtDate } from '../lib/format';
 import * as M from '../public/js/dealmath.js';
@@ -108,7 +108,6 @@ export default async function Home() {
   const [, mo, dd] = h.today.split('-');
   const dayName = new Date(`${h.today}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
   const monName = new Date(`${h.today}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-  const SHOW_MAX = 8;
   return (
     <Shell
       {...frame}
@@ -217,17 +216,42 @@ export default async function Home() {
           </a>
         </section>
       </div>
-      <div className="home-head">
-        <h2>Your shows</h2>
-        <a href="/shows">See the board →</a>
-      </div>
       {h.shows.length === 0 ? (
-        <p className="lead">
-          No shows yet. Add artists in <a href="/radar">Touring near us</a>, or start one in the <a href="/deals">Deal Desk</a>.
-        </p>
+        <>
+          <div className="home-head">
+            <h2>Your shows</h2>
+          </div>
+          <p className="lead">
+            No shows yet. Add artists in <a href="/radar">Touring near us</a>, or start one in the <a href="/deals">Deal Desk</a>.
+          </p>
+        </>
+      ) : (
+        <>
+          <ShowGroup title="Coming up" list={h.comingUp} empty="Nothing booked yet. Lock an offer in the Deal Desk and it moves here." first />
+          <ShowGroup title="In the works" list={h.inWorks} empty="No offers out. Start one with + New show." />
+        </>
+      )}
+    </Shell>
+  );
+}
+
+const GROUP_MAX = 4;
+
+/** A row of show cards on the home page (at most four), with a link to the board for the rest. */
+function ShowGroup({ title, list, empty, first }: { title: string; list: HomeShow[]; empty: string; first?: boolean }) {
+  return (
+    <section className={`home-group${first ? ' first' : ''}`} aria-label={title}>
+      <div className="home-head">
+        <h2>
+          {title} <span className="faint">{list.length}</span>
+        </h2>
+        <a href="/shows">{list.length > GROUP_MAX ? `See all ${list.length} →` : 'See the board →'}</a>
+      </div>
+      {list.length === 0 ? (
+        <p className="small faint">{empty}</p>
       ) : (
         <div className="home-shows">
-          {h.shows.slice(0, SHOW_MAX).map((s) => (
+          {list.slice(0, GROUP_MAX).map((s) => (
             <article key={s.id} className="hs">
               <a className={`hs-tile${s.img ? ' has-img' : ''}`} href={`/shows/${s.id}`}>
                 {s.img ? <img src={s.img} alt={`Flyer for ${s.title}`} loading="lazy" /> : <h3>{s.title}</h3>}
@@ -251,11 +275,6 @@ export default async function Home() {
           ))}
         </div>
       )}
-      {h.shows.length > SHOW_MAX && (
-        <p className="small faint board-foot">
-          {h.shows.length - SHOW_MAX} more on the <a href="/shows">Shows board</a>.
-        </p>
-      )}
-    </Shell>
+    </section>
   );
 }

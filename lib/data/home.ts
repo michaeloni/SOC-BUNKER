@@ -64,13 +64,16 @@ export async function loadHome(db: D1Database) {
     coverMap(db),
   ]);
 
-  // The shows: coming up first (soonest first), then ones settled in the last 60 days (newest first).
-  const live: HomeShow[] = [];
-  const done: HomeShow[] = [];
+  // Two groups. Coming up: booked shows, ones still to settle first, then soonest first. In the works: offers, soonest
+  // dated first, then undated, then any whose date has passed. Settled shows live on the Shows board, not here.
+  const upNow: HomeShow[] = [];
+  const upLater: HomeShow[] = [];
+  const dated: HomeShow[] = [];
+  const undated: HomeShow[] = [];
+  const stale: HomeShow[] = [];
   for (const s of shows.results) {
     const stage = stageOf(s);
-    if (!stage) continue;
-    if (stage === 'settled' && s.date && s.date < addDays(today, -60)) continue;
+    if (!stage || stage === 'settled') continue;
     const h: HomeShow = {
       id: s.id,
       title: s.name || s.artist || 'Untitled show',
@@ -83,9 +86,12 @@ export async function loadHome(db: D1Database) {
       sample: !!s.is_sample,
       img: covers.get(s.id),
     };
-    (stage === 'settled' ? done : live).push(h);
+    if (stage !== 'offer') (s.date && s.date < today ? upNow : upLater).push(h);
+    else (!s.date ? undated : s.date < today ? stale : dated).push(h);
   }
-  const all = [...live, ...done.reverse()];
+  const comingUp = [...upNow, ...upLater];
+  const inWorks = [...dated, ...undated, ...stale];
+  const all = [...comingUp, ...inWorks];
 
   // The next booked show still to come; with none, the closest show still being offered (dated first, then undated).
   const nextRow = shows.results.find((s) => s.status === 'locked' && s.date && s.date >= today);
@@ -120,11 +126,31 @@ export async function loadHome(db: D1Database) {
       });
     }
   }
+  // One line per show for promo steps: "Halo Drift: 3 promo steps", dated by the earliest one.
+  const byShow = new Map<string, DueItem[]>();
+  for (const d of due) if (d.kind === 'promo') byShow.set(d.href, [...(byShow.get(d.href) ?? []), d]);
+  for (const [href, list] of byShow) {
+    if (list.length < 2) continue;
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    const late = list.filter((d) => d.late).length;
+    const show = list[0].title.split(' for ').slice(1).join(' for ');
+    for (const d of list) due.splice(due.indexOf(d), 1);
+    due.push({
+      date: list[0].date,
+      title: late ? `${show}: ${list.length} promo steps, ${late} late` : `${show}: ${list.length} promo steps`,
+      where: 'Promo kit',
+      href,
+      kind: 'promo',
+      late: late > 0,
+    });
+  }
   due.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 
   return {
     today,
     shows: all,
+    comingUp,
+    inWorks,
     nextShow,
     nextBooked: !!nextRow,
     nextDays: featured?.date ? daysBetween(today, featured.date) : null,
