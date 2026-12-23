@@ -967,6 +967,8 @@ export function Editor({
       {/* Suggestions from Contacts for the venue, artist and backer names. */}
       <PeopleList id="venue-list" people={people} kinds={['venue']} />
       <PeopleList id="agent-list" people={people} kinds={['agent', 'manager']} />
+      {/* Partner splits, so the live maths in deals.js takes them out of the SOC Fund's share too. */}
+      <script type="application/json" id="deal-partners" dangerouslySetInnerHTML={{ __html: JSON.stringify(d.partners ?? []).replace(/</g, '\\u003c') }} />
       {/* What public/js/deals.js can fill in from (venue details, agents, backers' last terms). */}
       {lookup && <div hidden data-lookup={JSON.stringify(lookup)}></div>}
       <PeopleList id="artist-list" people={people} kinds={['artist']} />
@@ -1080,13 +1082,19 @@ export function Payouts({ d }: { d: Deal }) {
           </div>
         </Fragment>
       ))}
+      {s.partnerTotal > 0 && (
+        <div className="row">
+          <span className="muted">Partners, out of the SOC Fund’s share</span>
+          <b className="num">{M.money(s.partnerTotal)}</b>
+        </div>
+      )}
     </>
   );
 }
 
 export function WhatIf({ d }: { d: Deal }) {
   const shares = [0.4, 0.6, 0.8, 1];
-  const cols = shares.map((f) => M.waterfall(d, M.profitAtShare(d, f)));
+  const cols = shares.map((f) => M.payouts(d, M.profitAtShare(d, f)));
   return (
     <>
       {d.backers.map((b, i) => (

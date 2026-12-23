@@ -296,6 +296,45 @@ export function waterfall(d, profit) {
   return bs.map((b, i) => ({ back: back[i], gain: gain[i], total: back[i] + gain[i] }));
 }
 
+/**
+ * Partners' amounts (Michael, 2026-12-22): a % of the profit or a set payout, out of what's left after backers are paid,
+ * which is the SOC Fund's share. % splits each take their % of that (scaled down together if over 100%), then set
+ * payouts take what's still left, oldest first. Nobody goes below zero. d.partners = [{ id, split_kind, split_value }].
+ */
+export function partnerShares(d, pays, profit) {
+  const list = (d.partners || []).filter((p) => p.split_kind === 'pct' || p.split_kind === 'flat');
+  if (!list.length) return [];
+  const bs = d.backers || [];
+  const backersGain = bs.reduce((s, b, i) => s + (b.pool ? 0 : pays[i]?.gain ?? 0), 0);
+  const left = Math.max(0, Math.max(0, profit) - backersGain);
+  const pcts = list.filter((p) => p.split_kind === 'pct');
+  const pctTotal = pcts.reduce((t, p) => t + Math.max(0, n(p.split_value)), 0);
+  const scale = pctTotal > 100 ? 100 / pctTotal : 1;
+  let rest = left;
+  const out = new Map();
+  for (const p of pcts) {
+    const v = (left * Math.max(0, n(p.split_value)) * scale) / 100;
+    out.set(p.id, v);
+    rest -= v;
+  }
+  for (const p of list.filter((x) => x.split_kind === 'flat').sort((a, b) => a.id - b.id)) {
+    const v = Math.min(Math.max(0, n(p.split_value)), Math.max(0, rest));
+    out.set(p.id, v);
+    rest -= v;
+  }
+  return list.map((p) => ({ id: p.id, amount: out.get(p.id) ?? 0 }));
+}
+
+/** What every backer gets, with the partners' amounts taken out of the SOC Fund's share. .partners and .partnerTotal ride along. */
+export function payouts(d, profit) {
+  const pays = waterfall(d, profit);
+  const partners = partnerShares(d, pays, profit);
+  const partnerTotal = partners.reduce((s, p) => s + p.amount, 0);
+  const pool = (d.backers || []).findIndex((b) => b.pool);
+  if (partnerTotal > 0 && pool >= 0) pays[pool] = { ...pays[pool], gain: pays[pool].gain - partnerTotal, total: pays[pool].total - partnerTotal };
+  return Object.assign(pays, { partners, partnerTotal });
+}
+
 /** One line describing a backer's deal. */
 export function dealShort(b, poolShares) {
   if (b.pool) return poolShares ? 'Shares profit, keeps what is left' : 'Keeps what is left';
@@ -333,5 +372,6 @@ export function settle(d) {
   const profit = r.profit + venueOwes;
   const list = artistsOf(d);
   const dues = r.artists.map((a, i) => a.pay - n(list[i].deposit));
-  return { ...r, venueOwes, profit, due: r.artist - deposits(d), dues, payouts: waterfall(d, profit) };
+  const pay = payouts(d, profit);
+  return { ...r, venueOwes, profit, due: r.artist - deposits(d), dues, payouts: pay, partners: pay.partners, partnerTotal: pay.partnerTotal };
 }

@@ -45,6 +45,12 @@ function init(form) {
     while (t.firstChild) t.content.appendChild(t.firstChild);
   }
 
+  // Partner splits come from the page (they're set on the show card, not in this form).
+  let PARTNERS = [];
+  try {
+    PARTNERS = JSON.parse(document.getElementById('deal-partners')?.textContent || '[]');
+  } catch {}
+
   // ---------- Read the form into a deal (same rules as the server's readForm) ----------
   function read() {
     const f = new FormData(form);
@@ -76,6 +82,7 @@ function init(form) {
       capacity: n(f.get('capacity')),
       comps: n(f.get('comps')),
       venue_owes: n(f.get('venue_owes')),
+      partners: PARTNERS,
       tiers: tierNames.map((name, i) => ({
         name: name || `Tier ${i + 1}`,
         qty: n(all('tiers.qty')[i]),
@@ -248,7 +255,8 @@ function init(form) {
               b.pool ? '' : 'background:var(--line2)'
             }"></b></div>`;
           })
-          .join('')),
+          .join('') +
+          (s.partnerTotal > 0 ? `<div class="row"><span class="muted">Partners, out of the SOC Fund’s share</span><b class="num">${M.money(s.partnerTotal)}</b></div>` : '')),
     );
 
     // Pool and backers.
@@ -264,7 +272,7 @@ function init(form) {
       if (label) label.textContent = b.kind === 'flat' ? 'Bonus ($)' : b.kind === 'fixed' ? 'Return on money in (%)' : 'Their % of profit';
       card.querySelectorAll('[data-show-kind]').forEach((el) => (el.hidden = !el.dataset.showKind.split(' ').includes(b.kind)));
     });
-    const cols = profits.map((p) => M.waterfall(d, p));
+    const cols = profits.map((p) => M.payouts(d, p));
     out('whatif').forEach(
       (el) =>
         (el.innerHTML = d.backers

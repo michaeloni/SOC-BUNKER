@@ -85,6 +85,8 @@ export type EventRow = {
 
 /** An event with its rows unpacked: the shape dealmath.js works on. */
 export type Deal = Omit<EventRow, 'tiers_json' | 'costs_json' | 'backers_json' | 'artists_json'> & {
+  /** Partner splits on this show (show_access), loaded by getDeal; payouts() takes them out of the SOC Fund's share. */
+  partners?: { id: number; split_kind: '' | 'pct' | 'flat'; split_value: number }[];
   tiers: Tier[];
   costs: Cost[];
   backers: Backer[];
@@ -158,7 +160,12 @@ export function unpack(e: EventRow): Deal {
 
 export async function getDeal(db: D1Database, id: number): Promise<Deal | null> {
   const e = await db.prepare('SELECT * FROM events WHERE id = ?').bind(id).first<EventRow>();
-  return e ? unpack(e) : null;
+  if (!e) return null;
+  const partners = await db
+    .prepare("SELECT id, split_kind, split_value FROM show_access WHERE event_id = ? AND part = 'partner' AND split_kind IN ('pct', 'flat') ORDER BY id")
+    .bind(id)
+    .all<{ id: number; split_kind: 'pct' | 'flat'; split_value: number }>();
+  return { ...unpack(e), partners: partners.results };
 }
 
 /** The offer fields that freeze when the offer is locked. */

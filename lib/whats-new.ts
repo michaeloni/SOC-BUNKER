@@ -8,6 +8,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     version: '0.10.0',
     date: '2026-12-22',
     items: [
+      'A partner’s split now comes out of the SOC Fund’s share: the Deal Desk shows “Partners, out of the SOC Fund’s share”, and the fund’s settlement line in the ledger is after partners. Shows without a partner split are unchanged.',
       'One-step invites: adding someone in Admin › People now puts their email on the Cloudflare sign-in list, and turning them off takes it off. No more trip to Cloudflare. If BUNKER can’t reach Cloudflare, the message says so and what to do.',
       'Our own show: in the Deal Desk press + Our own show for a show SONSOFCRISIS throws itself. There’s no offer letter or agent step, acts can play for free, the show can be free, and you press Lock the plan when the lineup and budget are set. Any show can switch with Kind of show on its Offer tab.',
       'Venue takes % of tickets (Deal card): for a door split. The venue’s share is worked out from ticket money after sales tax, before our ticketing fees, and taken off before artist percentages and profit. Shows with it at 0 work out exactly as before.',
