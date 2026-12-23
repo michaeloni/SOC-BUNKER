@@ -75,7 +75,7 @@ export function ContactForm({ x, action, submit }: { x: Partial<Contact>; action
     <form method="post" action={action} className="form two">
       <label className="f">
         Name
-        <input className="in" name="name" defaultValue={x.name ?? ''} required autoComplete="off" />
+        <input className="in" spellCheck={false} name="name" defaultValue={x.name ?? ''} required autoComplete="off" />
       </label>
       <label className="f">
         Type
@@ -89,7 +89,7 @@ export function ContactForm({ x, action, submit }: { x: Partial<Contact>; action
       </label>
       <label className="f">
         Company
-        <input className="in" name="org" defaultValue={x.org ?? ''} placeholder="Agency, venue or crew" />
+        <input className="in" spellCheck={false} name="org" defaultValue={x.org ?? ''} placeholder="Agency, venue or crew" />
       </label>
       <label className="f">
         Role
@@ -105,11 +105,11 @@ export function ContactForm({ x, action, submit }: { x: Partial<Contact>; action
       </label>
       <label className="f">
         Instagram
-        <input className="in" name="instagram" defaultValue={x.instagram ?? ''} placeholder="@handle" />
+        <input className="in" spellCheck={false} name="instagram" defaultValue={x.instagram ?? ''} placeholder="@handle" />
       </label>
       <label className="f">
         City
-        <input className="in" name="city" defaultValue={x.city ?? 'Austin'} />
+        <input className="in" spellCheck={false} name="city" defaultValue={x.city ?? 'Austin'} />
       </label>
       <label className="f wide-field venue-only">
         <span>Address</span>

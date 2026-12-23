@@ -116,7 +116,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
                     );
                   })}
                   {/* Typed text that isn't a chip yet is still saved (partners_new). */}
-                  <input className="chip-in" name="partners_new" list="crew-list" aria-labelledby="partners-label" placeholder="Add a crew, then Enter" autoComplete="off" />
+                  <input className="chip-in" spellCheck={false} name="partners_new" list="crew-list" aria-labelledby="partners-label" placeholder="Add a crew, then Enter" autoComplete="off" />
                   <datalist id="crew-list">
                     {crews.map((c) => (
                       <option key={c.id} value={c.name} data-id={c.id} />
@@ -465,7 +465,7 @@ export function PromoTab({ tab, d }: { tab: Tab; d: PromoPage }) {
               <input type="hidden" name="kind" value="street" />
               <label className="f">
                 Name
-                <input className="in" name="label" placeholder="First name" required list="street-list" autoComplete="off" />
+                <input className="in" spellCheck={false} name="label" placeholder="First name" required list="street-list" autoComplete="off" />
                 <PeopleList id="street-list" people={people} kinds={['crew']} />
               </label>
               <label className="f">

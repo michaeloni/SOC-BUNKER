@@ -139,7 +139,7 @@ export default async function RadarDatePage({ params }: Props) {
             </label>
             <label className="f">
               City
-              <input className="in" name="city" defaultValue={d.city} required />
+              <input className="in" spellCheck={false} name="city" defaultValue={d.city} required />
             </label>
             <label className="f">
               State
@@ -147,7 +147,7 @@ export default async function RadarDatePage({ params }: Props) {
             </label>
             <label className="f">
               Venue
-              <input className="in" name="venue" defaultValue={d.venue} />
+              <input className="in" spellCheck={false} name="venue" defaultValue={d.venue} />
             </label>
             <label className="f">
               Found on

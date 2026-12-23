@@ -47,7 +47,7 @@ export default async function AdminPeople() {
             </label>
             <label className="f">
               Name
-              <input className="in" name="name" autoComplete="off" placeholder="First and last name" />
+              <input className="in" spellCheck={false} name="name" autoComplete="off" placeholder="First and last name" />
             </label>
             <label className="f">
               Role
@@ -107,7 +107,7 @@ export default async function AdminPeople() {
               <form method="post" action={`/admin/people/${p.id}`} className="form">
                 <label className="f">
                   Name
-                  <input className="in" name="name" defaultValue={p.name} />
+                  <input className="in" spellCheck={false} name="name" defaultValue={p.name} />
                 </label>
                 <label className="f">
                   Role

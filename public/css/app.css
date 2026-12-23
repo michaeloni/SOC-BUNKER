@@ -1015,3 +1015,6 @@ fieldset.guest-view{border:0;margin:0;padding:0;min-width:0}
   .hs-meta,.hs-next{font-size:13px;line-height:18px}
 }
 .page-top h1{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}.page-tools{flex:none}
+/* Suggestion boxes (input list="…"): hide Chrome's little arrow. Clicking it put the text cursor beside it instead of
+   opening the list; the suggestions still show as you type, or press the down arrow key. */
+input[list]::-webkit-calendar-picker-indicator{display:none!important}

@@ -200,7 +200,7 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
                 </label>
                 <label className="f">
                   City
-                  <input className="in" name="city" defaultValue="Austin" required />
+                  <input className="in" spellCheck={false} name="city" defaultValue="Austin" required />
                 </label>
                 <label className="f">
                   State
@@ -208,7 +208,7 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
                 </label>
                 <label className="f">
                   Venue
-                  <input className="in" name="venue" placeholder="e.g. Mohawk" />
+                  <input className="in" spellCheck={false} name="venue" placeholder="e.g. Mohawk" />
                 </label>
                 <label className="f">
                   Found on
@@ -272,7 +272,7 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
               </ul>
             )}
             <form method="post" action="/radar/artists" className="add-inline">
-              <input className="in" name="name" placeholder="Add an artist" required aria-label="Artist name" />
+              <input className="in" spellCheck={false} name="name" placeholder="Add an artist" required aria-label="Artist name" />
               <button className="btn" type="submit">
                 Add
               </button>

@@ -45,7 +45,7 @@ export default async function ContactsToday() {
             <label className="f">
               <span>Who represents this artist?</span>
               <span className="add-inline">
-                <input className="in" name="artist" placeholder="e.g. 2hollis" required />
+                <input className="in" spellCheck={false} name="artist" placeholder="e.g. 2hollis" required />
                 <button className="btn">Look up</button>
               </span>
             </label>

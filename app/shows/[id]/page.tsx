@@ -193,7 +193,7 @@ export default async function ShowPage({ params }: Props) {
             </label>
             <label className="f">
               Name
-              <input className="in" name="name" autoComplete="off" placeholder="Person or crew" />
+              <input className="in" spellCheck={false} name="name" autoComplete="off" placeholder="Person or crew" />
             </label>
             <label className="f">
               They are

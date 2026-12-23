@@ -64,6 +64,7 @@ function Field(p: {
           data-calc={numeric ? '' : undefined}
           list={p.list}
           autoComplete={p.list ? 'off' : undefined}
+          spellCheck={p.list || /name|venue|city|email/.test(p.name) ? false : undefined}
         />
         {p.pct && <span className="post">%</span>}
       </span>
@@ -177,7 +178,7 @@ export function ActualRow({ c, ro, payers }: { c: Deal['costs'][number]; ro: boo
         </span>
       </td>
       <td data-label="Paid by">
-        <input className="in" name="costs.paid_by" defaultValue={c.paid_by} readOnly={ro} list="payers" aria-label="Paid by" placeholder="SOC Fund" />
+        <input className="in" spellCheck={false} name="costs.paid_by" defaultValue={c.paid_by} readOnly={ro} list="payers" aria-label="Paid by" placeholder="SOC Fund" />
       </td>
       <td data-label="Receipt">
         <select className="in" name="costs.receipt" aria-label="Receipt" disabled={ro} defaultValue={c.receipt ? '1' : '0'}>

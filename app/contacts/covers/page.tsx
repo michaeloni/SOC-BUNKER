@@ -32,7 +32,7 @@ export default async function Covers({ searchParams }: Props) {
         <label className="f">
           <span>Artist</span>
           <span className="add-inline">
-            <input className="in" name="artist" defaultValue={artist} placeholder="e.g. 2hollis" required />
+            <input className="in" spellCheck={false} name="artist" defaultValue={artist} placeholder="e.g. 2hollis" required />
             <button className="btn pri">Look up</button>
           </span>
         </label>
