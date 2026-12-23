@@ -56,6 +56,10 @@ export type EventRow = {
   bonus_amount: number;
   deposit: number;
   ticket_fee_pct: number;
+  /** The venue's cut of ticket money after sales tax (a door split), %. */
+  venue_door_pct: number;
+  /** 1 = a show we throw ourselves: no artist offer or agent. */
+  own_show: number;
   tax_mode: 'on_top' | 'included';
   tax_rate: number;
   pool_shares: number;
@@ -165,6 +169,7 @@ export const OFFER_FIELDS = [
   'bonus_amount',
   'deposit',
   'ticket_fee_pct',
+  'venue_door_pct',
   'tax_mode',
   'tax_rate',
   'capacity',
@@ -207,6 +212,8 @@ export function readForm(f: FormData, prev: Deal): Deal {
   if (f.has('bonus_amount')) d.bonus_amount = num(f.get('bonus_amount'));
   if (f.has('deposit')) d.deposit = num(f.get('deposit'));
   if (f.has('ticket_fee_pct')) d.ticket_fee_pct = num(f.get('ticket_fee_pct'), 0, 100);
+  if (f.has('venue_door_pct')) d.venue_door_pct = num(f.get('venue_door_pct'), 0, 100);
+  if (f.has('own_show')) d.own_show = f.get('own_show') === '1' ? 1 : 0;
   if (f.has('tax_mode')) d.tax_mode = f.get('tax_mode') === 'included' ? 'included' : 'on_top';
   if (f.has('tax_rate')) d.tax_rate = num(f.get('tax_rate'), 0, 100);
   if (f.has('capacity')) d.capacity = Math.round(num(f.get('capacity')));
@@ -328,6 +335,8 @@ export function blankDeal(def: Awaited<ReturnType<typeof newDealDefaults>>, over
     bonus_amount: 0,
     deposit: 0,
     ticket_fee_pct: def.ticket_fee_pct,
+    venue_door_pct: 0,
+    own_show: 0,
     tax_mode: def.tax_mode as Deal['tax_mode'],
     tax_rate: def.tax_rate,
     pool_shares: def.pool_shares,
@@ -369,6 +378,8 @@ export function columns(deal: Deal) {
     bonus_amount: d.bonus_amount,
     deposit: d.deposit,
     ticket_fee_pct: d.ticket_fee_pct,
+    venue_door_pct: d.venue_door_pct ?? 0,
+    own_show: d.own_show ? 1 : 0,
     tax_mode: d.tax_mode,
     tax_rate: d.tax_rate,
     pool_shares: d.pool_shares,
@@ -415,6 +426,8 @@ export function diffSummary(a: Deal, b: Deal): string[] {
     ['bonus_amount', 'bonus'],
     ['deposit', 'deposit'],
     ['ticket_fee_pct', 'per-ticket costs'],
+    ['venue_door_pct', 'venue % of tickets'],
+    ['own_show', 'our own show'],
     ['tax_mode', 'tax'],
     ['tax_rate', 'tax rate'],
     ['pool_shares', 'SOC Fund shares profit'],

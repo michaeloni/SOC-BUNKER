@@ -310,6 +310,12 @@ export function StatementsDoc({ d, org }: { d: Deal; org: string }) {
                   <td className="r num">{M.money2(s.perTicket)}</td>
                 </tr>
               )}
+              {s.venueCut > 0 && (
+                <tr>
+                  <td>Venue’s share of tickets ({d.venue_door_pct}%)</td>
+                  <td className="r num">{M.money2(s.venueCut)}</td>
+                </tr>
+              )}
             </tbody>
             <tfoot>
               <tr className="strong">

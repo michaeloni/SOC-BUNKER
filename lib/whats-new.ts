@@ -8,6 +8,8 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     version: '0.10.0',
     date: '2026-12-22',
     items: [
+      'Our own show: in the Deal Desk press + Our own show for a show SONSOFCRISIS throws itself. There’s no offer letter or agent step, acts can play for free, the show can be free, and you press Lock the plan when the lineup and budget are set. Any show can switch with Kind of show on its Offer tab.',
+      'Venue takes % of tickets (Deal card): for a door split. The venue’s share is worked out from ticket money after sales tax, before our ticketing fees, and taken off before artist percentages and profit. Shows with it at 0 work out exactly as before.',
       'Flyers (not on BUNKER online yet): upload a show’s flyers on the Promo kit’s Flyers tab and pick a cover; the cover shows on the home page. Needs the picture storage switched on in Cloudflare first.',
       'New home page: your next show, what’s due this week (contact follow-ups and promo steps), the SOC Fund and your shows as cards in two rows: Coming up (booked, ones to settle first) and In the works (offers), four of each. Promo steps for one show are grouped into one line. The board of every show is now its own Shows page in the menu, and its columns no longer hide shows past 12.',
       'Shows: owners can list the partners and backers on each show, at the bottom of the show’s page. It’s the first step toward their own logins; nobody on the list can sign in yet.',

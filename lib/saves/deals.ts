@@ -44,10 +44,23 @@ export const newEvent = async (c: Ctx) => {
       body = JSON.parse(t.body_json);
     } catch {}
   }
-  const d = blankDeal(await newDealDefaults(c.env.DB), { ...(t ? fromTemplate(cleanBody(body)) : {}), buyer: buyerFor(c) });
+  // "Your own show": no artist offer, so no headliner deal to fill in; acts are added as they're booked.
+  const own = f?.get('own') === '1';
+  const d = blankDeal(await newDealDefaults(c.env.DB), {
+    ...(t ? fromTemplate(cleanBody(body)) : {}),
+    buyer: buyerFor(c),
+    ...(own
+      ? {
+          own_show: 1,
+          name: 'New show',
+          artist_pct: 0,
+          artists: [{ name: '', role: 'headliner' as const, pay: 'flat' as const, fee: 0, pct: 0, bonus_at: 0, bonus_amount: 0, deposit: 0, agent_name: '', agent_email: '' }],
+        }
+      : {}),
+  });
   const r = await insertStatement(c.env.DB, d, who(c)).run();
   const id = r.meta.last_row_id;
-  const summary = t ? `Started a new event from the template “${t.name}”` : 'Started a new event';
+  const summary = own ? 'Started our own show' : t ? `Started a new event from the template “${t.name}”` : 'Started a new event';
   await c.env.DB.batch([
     logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: 'event', entityId: id, action: 'create', summary, eventId: String(id) }),
     ...(t ? [c.env.DB.prepare('UPDATE deal_templates SET uses = uses + 1 WHERE id = ?').bind(t.id)] : []),
@@ -140,8 +153,9 @@ export const lock = async (c: Ctx) => {
   }
   const d = applyForm(f, prev);
   const problems: string[] = [];
-  if (!d.tiers.some((t) => t.qty > 0 && t.price > 0)) problems.push('add at least one ticket tier with a quantity and price');
-  const unpaid = d.artists.filter((a) => !a.fee && !(a.pay === 'vs' && a.pct));
+  // Our own show can be free and can have acts who play for nothing; an artist offer can't.
+  if (!d.own_show && !d.tiers.some((t) => t.qty > 0 && t.price > 0)) problems.push('add at least one ticket tier with a quantity and price');
+  const unpaid = d.own_show ? [] : d.artists.filter((a) => !a.fee && !(a.pay === 'vs' && a.pct));
   if (unpaid.length) problems.push(d.artists.length > 1 ? `set the pay for ${unpaid.map((a) => a.name || 'every artist').join(', ')}` : 'set a guarantee or an artist %');
   if (problems.length) {
     await updateStatement(c.env.DB, prev.id, d).run();

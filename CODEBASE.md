@@ -182,6 +182,8 @@ From `migrations/0002_deal_desk.sql`.
 | `bonus_amount` | REAL | default 0 |
 | `deposit` | REAL | default 0 |
 | `ticket_fee_pct` | REAL | per-ticket costs we pay, as % of gross; default 0 |
+| `venue_door_pct` | REAL | venue's % of ticket money after sales tax (door split), taken off with costs; frozen on lock; default 0 (0017) |
+| `own_show` | INTEGER | 1 = our own show: no offer letter/agent step, $0 acts and free tickets can lock; default 0 (0017) |
 | `tax_mode` | TEXT | one of `on_top`, `included`; default `on_top` |
 | `tax_rate` | REAL | default 8.25 |
 | `pool_shares` | INTEGER | the pool takes a profit share like a backer; default 1 |

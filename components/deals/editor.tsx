@@ -455,7 +455,8 @@ export function Editor({
 
       <div className="deal-head">
         <div className="deal-meta">
-          <span className={`pill ${STATUS_INFO[d.status].pill}`}>{STATUS_INFO[d.status].label}</span>
+          <span className={`pill ${STATUS_INFO[d.status].pill}`}>{d.own_show && d.status === 'locked' ? 'Plan locked' : d.own_show && d.status === 'draft' ? 'Planning' : STATUS_INFO[d.status].label}</span>
+          {d.own_show ? <span className="pill p-out">Our own show</span> : null}
           {d.is_sample ? <span className="pill p-out">Practice</span> : null}
           <span className="faint">
             {[d.date && fmtDate(d.date), d.venue_name].filter(Boolean).join(' · ')}
@@ -465,7 +466,7 @@ export function Editor({
           {tab('offer', 'Offer')}
           {tab('settle', 'Settlement')}
           {tab('backers', 'SOC Fund and backers')}
-          {tab('letter', 'Offer letter')}
+          {!d.own_show && tab('letter', 'Offer letter')}
           {locked && tab('statements', 'Statements')}
         </nav>
       </div>
@@ -540,6 +541,13 @@ export function Editor({
           <Card className="span-6" title="Show">
             <div className="form">
               <Field label="Event name" name="name" value={d.name} />
+              <label className="f">
+                Kind of show
+                <select className="in" name="own_show" defaultValue={d.own_show ? '1' : '0'}>
+                  <option value="0">Booking an artist (offer to their agent)</option>
+                  <option value="1">Our own show (no offer letter, acts can play for free)</option>
+                </select>
+              </label>
               <Field label="Date" name="date" value={d.date} type="date" />
               <Field label="Follows (main show)" name="follows" value={d.follows} placeholder="Main show and venue" />
               <Field label="Doors" name="doors" value={d.doors} placeholder="10:00 PM" />
@@ -669,6 +677,14 @@ export function Editor({
                 ro={locked}
                 info="Ticketing and card fees we pay, as a % of gross. Fees the buyer pays on top don’t count."
               />
+              <Field
+                label="Venue takes % of tickets"
+                name="venue_door_pct"
+                value={d.venue_door_pct ?? 0}
+                pct
+                ro={locked}
+                info="A door split: the venue’s share of ticket money after sales tax, before our ticketing fees. Leave at 0 if the venue charges a flat fee (put that in Costs)."
+              />
               <label className="f">
                 Sales tax
                 {locked ? (
@@ -745,7 +761,7 @@ export function Editor({
       <section data-view-panel="settle" hidden={view !== 'settle'}>
         <p className="hint view-lede">The settlement is counting up the night once it’s over: what was really sold and spent, and what everyone is paid. Venues and agents call it that too.</p>
         {d.status !== 'locked' && d.status !== 'settled' && (
-          <div className="flash flash-info">Lock the offer first, so the night is settled against what was agreed. You can still fill this in to try numbers.</div>
+          <div className="flash flash-info">{d.own_show ? 'Lock the plan' : 'Lock the offer'} first, so the night is settled against what was agreed. You can still fill this in to try numbers.</div>
         )}
         <div className="bento">
           <div className="span-7 stack">
@@ -966,8 +982,8 @@ export function Editor({
             </button>
           )}
           {d.status === 'draft' || d.status === 'sent' ? (
-            <button className="btn" type="submit" formAction={`/deals/${d.id}/lock`} data-confirm="Lock the offer? The deal terms freeze, and the SOC Fund’s money in is recorded in the ledger." data-confirm-ok="Lock offer">
-              Lock offer
+            <button className="btn" type="submit" formAction={`/deals/${d.id}/lock`} data-confirm={d.own_show ? 'Lock the plan? The lineup pay, tickets and budget freeze, and the SOC Fund’s money in is recorded in the ledger.' : 'Lock the offer? The deal terms freeze, and the SOC Fund’s money in is recorded in the ledger.'} data-confirm-ok={d.own_show ? 'Lock the plan' : 'Lock offer'}>
+              {d.own_show ? 'Lock the plan' : 'Lock offer'}
             </button>
           ) : null}
           {d.status === 'locked' && (

@@ -67,6 +67,9 @@ export default async function DealList() {
                 + New event
               </button>
             )}
+            <button className="btn" type="submit" name="own" value="1" formNoValidate>
+              + Our own show
+            </button>
             {!hasSample && (
               <button className="btn" type="submit" formAction="/deals/sample">
                 Load the practice event

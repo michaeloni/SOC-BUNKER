@@ -69,6 +69,7 @@ function init(form) {
         };
       }),
       ticket_fee_pct: n(f.get('ticket_fee_pct')),
+      venue_door_pct: n(f.get('venue_door_pct')),
       tax_mode: f.get('tax_mode') === 'included' ? 'included' : 'on_top',
       tax_rate: n(f.get('tax_rate')),
       pool_shares: f.get('pool_shares') === '0' ? 0 : 1,

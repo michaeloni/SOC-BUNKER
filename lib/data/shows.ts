@@ -20,7 +20,7 @@ export const STAGES: { key: Stage; label: string; empty: string }[] = [
 ];
 export const STAGE_INDEX: Record<Stage, number> = { spotted: 0, offer: 1, booked: 2, promo: 3, settled: 4 };
 
-export type ShowRow = Pick<EventRow, 'id' | 'name' | 'artist' | 'follows' | 'date' | 'city' | 'venue_name' | 'status' | 'is_sample'> & {
+export type ShowRow = Pick<EventRow, 'id' | 'name' | 'artist' | 'follows' | 'date' | 'city' | 'venue_name' | 'status' | 'is_sample' | 'own_show'> & {
   /** 1 once something has been done in the promo kit (opening it alone doesn't count). */
   promo: number;
   announced: number | null;
@@ -29,7 +29,7 @@ export type ShowRow = Pick<EventRow, 'id' | 'name' | 'artist' | 'follows' | 'dat
   radar_id: number | null;
 };
 
-export const SHOW_SQL = `SELECT e.id, e.name, e.artist, e.follows, e.date, e.city, e.venue_name, e.status, e.is_sample,
+export const SHOW_SQL = `SELECT e.id, e.name, e.artist, e.follows, e.date, e.city, e.venue_name, e.status, e.is_sample, e.own_show,
     (p.event_id IS NOT NULL AND (p.ticket_url != '' OR p.announced = 1
       OR EXISTS (SELECT 1 FROM promo_links l WHERE l.event_id = e.id)
       OR EXISTS (SELECT 1 FROM promo_checks k WHERE k.event_id = e.id))) AS promo, p.announced, p.ticket_url, p.slug,
@@ -53,6 +53,7 @@ export type Agent = { id: number; name: string; org: string; unconfirmed: number
 /** The one next thing to do for a show, in plain words. */
 export function nextStep(s: ShowRow, agent: Agent, today: string): string {
   const past = !!s.date && s.date < today;
+  if (s.own_show && (s.status === 'draft' || s.status === 'sent')) return 'Lock the plan when the lineup and budget are set';
   switch (s.status) {
     case 'draft':
       if (!agent) return `Find who represents ${s.artist || 'the artist'}`;

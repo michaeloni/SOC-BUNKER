@@ -51,6 +51,7 @@ function settlementSheets(d: Deal, org: string): Sheet[] {
     head('Expenses', '', '', '', 'Amount'),
     ...d.costs.filter((c) => c.actual).map((c): Cell[] => [c.name, null, null, null, $(c.actual)]),
     ...(s.perTicket > 0 ? [[`Ticketing and card fees (${d.ticket_fee_pct}%)`, null, null, null, $(s.perTicket)]] : []),
+    ...(s.venueCut > 0 ? [[`Venue’s share of tickets (${d.venue_door_pct}%)`, null, null, null, $(s.venueCut)]] : []),
     [b('Total expenses'), null, null, null, $b(s.cost)],
     [],
     head('Artist payment', '', '', '', 'Amount'),

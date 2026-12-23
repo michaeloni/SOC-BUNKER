@@ -90,8 +90,10 @@ export function run(d, { sold = false, costField = 'budget', tickets = null } = 
   const gross = tiers.reduce((s, t, i) => s + counts[i] * n(t.price), 0);
   const fixed = (d.costs || []).reduce((s, c) => s + n(costField === 'actual' ? c.actual : c.budget), 0);
   const perTicket = gross * (n(d.ticket_fee_pct) / 100);
-  const cost = fixed + perTicket;
   const taxed = afterTax(gross, d);
+  // A door split: the venue's % of ticket money after sales tax, before our own ticketing fees.
+  const venueCut = taxed * (n(d.venue_door_pct) / 100);
+  const cost = fixed + perTicket + venueCut;
   const tax = gross - taxed;
   const net = taxed - cost;
   // Flat fees come off first; every percentage is of the net after them.
@@ -102,7 +104,7 @@ export function run(d, { sold = false, costField = 'budget', tickets = null } = 
   const artist = artists.reduce((s, a) => s + a.pay, 0);
   const lead = artists[leadIndex(d)] ?? { usesPct: false, bonus: 0 };
   const profit = net - artist;
-  return { qty, gross, tax, fixedCost: fixed, perTicket, cost, net, flat, pctNet, artists, artist, usesPct: lead.usesPct, bonus: lead.bonus, profit };
+  return { qty, gross, tax, fixedCost: fixed, perTicket, venueCut, cost, net, flat, pctNet, artists, artist, usesPct: lead.usesPct, bonus: lead.bonus, profit };
 }
 
 /** Gross from selling n general-admission tickets in tier order (VIP left out). */
@@ -150,8 +152,9 @@ export function versusPoint(d, i = leadIndex(d)) {
   const fixed = (d.costs || []).reduce((s, c) => s + n(c.budget), 0) + list.reduce((s, x) => s + (x.pay === 'flat' ? n(x.fee) : 0), 0);
   const fee = n(d.ticket_fee_pct) / 100;
   const taxF = d.tax_mode === 'included' ? 1 / (1 + n(d.tax_rate) / 100) : 1;
-  // net = gross*taxF - fixed - flat fees - gross*fee  →  gross = (G/p + fixed) / (taxF - fee)
-  const k = taxF - fee;
+  const cut = n(d.venue_door_pct) / 100;
+  // net = gross*taxF*(1-cut) - fixed - flat fees - gross*fee  →  gross = (G/p + fixed) / (taxF*(1-cut) - fee)
+  const k = taxF * (1 - cut) - fee;
   return k > 0 ? (n(a.fee) / p + fixed) / k : null;
 }
 

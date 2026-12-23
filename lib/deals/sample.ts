@@ -28,6 +28,8 @@ export function lucySample(): Omit<Deal, 'id' | 'status' | 'locked_json' | 'lock
     bonus_amount: 0,
     deposit: 3000,
     ticket_fee_pct: 0,
+    venue_door_pct: 0,
+    own_show: 0,
     tax_mode: 'on_top',
     tax_rate: 8.25,
     pool_shares: 1,

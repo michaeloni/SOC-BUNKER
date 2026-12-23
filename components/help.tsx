@@ -353,7 +353,8 @@ export const HELP: HelpPage[] = [
         <ol>
           <li><b>Show</b> and <b>Venue</b>: the details that go on the letter.</li>
           <li><b>Tickets</b>: one row per tier, in the order they go on sale. Mark VIP rows so break-even shows with and without VIP.</li>
-          <li><b>Deal</b>: the guarantee, the artist’s % of net (they get whichever is more), any bonus, the deposit, per-ticket fees we pay, and sales tax.</li>
+          <li><b>Deal</b>: the guarantee, the artist’s % of net (they get whichever is more), any bonus, the deposit, per-ticket fees we pay, the venue’s % of tickets (a door split), and sales tax.</li>
+          <li><b>Our own show</b>: start one with <b>+ Our own show</b>, or set <b>Kind of show</b> on the Show card. No offer letter or agent step; acts can be paid $0 and tickets can be free. The button reads <b>Lock the plan</b>.</li>
           <li><b>Costs</b>: the budget for the night. Every cost counts against net.</li>
         </ol>
         <p>
@@ -521,7 +522,7 @@ export const HELP: HelpPage[] = [
         <ol>
           <li><b>Gross</b> = tickets × price for every tier.</li>
           <li>If sales tax is taken out of the price, it comes off gross. If it’s added on top, fans pay it and it doesn’t touch our numbers.</li>
-          <li><b>Net</b> = gross after tax, less every cost and the per-ticket fees we pay.</li>
+          <li><b>Net</b> = gross after tax, less every cost, the per-ticket fees we pay, and the venue’s % of tickets if there’s a door split (worked out on ticket money after tax).</li>
           <li><b>Artist</b> = the guarantee or their % of net, whichever is more, plus any bonus they hit.</li>
           <li><b>More than one artist:</b> flat fees come off first, then each % artist gets the higher of their guarantee or their % of the net after those fees. Co-headliners each take their % of that same net.</li>
           <li><b>Profit</b> = net less all the artists. On the night, add or subtract the venue balance.</li>

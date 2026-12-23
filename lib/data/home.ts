@@ -80,7 +80,7 @@ export async function loadHome(db: D1Database) {
       date: s.date,
       where: s.venue_name || s.city.replace(/, TX$/, '') || 'Venue not set',
       stage,
-      pill: PILL[stage === 'offer' ? s.status : stage] ?? PILL.draft,
+      pill: stage === 'offer' && s.own_show ? { label: 'Planning', cls: 'p-out' } : PILL[stage === 'offer' ? s.status : stage] ?? PILL.draft,
       badge: badgeFor(s, today),
       next: nextStep(s, cover.get(s.artist.toLowerCase()), today),
       sample: !!s.is_sample,
