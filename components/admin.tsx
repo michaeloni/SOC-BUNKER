@@ -43,11 +43,11 @@ export const peopleHelp = {
       <p>Everyone who can sign in to the app, with their role.</p>
       <ul>
         <li>
-          <b>Add someone</b> with their email and a role. Then send them the app’s address. They sign in with Google or a
+          <b>Add someone</b> with their email and a role. BUNKER adds them to the Cloudflare sign-in list itself; if it can’t, the message says so and you add them in Cloudflare by hand. Then send them the app’s address. They sign in with Google or a
           one-time code emailed to them; nobody gets a password.
         </li>
         <li>
-          <b>Turn someone off</b> to stop them getting in. Their past changes stay in the log, and you can turn them back on.
+          <b>Turn someone off</b> to stop them getting in. Their email also comes off the Cloudflare sign-in list (an active owner’s never does). Their past changes stay in the log, and you can turn them back on.
         </li>
         <li>There are always at least {MIN_OWNERS} owners. The app won’t let you remove or downgrade the last ones.</li>
         <li>Logins: Cloudflare’s free login wall allows {SEATS} logins in total. Turning someone off frees theirs.</li>

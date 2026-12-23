@@ -66,6 +66,7 @@ Plain settings live in `wrangler.jsonc` under `vars`. Secrets live in Cloudflare
 | `APP_HOST` | `wrangler.jsonc` | The app's address, `bunker.sonsofcrisis.com` |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | `wrangler.jsonc` | Which Cloudflare Access app signs people in. Set: team `shrill-river-b7c0` and the BUNKER app's AUD tag (handbook section 3) |
 | `BOOTSTRAP_OWNERS` | Cloudflare secret, only for a first sign-in; `.dev.vars` locally | Emails that become owners on first sign-in, only while there are fewer owners than emails listed. A secret so no email is in the repo: set it, sign in, delete it. Used once on 2026-12-21; not set now |
+| `CF_ACCESS_TOKEN` | Cloudflare secret (set 2026-12-23) | Account › Access: Apps and Policies › Edit. `lib/accessSync.ts` adds/removes emails on the BUNKER app's allow policy (found by `ACCESS_AUD`, prefers "BUNKER people") when Admin › People adds or turns someone on/off. Never removes an active owner, never empties the list. Unset locally, so local adds just say "add by hand". Test: `node tests/access-sync.mjs` (fake Cloudflare) |
 | `GUEST_LOGINS` | not set anywhere yet | `on` lets partners into the shows they're listed on (`lib/showGate.ts`). Off online until partner logins launch (step 5). Set it in `.dev.vars` only to run `node tests/show-locks.mjs --guests` |
 | `DEV_USER_EMAIL` | `.dev.vars` only | Local sign-in. Ignored anywhere but 127.0.0.1 and localhost |
 | `DB` | binding | The D1 database |

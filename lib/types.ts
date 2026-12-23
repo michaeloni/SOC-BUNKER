@@ -9,6 +9,8 @@ export type Bindings = Env & {
   BACKUPS?: R2Bucket;
   /** Flyer pictures (show_files). Not connected online until the bunker-files bucket exists. */
   FILES?: R2Bucket;
+  /** Secret: lets Admin › People add and remove emails on the Cloudflare Access sign-in list (lib/accessSync.ts). */
+  CF_ACCESS_TOKEN?: string;
 };
 
 export type Person = {

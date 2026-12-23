@@ -89,7 +89,7 @@ and one approval.
 ## 5. Let someone through the login wall
 
 1. Admin → People → Add person (email, name, role).
-2. Cloudflare → Zero Trust → Access → Applications → BUNKER → Policies → "BUNKER people" → add their email.
+2. BUNKER adds their email to the "BUNKER people" policy itself (needs the `CF_ACCESS_TOKEN` secret). If the message says it couldn’t, do it by hand: Cloudflare → Zero Trust → Access → Applications → BUNKER → Policies → "BUNKER people" → add their email.
 3. Send them `https://bunker.sonsofcrisis.com`.
 
 To remove someone: turn them off in Admin → People (works on their next click) and take their email off the Access

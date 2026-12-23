@@ -66,7 +66,7 @@ export default async function AdminPeople() {
             </div>
           </form>
           <p className="hint">
-            Then send them <code>https://{host}</code>. Partner, street team and backer roles switch on in a later update.
+            BUNKER puts their email on the Cloudflare sign-in list for you (and takes it off when you turn them off). Then send them <code>https://{host}</code>.
           </p>
         </Card>
       </div>

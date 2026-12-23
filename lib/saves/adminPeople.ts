@@ -3,6 +3,19 @@ import { flash, type Ctx } from '../actions';
 import { SEATS } from '../data/admin';
 import { INVITABLE_ROLES, MIN_OWNERS, ROLE_INFO, isRole } from '../roles';
 import { activeOwnerCount, logStatement, personById } from '../db';
+import { syncAccess, type SyncResult } from '../accessSync';
+
+/** Active owners' emails: never taken off the Cloudflare list, whatever happens. */
+const ownerEmails = async (db: D1Database) =>
+  (await db.prepare("SELECT email FROM people WHERE role = 'owner' AND active = 1").all<{ email: string }>()).results.map((r) => r.email);
+
+/** The sentence added to the flash about the Cloudflare sign-in list. */
+const signInNote = (r: SyncResult, on: boolean) =>
+  r.ok
+    ? on
+      ? ' They’re on the sign-in list: send them the app’s address.'
+      : ' Their email is off the sign-in list.'
+    : ` The sign-in list wasn’t changed (${r.why}): ${on ? 'add' : 'remove'} their email in Cloudflare by hand.`;
 
 
 export const add = async (c: Ctx) => {
@@ -44,7 +57,9 @@ export const add = async (c: Ctx) => {
       newValue: role,
     }),
   ]);
-  flash(c, 'ok', `${name || email} added as ${ROLE_INFO[role].label}. Send them the app’s address to sign in.`);
+  const r = await syncAccess(c.env, { add: email });
+  if (r.ok && r.changed) await logStatement(db, { actor: me.email, tool: 'admin', entity: 'person', entityId: email, action: 'signin-list', summary: `Added ${email} to the Cloudflare sign-in list` }).run();
+  flash(c, 'ok', `${name || email} added as ${ROLE_INFO[role].label}.${signInNote(r, true)}`);
   return c.redirect('/admin/people');
 };
 
@@ -142,12 +157,15 @@ export const state = async (c: Ctx) => {
       summary: `${turnOn ? 'Turned on' : 'Turned off'} ${person.name || person.email}`,
     }),
   ]);
+  const r = await syncAccess(c.env, turnOn ? { add: person.email } : { remove: person.email, keep: await ownerEmails(db) });
+  if (r.ok && r.changed)
+    await logStatement(db, { actor: me.email, tool: 'admin', entity: 'person', entityId: person.email, action: 'signin-list', summary: `${turnOn ? 'Added' : 'Removed'} ${person.email} ${turnOn ? 'to' : 'from'} the Cloudflare sign-in list` }).run();
   flash(
     c,
     'ok',
-    turnOn
+    (turnOn
       ? `${person.name || person.email} can sign in again.`
-      : `${person.name || person.email} is turned off. It takes effect on their next click.`,
+      : `${person.name || person.email} is turned off. It takes effect on their next click.`) + signInNote(r, turnOn),
   );
   return c.redirect('/admin/people');
 };
