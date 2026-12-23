@@ -247,6 +247,32 @@ export async function loadContactRefs(db: D1Database) {
   return (await db.prepare('SELECT id, name, kind FROM contacts WHERE archived = 0 ORDER BY name COLLATE NOCASE').all<{ id: number; name: string; kind: Kind }>()).results;
 }
 
+/** Names the Artist box suggests: artist contacts, the watchlist, artists an agent represents, and acts on any show.
+ *  Each name once (case ignored), A to Z. Owners and SOC people only: the Deal Desk isn't open to partners. */
+export async function loadArtistNames(db: D1Database): Promise<string[]> {
+  const [contacts, watch, covers, shows] = await db.batch([
+    db.prepare("SELECT name FROM contacts WHERE archived = 0 AND kind = 'artist'"),
+    db.prepare('SELECT name FROM radar_artists'),
+    db.prepare("SELECT covers FROM contacts WHERE archived = 0 AND covers != ''"),
+    db.prepare("SELECT artist, artists_json FROM events WHERE status != 'cancelled'"),
+  ]);
+  const out = new Map<string, string>();
+  const add = (n: unknown) => {
+    const v = String(n ?? '').trim();
+    if (v && !out.has(v.toLowerCase())) out.set(v.toLowerCase(), v);
+  };
+  for (const r of contacts.results as { name: string }[]) add(r.name);
+  for (const r of watch.results as { name: string }[]) add(r.name);
+  for (const r of covers.results as { covers: string }[]) r.covers.split(',').forEach(add);
+  for (const r of shows.results as { artist: string; artists_json: string | null }[]) {
+    add(r.artist);
+    try {
+      for (const a of JSON.parse(r.artists_json ?? '[]') as { name?: string }[]) add(a?.name);
+    } catch {}
+  }
+  return [...out.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
 /** What the Deal Desk editor can fill in from: venue details, each artist's agent, and each backer's last terms.
  *  The editor copies these into the deal (and only into empty boxes), so a later change here never alters a deal. */
 export type DealLookup = {

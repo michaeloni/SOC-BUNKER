@@ -8,6 +8,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     version: '0.10.0',
     date: '2026-12-22',
     items: [
+      'The Artist box now suggests artists from Contacts, your watchlist, the artists agents represent, and acts on past shows.',
       'Name boxes (artist, agent, venue, backer, contacts, people) no longer show the little arrow that moved the text cursor, and spell check no longer underlines names. Suggestions still appear as you type.',
       'A partner’s split now comes out of the SOC Fund’s share: the Deal Desk shows “Partners, out of the SOC Fund’s share”, and the fund’s settlement line in the ledger is after partners. Shows without a partner split are unchanged.',
       'One-step invites: adding someone in Admin › People now puts their email on the Cloudflare sign-in list, and turning them off takes it off. No more trip to Cloudflare. If BUNKER can’t reach Cloudflare, the message says so and what to do.',

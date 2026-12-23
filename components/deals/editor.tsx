@@ -393,6 +393,7 @@ export function Editor({
   letter,
   statements,
   people = [],
+  artistNames = [],
   covers = [],
   lookup,
 }: {
@@ -402,6 +403,7 @@ export function Editor({
   letter: ReactNode;
   statements: ReactNode;
   people?: ContactRef[];
+  artistNames?: string[];
   covers?: ContactRef[];
   lookup?: DealLookup;
 }) {
@@ -972,7 +974,11 @@ export function Editor({
       <script type="application/json" id="deal-partners" dangerouslySetInnerHTML={{ __html: JSON.stringify(d.partners ?? []).replace(/</g, '\\u003c') }} />
       {/* What public/js/deals.js can fill in from (venue details, agents, backers' last terms). */}
       {lookup && <div hidden data-lookup={JSON.stringify(lookup)}></div>}
-      <PeopleList id="artist-list" people={people} kinds={['artist']} />
+      <datalist id="artist-list">
+        {artistNames.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
       <PeopleList id="people-list" people={people} />
       <div className="savebar" data-savebar="true">
         <span className="faint small" data-dirty-note="true">
