@@ -1202,3 +1202,56 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
 .order-move label{order:-1}.order-move b{order:-2;flex:1 0 40%}.order-move .btn{flex:1 0 auto}
 .order-save>span{font-size:12px;line-height:1.3}
 }
+
+/* ---------- The site: drafts and preview ---------- */
+.draft-card{margin-bottom:16px}
+.draft-card ul{margin:0 0 14px;padding-left:18px;display:grid;gap:4px}
+.draft-card li::marker{color:var(--faint)}
+.draft-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 32px}
+.draft-cols h4{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted)}
+.draft-card>p{margin:0 0 14px}
+.site-show-pic{position:relative}
+/* Preview: the site's own look (its drops/v2/v2.css), so none of BUNKER's colours here. */
+.pv{min-height:100vh;background:#000;color:#f2f2ee;font:16px/1.5 Geist,system-ui,sans-serif;--pad:max(2.4vw,16px)}
+.pv-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px var(--pad);padding-top:max(8px,env(safe-area-inset-top));background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-size:14px}
+.pv-bar p{margin:0}
+.pv-bar span{color:var(--muted)}
+.pv-bar .btn{flex:none}
+.pv main{padding-bottom:60px}
+.pv h1,.pv h2,.pv ul,.pv dl,.pv dd,.pv main p{margin:0;padding:0;font:inherit;letter-spacing:inherit}
+.pv ul{list-style:none}
+.pv main a{color:inherit;text-decoration:none}
+.pv img{display:block}
+.pv .pv-mono{font:400 12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em;text-transform:uppercase}
+.pv-hero{position:relative;height:74vh;height:74dvh;min-height:360px;background:#111}
+.pv-hero.bare{height:340px;min-height:0;background:#000}
+.pv-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv-sheet{position:relative;margin:-90px var(--pad) 6px;padding:24px;background:#f4f4f1;color:#111;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;font-size:15px}
+.pv .pv-sheet h1{font-size:clamp(28px,4vw,56px);font-weight:500;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.pv-sheet dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}
+.pv-wide{grid-column:1/-1}
+.pv .pv-sheet dt,.pv .pv-sheet h2{color:#666;margin-bottom:2px}
+.pv .pv-sheet dd a,.pv .pv-tix{text-decoration:underline;text-underline-offset:3px}
+.pv .pv-tix{display:flex;align-items:center;min-height:44px;font-size:14px}
+.pv .pv-sheet ul{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:clamp(17px,1.7vw,24px);letter-spacing:-.01em;line-height:1.35}
+.pv-sheet li{color:#666}
+.pv .pv-sheet li a{color:#111;font-weight:500}
+.pv-reel{position:relative;display:block;margin:0 var(--pad) 6px}
+.pv-reel img{width:100%;aspect-ratio:2.39;object-fit:cover}
+.pv-feed{display:grid;gap:6px;padding:0 var(--pad)}
+.pv-feed.on-phone{display:none}
+.pv-row{display:flex;gap:6px}
+.pv-it{position:relative;overflow:hidden;background:#8882;min-width:0}
+.pv-it img{width:100%;height:100%;object-fit:cover}
+.pv-it span,.pv-reel span{position:absolute;left:12px;bottom:10px;color:#fff;text-shadow:0 0 8px #000a}
+.pv .pv-more{display:inline-flex;align-items:center;min-height:44px;margin:10px var(--pad) 0;font-size:14px;opacity:.62}
+.pv .pv-more:hover{opacity:1}
+@media (max-width:760px){
+.pv .pv-mono{font-size:13px}
+.pv-hero img{object-position:var(--focus,center)}
+.pv-sheet{grid-template-columns:minmax(0,1fr);margin-top:-50px;padding:18px}
+.pv .pv-sheet ul{gap:0 22px}
+.pv-sheet li{padding:8px 0}
+.pv-feed.on-phone{display:grid}
+.pv-feed.on-wide{display:none}
+}

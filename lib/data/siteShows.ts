@@ -260,3 +260,11 @@ export const countDown = async (db: D1Database, showId?: number) =>
       .bind(...(showId ? [showId] : []))
       .first<{ n: number }>()
   )?.n ?? 0;
+
+/** Which files on the site make up one photo or clip, and what BUNKER calls them. */
+export function filesOf(file: string): [from: string, to: string][] {
+  const n = /\/(\d+)\./.exec(file)?.[1];
+  if (file.startsWith('photos/')) return [[file, '2048.jpg'], [`sizes/1280/${n}.jpg`, '1280.jpg'], [`sizes/640/${n}.jpg`, '640.jpg']];
+  if (file === REEL) return [[file, 'clip.mp4'], ['reel-still.jpg', 'poster.jpg'], ['poster.jpg', 'first.jpg'], ['reel-phone.mp4', 'phone.mp4'], ['loop.mp4', 'loop.mp4'], ['loop-phone.mp4', 'loop-phone.mp4']];
+  return [[file, 'clip.mp4'], [file.replace(/mp4$/, 'jpg'), 'poster.jpg']];
+}

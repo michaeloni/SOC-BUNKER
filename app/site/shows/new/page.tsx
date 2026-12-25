@@ -56,7 +56,7 @@ export default async function NewSiteShow({ searchParams }: Props) {
       )}
       <Card>
         {/* A new key per start, so the boxes take the new values. */}
-        <ShowForm key={event} x={x} action="/site/shows/add" submit="Add show" people={people} deals={deals} orgName={f.orgName} />
+        <ShowForm key={event} x={x} action="/site/shows/add" submit="Save as a draft" people={people} deals={deals} orgName={f.orgName} />
       </Card>
     </Shell>
   );

@@ -896,8 +896,8 @@ export const HELP: HelpPage[] = [
     body: () => (
       <>
         <p>
-          <b>The site</b> lists the shows on sonsofcrisis.com. What you change here stays in BUNKER for now; posting it to the
-          site comes in a later update.
+          <b>The site</b> lists the shows on sonsofcrisis.com. What you change here stays in BUNKER as a{' '}
+          <a href="/help/the-site/drafts">draft</a>; posting it comes in the next update.
         </p>
         <h2>Bring in what’s on the site</h2>
         <p>
@@ -909,7 +909,7 @@ export const HELP: HelpPage[] = [
         <ol>
           <li>Press <b>Add a show</b>. If it’s in the Deal Desk, pick it at the top and press <b>Fill in</b>.</li>
           <li>Check the name, date, venue and lineup. If someone else hosted it, say who. If you don’t know something, leave it empty.</li>
-          <li>Save, then press <b>Add photos and clips</b> on the show’s page. They go straight into that show.</li>
+          <li>Press <b>Save as a draft</b>, then press <b>Add photos and clips</b> on the show’s page. They go straight into that show.</li>
         </ol>
         <h2>Say who shot what</h2>
         <ol>
@@ -998,6 +998,48 @@ export const HELP: HelpPage[] = [
           After most changes, the message at the bottom has an <b>Undo</b>. Missed it? Press <b>History</b> on the show’s page: it
           has every change, who made it and when, each with its own Undo. If the same thing was changed again since, undo the newer
           change first. Something deleted for good can’t come back.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: 'the-site/drafts',
+    title: 'Drafts and preview',
+    section: 'The site',
+    summary: 'See what the site doesn’t have yet, check what’s missing, and look at a show the way the site will show it.',
+    needs: 'site',
+    body: () => (
+      <>
+        <p>
+          Everything you change in <b>The site</b> is saved in BUNKER as a draft. Nobody outside BUNKER sees it until it’s posted.
+          Posting comes in the next update.
+        </p>
+        <h2>Start a new show</h2>
+        <p>
+          Press <b>Add a show</b>, fill in what you know and press <b>Save as a draft</b>. Only the name and date are needed; the
+          rest can wait. On The site, it’s marked <b>Draft</b>.
+        </p>
+        <h2>What’s different from the site</h2>
+        <p>
+          A show that’s already on the site says <b>Changes not on the site</b> once you change something. Open it to see the list:
+          which facts, how many photos, a new order, another cover. Put everything back and the list is empty again.
+        </p>
+        <h2>Worth a look before posting</h2>
+        <p>
+          The show’s page lists what’s missing, like a credit, the venue or the lineup, with a link to fix it. Nothing on that list
+          stops you. Photos that are still converting are left out until they’re done.
+        </p>
+        <h2>Preview</h2>
+        <p>
+          <b>Preview</b> on the show’s page draws it the way sonsofcrisis.com does, on your phone or a computer. Tap a photo or
+          video to open it in a new tab. The site’s menu and its photo viewer aren’t in the preview.
+        </p>
+        <h2>Turnout stays private</h2>
+        <p>
+          The site gets two files: one for everyone, and one for the press kit. Turnout, capacity and tickets sold are only ever in
+          the press kit one, and BUNKER refuses to make a public file with anything extra in it. The one thing to watch is the note
+          about the night: everyone can read it, so don’t type a number there that should stay private. BUNKER warns you if it
+          spots one. You can download both files at the bottom of The site.
         </p>
       </>
     ),

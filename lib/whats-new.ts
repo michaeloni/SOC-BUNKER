@@ -1,9 +1,19 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.13.0';
+export const APP_VERSION = '0.14.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.14.0',
+    date: '2026-12-25',
+    items: [
+      'The site: every show says where it stands. A new one is a draft, and one that’s on the site lists exactly what you changed that isn’t there yet.',
+      'Preview: look at a show the way sonsofcrisis.com will show it, on your phone or a computer, before anyone else can.',
+      'A short list of what’s missing before you post, like credits, the venue or a lineup, with links to fix it.',
+      'What the site will get is ready: one file for everyone, and a separate one for the press kit with turnout in it. Posting itself comes next.',
+    ],
+  },
   {
     version: '0.13.0',
     date: '2026-12-25',

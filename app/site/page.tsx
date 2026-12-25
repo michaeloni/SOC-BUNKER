@@ -10,6 +10,7 @@ import { cf, pageTitle, takeFlash } from '../../lib/session';
 import { frame } from '../../lib/frame';
 import { clearOld } from '../../lib/saves/siteDown';
 import { fmtBytes, loadUploads } from '../../lib/data/site';
+import { prepareAll, type Draft } from '../../lib/data/sitePosts';
 import { countDown, loadSiteShows } from '../../lib/data/siteShows';
 import { APP_VERSION } from '../../lib/whats-new';
 
@@ -19,13 +20,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await pageTitle('The site') };
 }
 
+const noteOf = (d?: Draft) => (!d ? undefined : !d.before ? 'Draft' : d.changes.length ? 'Changes not on the site' : undefined);
+
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function SiteUploads({ searchParams }: Props) {
   const f = await frame('site');
   const { env } = await cf();
   await clearOld(env).catch((e) => console.error(e)); // what was taken down over 30 days ago
-  const [d, { shows, toCopy }, down, flash] = await Promise.all([loadUploads(env, Number((await searchParams).show)), loadSiteShows(env.DB), countDown(env.DB), takeFlash()]);
+  const [d, { shows, toCopy }, down, drafts, flash] = await Promise.all([loadUploads(env, Number((await searchParams).show)), loadSiteShows(env.DB), countDown(env.DB), prepareAll(env), takeFlash()]);
   const copying = shows.filter((s) => s.copying);
   const busy = d.list.some((m) => m.state === 'queued' || m.state === 'working');
   return (
@@ -72,7 +75,7 @@ export default async function SiteUploads({ searchParams }: Props) {
       ) : (
         <ul className="site-shows">
           {shows.map((s) => (
-            <ShowTile key={s.id} s={s} />
+            <ShowTile key={s.id} s={s} note={noteOf(drafts.get(s.id))} />
           ))}
         </ul>
       )}
@@ -104,6 +107,12 @@ export default async function SiteUploads({ searchParams }: Props) {
           </>
         )}
       </section>
+      {drafts.size > 0 && (
+        <p className="small faint site-stored">
+          What the site would get if you posted everything now: <a href="/site/files/public.json">the public file</a> and <a href="/site/files/press-kit.json">the press kit file</a>, the only one with
+          turnout in it.
+        </p>
+      )}
       {d.bytes > 0 && <p className="small faint site-stored">{fmtBytes(d.bytes)} stored for the site, originals included.</p>}
       <PageScript src="site-shows.js" version={APP_VERSION} />
       <PageScript src="site-upload.js" version={APP_VERSION} />

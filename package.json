@@ -1,6 +1,6 @@
 {
   "name": "soc-bunker",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "description": "BUNKER: the private SONSOFCRISIS internal tools app (Next.js on Cloudflare Workers + D1).",
   "type": "module",
@@ -12,7 +12,7 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && node tests/site-posted.mjs",
     "types": "wrangler types"
   },
   "dependencies": {

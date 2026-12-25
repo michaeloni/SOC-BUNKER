@@ -4,6 +4,8 @@
 import { DOWN_DAYS, fmtLength, mediaUrl, type Media } from '../lib/data/site';
 import { fmtDate } from '../lib/format';
 import type { ShowCard, SiteShow } from '../lib/data/siteShows';
+import type { Check, Draft } from '../lib/data/sitePosts';
+import { Card } from './parts';
 import { PeopleList, type ContactRef } from './contactLinks';
 
 export const siteHelp = {
@@ -17,9 +19,9 @@ export const siteHelp = {
         <li>Keep the page open until it says everything is sent. After that you can close it; converting carries on by itself.</li>
         <li>If your signal drops, it waits and carries on. If the page got closed, pick the same files again and it continues where it stopped.</li>
       </ul>
-      <p>Changes stay in BUNKER for now. Posting them to the site comes in a later update.</p>
+      <p>Everything saves as a draft: a show’s page says what the site doesn’t have yet, and <b>Preview</b> shows how it will look there. Posting comes in the next update.</p>
       <p>
-        <a href="/help/the-site/shows">Shows and credits</a>, <a href="/help/the-site/order">Order, cover and taking down</a>
+        <a href="/help/the-site/shows">Shows and credits</a>, <a href="/help/the-site/order">Order, cover and taking down</a>, <a href="/help/the-site/drafts">Drafts and preview</a>
       </p>
     </>
   ),
@@ -93,17 +95,56 @@ export function CopyForm({ id, name, done }: { id: number; name: string; done: n
   );
 }
 
+/** Where the show stands: what the site doesn't have yet, what to look at first, and the preview. */
+export function DraftCard({ s, draft, checks }: { s: SiteShow; draft: Draft; checks: Check[] }) {
+  const same = !!draft.before && !draft.changes.length;
+  return (
+    <Card title={!draft.before ? 'Draft' : same ? 'Same as on the site' : 'Changes that aren’t on the site yet'} id="site-draft" className="draft-card">
+      {!draft.before && <p>This show isn’t on the site. Everything you add here is saved; nobody outside BUNKER sees it.</p>}
+      {(draft.changes.length > 0 || checks.length > 0) && (
+        <div className="draft-cols">
+          {draft.changes.length > 0 && (
+            <ul>
+              {draft.changes.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          )}
+          {checks.length > 0 && (
+            <div>
+              <h4>Worth a look before posting</h4>
+              <ul>
+                {checks.map((x) => (
+                  <li key={x.text}>{x.href ? <a href={x.href}>{x.text}</a> : x.text}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+      <div className="btns">
+        <a className="btn" href={`/site/shows/${s.id}/preview`}>
+          Preview
+        </a>
+        <span className="small faint">Posting comes in the next update.</span>
+      </div>
+    </Card>
+  );
+}
+
 export const placeLine = (s: Pick<SiteShow, 'venue' | 'city'>) => [s.venue, s.city].filter(Boolean).join(', ');
 export const countText = (n: number) => (n === 0 ? 'No photos or clips yet' : n === 1 ? '1 photo or clip' : `${n} photos and clips`);
 
 export const daysText = (n: number) => (n <= 0 ? 'less than a day' : n === 1 ? '1 day' : `${n} days`);
 
-export function ShowTile({ s }: { s: ShowCard }) {
+/** `note` is what stands on the picture: a draft, or changes the site doesn’t have. */
+export function ShowTile({ s, note }: { s: ShowCard; note?: string }) {
   return (
     <li>
       <a href={`/site/shows/${s.id}`} className="site-show">
         <span className="site-show-pic">
           {s.cover != null && <img src={mediaUrl(s.cover, '1280.jpg')} alt="" loading="lazy" style={{ objectPosition: s.cover_focus || undefined }} />}
+          {note && <span className="media-flag">{note}</span>}
         </span>
         <span className="site-show-text">
           <b>{s.name}</b>

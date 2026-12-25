@@ -7,8 +7,10 @@ import { str, validDate } from '../data/contacts';
 import type { Media } from '../data/site';
 import { FACTS, type Patch } from '../data/siteHistory';
 import {
-  addressFor, exportShow, FIRST_SHOWS, getSiteShow, loadSiteShow, numberStatements, REEL, slug, type ShowFile, type SiteShow,
+  addressFor, exportShow, filesOf, FIRST_SHOWS, getSiteShow, loadSiteShow, numberStatements, REEL, slug, type ShowFile, type SiteShow,
 } from '../data/siteShows';
+import { prepareAll } from '../data/sitePosts';
+import { kitFile, publicFile } from '../site/posted';
 import { nameOf } from './siteDown';
 import { commit, remember } from './siteHistory';
 
@@ -67,14 +69,6 @@ export const copyStart = async (c: Ctx) => {
   if (!last) flash(c, 'ok', 'They’re already here.');
   return c.redirect('/site', 303);
 };
-
-/** Which files on the site make up one photo or clip, and what BUNKER calls them. */
-function filesOf(file: string): [from: string, to: string][] {
-  const n = /\/(\d+)\./.exec(file)?.[1];
-  if (file.startsWith('photos/')) return [[file, '2048.jpg'], [`sizes/1280/${n}.jpg`, '1280.jpg'], [`sizes/640/${n}.jpg`, '640.jpg']];
-  if (file === REEL) return [[file, 'clip.mp4'], ['reel-still.jpg', 'poster.jpg'], ['poster.jpg', 'first.jpg'], ['reel-phone.mp4', 'phone.mp4'], ['loop.mp4', 'loop.mp4'], ['loop-phone.mp4', 'loop-phone.mp4']];
-  return [[file, 'clip.mp4'], [file.replace(/mp4$/, 'jpg'), 'poster.jpg']];
-}
 
 const AT_ONCE = 6;
 
@@ -203,7 +197,7 @@ export const create = async (c: Ctx) => {
   const keys = Object.keys(row);
   const made = await db.prepare(`INSERT INTO site_shows (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')}) RETURNING id`).bind(...Object.values(row)).first<{ id: number }>();
   await db.batch(remember(db, who(c), { id: made!.id, name: r.x.name }, 'added the show', null, 'create'));
-  flash(c, 'ok', 'Added. Now send its photos and clips.');
+  flash(c, 'ok', 'Saved as a draft. Now send its photos and clips.');
   return c.redirect(`/site/shows/${made!.id}`, 303);
 };
 
@@ -318,7 +312,7 @@ export const move = async (c: Ctx) => {
   return c.redirect(`/site/${m.id}`, 303);
 };
 
-// ---------- Download ----------
+// ---------- Downloads ----------
 
 /** The show as the site's own show.json and media.json, in one file. Has the press kit numbers in it: owners only. */
 export const download = async (c: Ctx) => {
@@ -326,5 +320,15 @@ export const download = async (c: Ctx) => {
   if (!p) return c.notFound();
   return new Response(JSON.stringify({ folder: p.s.folder, ...exportShow(p, c.env.ORG_NAME) }, null, 2), {
     headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': `attachment; filename="${p.s.folder}.json"`, 'cache-control': 'no-store' },
+  });
+};
+
+/** The two files the site would get if every show was posted as it is now: public.json and press-kit.json. */
+export const postedFile = async (c: Ctx) => {
+  const file = c.req.param('file');
+  if (file !== 'public.json' && file !== 'press-kit.json') return c.notFound();
+  const all = [...(await prepareAll(c.env)).values()].map((x) => x.now);
+  return new Response(file === 'public.json' ? publicFile(all) : kitFile(all), {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': `attachment; filename="${file}"`, 'cache-control': 'no-store' },
   });
 };

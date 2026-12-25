@@ -7,13 +7,14 @@ import { Shell } from '../../../../components/Shell';
 import { Card, FlashBanner, When } from '../../../../components/parts';
 import { PageScript } from '../../../../components/PageScript';
 import { ContactLink, PeopleList } from '../../../../components/contactLinks';
-import { CopyForm, countText, daysText, MediaTile, placeLine, SendCard, siteHelp } from '../../../../components/site';
+import { CopyForm, countText, DraftCard, daysText, MediaTile, placeLine, SendCard, siteHelp } from '../../../../components/site';
 import { cf, pageTitle, takeFlash } from '../../../../lib/session';
 import { frame } from '../../../../lib/frame';
 import { fmtDate } from '../../../../lib/format';
 import { daysLeft, fmtLength, mediaUrl, type Media } from '../../../../lib/data/site';
 import { loadContactRefs } from '../../../../lib/data/contacts';
 import { countDown, coverOf, FIRST, gridOf, inPressKit, instagramLink, lineupOf, loadSiteShow, reelOf, shotBy, siteLink } from '../../../../lib/data/siteShows';
+import { draftOf, toCheck } from '../../../../lib/data/sitePosts';
 import { APP_VERSION } from '../../../../lib/whats-new';
 
 export const dynamic = 'force-dynamic';
@@ -145,7 +146,6 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
                 Hosted by {s.own_show ? f.orgName : host ? <a href={`/contacts/${host.id}`}>{host.name}</a> : 'someone else, name missing'}
               </p>
               {s.note && <p>{s.note}</p>}
-              <p className="small faint">{s.on_site ? 'On the site. Changes you make here don’t reach it yet.' : 'Not on the site yet.'}</p>
               <div className="btns">
                 {!isDown && (
                   <a className="btn" href={`/site/shows/${s.id}/edit`}>
@@ -173,6 +173,7 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
               <CopyForm id={s.id} name="Copying from the site" done={media.length} />
             </section>
           )}
+          {!fixed && <DraftCard s={s} draft={draftOf(p, f.orgName)} checks={toCheck(p)} />}
           <div className="show-cards">
             <Card title="Who shot it" id="site-credits">
               {who.length === 0 && <p className="muted">Nobody credited yet.</p>}

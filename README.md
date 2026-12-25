@@ -63,7 +63,7 @@ On your computer there's no login wall, so `.dev.vars` says who you are. That sh
 
 To try the real Cloudflare build on your computer: `npm run preview`.
 
-Before opening a pull request, run `npm run check` (type check).
+Before opening a pull request, run `npm run check` (type check, and that turnout stays out of the public file).
 
 ## Making a change
 
