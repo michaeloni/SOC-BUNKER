@@ -36,6 +36,7 @@
     "next-env.d.ts",
     "app",
     "lib",
+    "converter/*.ts",
     "*.ts",
     "worker-configuration.d.ts",
     ".next/types/**/*.ts",

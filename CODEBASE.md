@@ -19,6 +19,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Tour radar | `radar/page.tsx` (board), `radar/dates/[id]/page.tsx` (one date), `radar/digest/page.tsx`; `route.ts` files under `artists/`, `starter/`, `dates/`, `dates/[id]/{save,pass,cancel,reopen,pipeline,delete}/`, `sweep/` | Data from `lib/data/radar.ts`, shared bits in `components/radar.tsx`, the show trail in `components/trail.tsx`. The route files hand saves to Hono |
 | Promo kit | `promo/page.tsx` (event list), `promo/[id]/page.tsx` (one kit, 7 tabs by `?tab=`); route files `promo/[id]/{save,check,links,links/[lid]/remove}/route.ts` (POST) and `promo/[id]/qr/[tag]/route.ts` (GET) | Data from `lib/data/promo.ts`, tab markup in `components/promo.tsx`. The route files hand saves and QR codes to Hono |
 | Deal Desk | `deals/page.tsx` (list), `deals/pool/page.tsx` (ledger), `deals/[id]/page.tsx` (editor, 5 views by `?view=`); route files `deals/new`, `deals/sample`, `deals/pool/entry`, `deals/[id]/{save,lock,unlock,settle,reopen,sent,delete}` (POST to Hono), `deals/[id]/{letter,statement}` (old redirects, GET to Hono) and `deals/[id]/preview/[doc]/route.tsx` (POST, Next: the letter/statements drawn from the unsaved form) | Data from `lib/data/deals.ts` and `src/deals/store.ts`; markup in `components/deals/`. The editor is written out as plain HTML (see below) |
+| The site | `site/page.tsx` (send and see uploads), `site/[mid]/page.tsx` (one); route files `site/uploads/start`, `site/uploads/[mid]/{part/[n],finish}`, `site/[mid]/{retry,remove}` (POST), `site/media/[mid]/[file]` (GET, answers Range so iPhones play clips) | Needs the `site` capability (owners). Data `lib/data/site.ts`, saves `lib/saves/site.ts`, browser side `public/js/site-upload.js` |
 | Admin | `admin/people/page.tsx`, `settings/page.tsx`, `log/page.tsx`, `data/page.tsx` (all need the `admin` capability); route files `admin/route.ts` (`/admin` redirect, GET), `people/add`, `people/[id]`, `people/[id]/[state]`, `settings/[key]`, `data/backup` (POST to Hono), `data/export.json`, `data/[file]` (CSV, GET to Hono) | Data from `lib/data/admin.ts`, tab bar, help panels and settings fields in `components/admin.tsx`. Money and pool settings post as a normal page load (`data-full`) so their confirm page shows |
 | Help | `help/page.tsx` (the Help center), `help/[...slug]/page.tsx` (one guide; slugs have slashes, so a catch-all) | Guides live in `components/help.tsx` (`HELP`, `visibleHelp(role)`): one per tool, each with the capability it needs. An unknown guide or one your role can't see is "Not here" |
 
@@ -30,6 +31,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 - `data/contacts.ts` — Contacts data: types, labels, queries, `readContact()`.
 - `data/radar.ts` — Tour radar data: `radarRules()`, `loadDates()`, `coverage()` (artist name → agent, used by Shows and Contacts too), the filters and `matches()`, `loadRadarPage()`, `loadDatePage()`, and the digest (`digestDay()`, `digestText()`, `loadDigest()`). Flag rules are in `lib/radar/flags.ts`.
 - `data/deals.ts` — Deal Desk list and pool ledger: `poolBalance()`, `loadDealList()`, `loadLedger()`. One event's data is `getDeal()` in `lib/deals/store.ts`; the maths is `public/js/dealmath.js` (shared with the browser).
+- `data/site.ts` — uploads for the site: limits, `loadUploads()`, `loadMedia()`. `converter.ts` — talks to the converter Worker; `checkConverter()` runs when someone opens The site and writes down finished jobs, so nothing has to stay open while it converts.
 - `format.ts` — `fmtDate()`.
 - `data/promo.ts` — Promo kit data: `TABS`, `TAB_HELP`, `linkBase()`, `slugOwner()`, `freeSlug()`, `loadPromo()` (also creates the kit row the first time a kit opens), `loadPromoList()`, `loadPromoPage()`. Copy, timeline and flyer specs are in `lib/promo/content.ts`.
 - `data/admin.ts` — Admin data: `SEATS`, `LOG_PAGE`, `tableNames()` (also used by the downloads in `lib/saves/adminData.ts`), `loadPeople()`, `loadSettings()`, `loadLog()`, `loadDataPage()`.
@@ -57,6 +59,7 @@ Now all in `lib/`: `auth.ts` (`signIn()`), `roles.ts` (`can`, `ROLE_INFO`), `db.
 ### Server side and operations
 
 - `custom-worker.ts` — the Cloudflare entry point: OpenNext's `fetch` wrapped in `lib/security.ts`, plus the nightly `scheduled` backup. (Not `proxy.ts`: OpenNext calls Node.js proxy support experimental.)
+- `converter/` — the `soc-converter` Worker (container with ffmpeg and libvips); its own `wrangler.jsonc` and README. BUNKER reaches it through the `CONVERTER` binding only.
 - `wrangler.jsonc` — Cloudflare settings: `main`, static files (`.open-next/assets`), the `DB` binding, plain settings.
 - `next.config.ts` — calls `initOpenNextCloudflareForDev()` so `next dev` reaches the local D1 and `.dev.vars`.
 - `open-next.config.ts` — OpenNext settings (no page cache: all data is live).
@@ -409,6 +412,24 @@ From `migrations/0016_show_files.sql`. Flyer pictures for a show; the file itsel
 | `name`, `type`, `size` | TEXT, TEXT, INTEGER | file name, `image/png` / `image/jpeg` / `image/webp`, bytes |
 | `is_cover` | INTEGER | 1 = the show's cover |
 | `added_by`, `added_at` | TEXT | |
+
+### `site_media`
+
+From `migrations/0018_site_media.sql`. Photos and clips for sonsofcrisis.com. Files are in R2 (`SITE`, bucket `site-originals`) under `folder`: `original`, plus `2048.jpg` `1280.jpg` `640.jpg` (photo) or `clip.mp4` `poster.jpg` (clip).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | INTEGER | also the job number at the converter |
+| `kind` | TEXT | `photo` or `clip`; guessed from the name, corrected by the converter |
+| `name`, `size` | TEXT, INTEGER | the original's file name and bytes |
+| `print` | TEXT | SHA-256 of the size, first and last 256 KB; finds a stopped or repeated upload |
+| `folder` | TEXT | key prefix in the bucket |
+| `state` | TEXT | `uploading` → `queued` → `working` → `ready` or `failed` (`error` says why) |
+| `upload_id` | TEXT | R2's multipart id while `uploading`; R2 drops unfinished uploads after 7 days |
+| `w`, `h`, `seconds`, `web_size` | | the web copies; `from_w`, `from_h` are the original |
+| `added_by`, `added_at` | TEXT | |
+
+`site_parts` (`media_id`, `n`, `etag`): the 8 MB pieces that have arrived, deleted when the upload is finished.
 
 ### `show_access`
 

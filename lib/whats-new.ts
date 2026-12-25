@@ -1,9 +1,16 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.10.0';
+export const APP_VERSION = '0.11.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.11.0',
+    date: '2026-12-24',
+    items: [
+      'The site (owners): send photos and clips for sonsofcrisis.com straight from your phone. Pick as many as you like; a dropped signal or a closed page doesn’t lose what was already sent. BUNKER keeps the originals and makes the lighter copies the site uses: upright, normal colours on every screen, no location inside. Posting them to the site comes next.',
+    ],
+  },
   {
     version: '0.10.0',
     date: '2026-12-22',

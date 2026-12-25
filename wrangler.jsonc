@@ -23,10 +23,18 @@
     }
   ],
 
-  // Plain settings. These are not secret. Change the app's name or address here only.
-  // Flyer pictures (lib/saves/files.ts). The bucket must exist in Cloudflare before this goes live.
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "bunker-files" }],
+  // File storage. Every bucket must exist in Cloudflare before this goes live.
+  // FILES: flyer pictures (lib/saves/files.ts). SITE: photos and clips for sonsofcrisis.com (lib/saves/site.ts).
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "bunker-files" },
+    { "binding": "SITE", "bucket_name": "site-originals" }
+  ],
 
+  // Turns phone photos and clips into web copies: its own Worker, set up from converter/ (see its README).
+  // It must exist in Cloudflare before this goes live.
+  "services": [{ "binding": "CONVERTER", "service": "soc-converter" }],
+
+  // Plain settings. These are not secret. Change the app's name or address here only.
   "vars": {
     "APP_NAME": "BUNKER",
     "APP_HOST": "bunker.sonsofcrisis.com",

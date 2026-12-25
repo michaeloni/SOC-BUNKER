@@ -7,7 +7,7 @@ import { can, ROLE_INFO } from '../lib/roles';
 import { APP_VERSION } from '../lib/whats-new';
 import { initials } from '../lib/initials';
 
-export type NavKey = 'home' | 'shows' | 'deal-desk' | 'radar' | 'contacts' | 'promo' | 'help' | 'admin';
+export type NavKey = 'home' | 'shows' | 'deal-desk' | 'radar' | 'contacts' | 'promo' | 'site' | 'help' | 'admin';
 
 const icons: Record<string, ReactNode> = {
   home: <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
@@ -33,6 +33,12 @@ const icons: Record<string, ReactNode> = {
     </>
   ),
   promo: <path d="M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 0 1 0 6" />,
+  site: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" />
+    </>
+  ),
   help: (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -55,13 +61,14 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-const NAV: { key: NavKey; label: string; href: string; cap?: 'admin' | 'tools' }[] = [
+const NAV: { key: NavKey; label: string; href: string; cap?: 'admin' | 'tools' | 'site' }[] = [
   { key: 'home', label: 'Home', href: '/' },
   { key: 'shows', label: 'Shows', href: '/shows', cap: 'tools' },
   { key: 'deal-desk', label: 'Deal Desk', href: '/deals', cap: 'tools' },
   { key: 'radar', label: 'Touring near us', href: '/radar', cap: 'tools' },
   { key: 'contacts', label: 'Contacts', href: '/contacts', cap: 'tools' },
   { key: 'promo', label: 'Promo kit', href: '/promo', cap: 'tools' },
+  { key: 'site', label: 'The site', href: '/site', cap: 'site' },
   { key: 'help', label: 'Help', href: '/help' },
   { key: 'admin', label: 'Admin', href: '/admin', cap: 'admin' },
 ];

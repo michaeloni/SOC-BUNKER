@@ -3,7 +3,7 @@
 Read this first if you are a new Claude session (or a new account) picking up BUNKER.
 Keep it current: update it in the same commit as every finished step.
 
-Last updated: 2026-12-22 (docs catch-up)
+Last updated: 2026-12-24 (The site, step 1)
 
 ## Who this is for
 
@@ -383,3 +383,4 @@ Touring near us tracks its own watchlist, not deal artists, so it didn't need a 
 - 2026-12-22: Home at scale (branch home-scale off flyers): Coming up / In the works groups of 4 (`loadHome` returns comingUp, inWorks), promo steps grouped per show in due list, board columns uncapped except Spotted, phone 2 cards a row.
 - 2026-12-22: Our own show + venue % of tickets (branch own-show off home-scale, migration 0017). Maths: venueCut = afterTax(gross) * venue_door_pct/100, added to cost in dealmath run(); versusPoint adjusted. Michael approved via coordinator relay ("do it").
 - 2026-12-23: Step 5 one-step invites (branch invites off own-show): lib/accessSync.ts + hooks in lib/saves/adminPeople.ts (add, on/off), tests/access-sync.mjs (13 checks, fake Cloudflare). Not yet run against real Cloudflare: first real use is Michael adding someone after deploy.
+- 2026-12-24: The site, step 1 of posting (branch `site-posting`, migration 0018; plan claude.ai/artifact/11WCANGEucQhCNTBRT6APH, all six choices approved by Michael). Phone uploads (`/site`, owners only through the new `site` capability) and the converter (`converter/`, own Worker). Not online: needs the one-time setup in OWNERS-HANDBOOK.md section 12, converter branch (`site-converter`) first. Tested locally with Docker and generated phone-style files (HEIC, wide colour, 48 MP, 4K HDR upright, damaged), offline mid-upload, page closed and carried on, converter killed mid-job, removed mid-job, and in the real Cloudflare build under the CSP; lock test 826 checks. Not tested: a real iPhone, and Cloudflare itself. To find out on the iPhone: whether Safari shrinks clips picked from Photos (compare Original on the clip's page). Next: step 2, shows in BUNKER with media and credits.

@@ -59,7 +59,7 @@ const BACKER_VIEW = new Set(['/backed/[id]']);
 // A partner's own page (their statement needs a settled show, so it stays refused here) and the promo kit.
 const PARTNER_VIEW = new Set(['/partner/[id]', '/promo/[id]', '/promo/[id]/qr/[tag]', '/promo/[id]/flyers/[fid]']);
 const PARTNER_EDIT = new Set(['/promo/[id]/check', '/promo/[id]/links', '/promo/[id]/plan', '/promo/[id]/save', '/promo/[id]/links/[lid]/remove', '/promo/[id]/flyers', '/promo/[id]/flyers/[fid]/cover', '/promo/[id]/flyers/[fid]/remove']);
-const FILL = { aid: '999999', lid: '999999', pid: '999999', tid: '999999', mid: '999999', key: 'nope', state: 'off', file: 'nope', tag: 'nope', doc: 'letter', '...slug': 'getting-started' };
+const FILL = { aid: '999999', lid: '999999', pid: '999999', tid: '999999', mid: '999999', n: '1', key: 'nope', state: 'off', file: 'nope', tag: 'nope', doc: 'letter', '...slug': 'getting-started' };
 
 function url(path, eventId) {
   return path.replace(/\[([^\]]+)\]/g, (_, k) => (k === 'id' ? (EVENT_ROUTES.test(path) ? String(eventId) : '999999') : FILL[k]));
@@ -121,6 +121,12 @@ try {
       const r = await knock('GET', url(path, A));
       checks++;
       if (r.refused || r.status >= 400) fails.push(`${role}: GET ${url(path, A)} should open, got ${r.status} ${r.loc}`);
+    }
+    // The site is for owners only, crew included in "no" (lib/roles.ts).
+    for (const { path, method } of all.filter((x) => x.path.startsWith('/site'))) {
+      const r = await knock(method, url(path, A));
+      checks++;
+      if (r.refused !== (role !== 'owner')) fails.push(`${role}: ${method} ${path} should be ${role === 'owner' ? 'allowed' : 'refused'}, got ${r.status} ${r.loc}`);
     }
   }
 } finally {

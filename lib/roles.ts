@@ -40,10 +40,11 @@ export const INVITABLE_ROLES: Role[] = ['owner', 'crew'];
 // this (or below the current count, if it is already lower) are refused.
 export const MIN_OWNERS = 2;
 
-export type Capability = 'admin' | 'tools' | 'help';
+// 'site': posting to sonsofcrisis.com. Owners only for now; crew one by one later (Michael, 2026-12-24).
+export type Capability = 'admin' | 'tools' | 'site' | 'help';
 
 const CAPS: Record<Role, Capability[]> = {
-  owner: ['admin', 'tools', 'help'],
+  owner: ['admin', 'tools', 'site', 'help'],
   crew: ['tools', 'help'],
   partner: ['help'],
   street_team: ['help'],

@@ -8,7 +8,7 @@ import { WHATS_NEW } from '../lib/whats-new';
 export type HelpPage = {
   slug: string; // the address after /help/
   title: string;
-  section: 'Start here' | 'Deal Desk' | 'Touring near us' | 'Contacts' | 'Promo kit' | 'Admin guide' | 'About the app';
+  section: 'Start here' | 'Deal Desk' | 'Touring near us' | 'Contacts' | 'Promo kit' | 'The site' | 'Admin guide' | 'About the app';
   summary: string;
   needs?: Capability; // who can see it (default: everyone signed in)
   body: () => ReactNode;
@@ -833,6 +833,54 @@ export const HELP: HelpPage[] = [
           the top of a show’s Timeline tab. Shows that never picked one follow the <b>default</b>; <b>Make default</b> changes which.
           Deleting a plan moves its shows to the default. Every change is in the Change log.
         </p>
+      </>
+    ),
+  },
+  {
+    slug: 'the-site/uploads',
+    title: 'Sending photos and clips',
+    section: 'The site',
+    summary: 'From your phone to BUNKER: what to pick, what happens to it, and what to do when something stops.',
+    needs: 'site',
+    body: () => (
+      <>
+        <p>
+          <b>The site</b> is where photos and clips for sonsofcrisis.com go. For now you can send them and look at them;
+          nothing you send is on the site yet. Posting comes in the next updates. Only owners see this page.
+        </p>
+        <h2>Send from your phone</h2>
+        <ol>
+          <li>Open <b>The site</b> in the menu and press <b>Add photos and clips</b>.</li>
+          <li>Choose Photo Library and pick as many as you like. On a computer you can also drag files onto the page.</li>
+          <li>Keep the page open until it says they’re sent. The screen stays on by itself while it’s sending.</li>
+        </ol>
+        <p>
+          On an iPhone, clips can be shrunk before the browser gets them. If a clip matters, save it to Files first and pick
+          it with <b>Choose Files</b>. Open it here afterwards: <b>Original</b> shows the size that arrived.
+        </p>
+        <h2>What it does to them</h2>
+        <p>
+          The original is kept exactly as it was, and <b>Download original</b> gives it back. The site gets lighter copies:
+          upright, with normal colours on every screen (iPhone HDR video too), and with the location and camera details
+          taken out. Photos take a few seconds, clips roughly as long as they play. You don’t have to wait for it.
+        </p>
+        <h2>What works</h2>
+        <ul>
+          <li>Photos: JPG, HEIC, PNG and WebP, up to 100 MB. Camera RAW files need to be exported as JPG first.</li>
+          <li>Clips: MOV and MP4, up to 4 GB.</li>
+        </ul>
+        <h2>If something stops</h2>
+        <ul>
+          <li><b>No signal:</b> it waits and carries on by itself.</li>
+          <li>
+            <b>The page got closed, or a tile says Not fully sent:</b> pick the same files again. It carries on where it stopped,
+            and skips the ones already here. After six days it starts that file over.
+          </li>
+          <li><b>Didn’t work:</b> open it to see why. <b>Try again</b> helps if the converter had a hiccup; a damaged file has to be sent again.</li>
+          <li><b>The converter isn’t answering:</b> what you sent is safe and gets converted once it’s back. If it stays like that, see “Switch on The site” in the owner’s handbook.</li>
+        </ul>
+        <h2>Removing</h2>
+        <p>Open one and press <b>Remove</b>. That deletes the original too, for good, so download it first if it’s the only copy.</p>
       </>
     ),
   },

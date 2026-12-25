@@ -1021,3 +1021,44 @@ input[list]::-webkit-calendar-picker-indicator{display:none!important}
 /* Rows where a name box has a line under it ("+ Add … to Contacts", "Represented by"): line the boxes up at the top,
    so the box beside it doesn't sit lower. */
 .artist-top,.form:has(.contact-hint){align-items:start}
+
+/* ---------- The site: uploads ---------- */
+.send{margin-bottom:22px;transition:border-color .15s,background-color .15s}
+.send.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.send-pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.send-pick p{margin:0}
+.send-pick .btn{min-height:44px;position:relative}
+.send-pick .btn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.send-now:not(:empty,[hidden]){margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.send-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.send-head b,.send-stopped b{font-weight:500}
+.send-now .track{margin:10px 0}
+.send-stopped{list-style:none;margin:0;padding:0}
+.send-going:not(:empty)+.send-stopped:not(:empty){margin-top:12px}
+.send-stopped li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.send-stopped li:first-child{border-top:0}
+.send-stopped li>span{flex:1}
+.send-stopped b,.send-stopped small{display:block;overflow-wrap:anywhere}
+.send-stopped small{font-size:13px}
+.send-stopped .btn{flex:none}
+.media-count{margin:0 0 12px}
+.media-none{margin:0}
+.media-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.media-tile{position:relative;display:block;aspect-ratio:1;border-radius:var(--r2);overflow:hidden;border:1px solid var(--line);background:var(--raised);color:var(--ink);text-decoration:none}
+.media-tile:hover{border-color:var(--faint)}
+.media-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.media-len{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:var(--rb);background:rgba(14,14,16,.78);color:#F2F2EE;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.media-wait{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:12px}
+.media-wait b{font-size:14px;font-weight:500}
+.media-wait small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-one{display:flex;gap:16px;align-items:flex-start}
+.media-view img,.media-view video{display:block;max-width:100%;width:auto;height:auto;max-height:78vh;border-radius:var(--r);background:var(--raised)}
+.media-facts{flex:0 0 300px}
+.media-facts:first-child{flex-basis:min(100%,460px)}
+.media-facts dl{margin:0 0 16px;display:grid;gap:12px}
+.media-facts dt{font-size:12px;color:var(--faint)}
+.media-facts dd{margin:0;overflow-wrap:anywhere}
+.media-facts form{margin:0}
+.media-facts p+dl{margin-top:14px}
+@media (max-width:980px){.media-one{flex-direction:column}.media-facts,.media-facts:first-child{flex:none;width:100%}}
+@media (max-width:640px){.media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.media-wait{padding:8px}.media-wait b{font-size:13px}}

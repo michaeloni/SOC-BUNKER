@@ -6,6 +6,7 @@
 | Understand what BUNKER is, how a show flows through it, the data, the rules and the decisions | [BUNKER_BIBLE.md](../BUNKER_BIBLE.md) |
 | Find where something is in the code, every table and field, how the move to Next.js works | [CODEBASE.md](../CODEBASE.md) |
 | Set up Cloudflare, add someone, roll back, restore data, see costs | [OWNERS-HANDBOOK.md](OWNERS-HANDBOOK.md) |
+| Change or check how photos and clips are converted | [converter/README.md](../converter/README.md) |
 | Run it on your computer | [README.md](../README.md) |
 | See what changed for people using it | Help → What's new in the app (`lib/whats-new.ts`) |
 

@@ -116,6 +116,8 @@ The database's shape is the numbered SQL files in `migrations/`, applied in orde
 | `promo_plans` | A promo timeline: its steps (key, title, days, before/day/after, text). One is the default | `promo.plan_id` picks one per show |
 | `deal_templates` | A saved starting point for New event: tiers, costs, fees, venue, artist deal kind; never names, fees, dates or backers | |
 | `show_access` | A partner or backer on a show (email, part, partner edit switch, backer line). Nobody here can sign in yet | `event_id` |
+| `site_media` | A photo or clip sent for sonsofcrisis.com; the files are in R2 (`SITE`) | |
+| `site_parts` | A piece of an upload that has arrived; gone once it's finished | `media_id` |
 | `message_templates` | Wording for Write a message on a contact (subject and body with `{placeholders}`), edited in Admin › Messages | |
 
 Money is stored in dollars as numbers. Tickets, costs, backers and artists are JSON lists inside `events` (`tiers_json`, `costs_json`, `backers_json`, `artists_json`; the first headliner also fills the older single-artist columns). Dates are `YYYY-MM-DD` text; times are UTC ISO text.
@@ -150,6 +152,7 @@ SOC-BUNKER/
 ├── public/                   CSS, browser scripts, logo, robots.txt
 │   ├── css/app.css
 │   └── js/app.js, deals.js, dealmath.js, vendor/idiomorph.js
+├── converter/                soc-converter: photos and clips to web copies (its own Worker, see its README)
 ├── migrations/               numbered SQL files
 ├── docs/                     INDEX.md, OWNERS-HANDBOOK.md
 ├── custom-worker.ts          Cloudflare entry: the Next.js app plus the nightly timer
@@ -233,6 +236,7 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 | Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `app/radar/`, `lib/data/radar.ts` `lib/saves/radar.ts`, flag rules in `lib/radar/flags.ts` |
 | Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist; Write a message from a template | `app/contacts/`, `lib/data/contacts.ts` `lib/saves/contacts.ts`, messages in `lib/data/messages.ts` `public/js/messages.js` |
 | Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline from a promo plan, street team, budget; `/promo/plans` edits the plans | `app/promo/`, `lib/data/promo.ts` `lib/saves/promo.ts` (saves, QR codes); copy in `lib/promo/content.ts`; plans in `lib/promo/plans.ts` `lib/saves/promoPlans.ts` |
+| The site | `/site`, `/site/:id` | Owners: send photos and clips from the phone (in pieces, carries on after a dropped signal), see the web copies, download or remove. Posting to sonsofcrisis.com comes next (plan: claude.ai/artifact/11WCANGEucQhCNTBRT6APH) | `app/site/`, `lib/data/site.ts` `lib/saves/site.ts` `public/js/site-upload.js`; the converter is its own Worker in `converter/`, reached through `lib/converter.ts` |
 | Help | `/help` | A guide per tool and What's new | `app/help/`, `components/help.tsx` `lib/whats-new.ts` |
 | Admin | `/admin` | People, settings, message wording, change log, data and backups | `app/admin/`, `components/admin.tsx`, `lib/data/admin.ts` `lib/saves/admin*.ts` (saves, downloads), `lib/backup.ts` (nightly backup), confirm page at `app/admin/settings/confirm` |
 
@@ -305,6 +309,8 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-24 | Post to sonsofcrisis.com from BUNKER: posts go live right away (preview and Undo), owners only at first, no credit is a warning, booking in the second version; Cloudflare paid plan OK | Michael's picks on the plan; built in steps, uploads first |
+| 2026-12-24 | The converter is its own Worker with a container, and phones upload through BUNKER in 8 MB pieces | A converter problem can't stop BUNKER; no storage keys to keep or rotate |
 | 2026-12-22 | Partner and backer logins: partners view the shows they share, with editing turned on per show; backers see only their own money, terms and payout | Michael's call; plan before any build |
 | 2026-12-21 | Live at bunker.sonsofcrisis.com: Workers Builds from `main`, Access with email codes; owners Michael and Josh | Pushing `main` now puts changes live, so work happens on branches |
 | 2026-12-21 | First owners come from a Cloudflare secret, deleted after use | Keeps emails out of the repo |
