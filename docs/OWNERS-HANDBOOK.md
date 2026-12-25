@@ -28,7 +28,7 @@ code or the database. None are set right now (`BOOTSTRAP_OWNERS` was set once fo
 | Tour radar | `/radar` | Watchlist, tour dates with flags, send a date to the Deal Desk, the Monday digest | The automatic weekly check and the digest email need a Ticketmaster key, a SeatGeek key and an email sender (Resend). Until then, add dates by hand and copy the digest. |
 | Contacts | `/contacts` | Agents, venues, promoters, crew; follow-ups, who covers which artist, and Write a message from a template | No |
 | Promo kit | `/promo` | Per show: tracked links and QR codes, flyer checks, captions, a timeline from a promo plan you can edit, street team, budget | Counting clicks on `?from=` links needs link tracking on sonsofcrisis.com (next build). |
-| The site | `/site` | Owners only: send photos and clips for sonsofcrisis.com; BUNKER keeps the originals and makes the web copies. Posting comes next | The one-time setup in section 12. |
+| The site | `/site` | Owners only: the shows on sonsofcrisis.com with their facts, photos, clips and credits. Send new ones from the phone; BUNKER keeps the originals and makes the web copies. Posting comes next | The one-time setup in section 12. |
 | Admin | `/admin` | People, settings, message wording, change log, backups | No |
 
 Every screen has a **?** button that explains it, and Help has a full guide for each tool. Owners change the shared
@@ -191,9 +191,12 @@ new page, which needs the converter and the bucket to be there.
    - Build command: leave empty. Deploy command: `npx wrangler deploy -c converter/wrangler.jsonc`
    - After it's made: Settings → Build → Build watch paths → include `converter/*`, so it only rebuilds when it changes.
    The first build takes a few minutes. Done when it says Success.
-4. **BUNKER's page.** Merge the `site-posting` branch into `main` and wait for `soc-bunker` to finish building.
+4. **BUNKER's page.** Merge the `site-shows` branch into `main` (it has `site-posting` in it, so that one needs no merge
+   of its own) and wait for `soc-bunker` to finish building.
 5. **The database.** On your PC: `git pull`, then `npm run db:migrate:remote`.
 6. **Try it.** On your phone: The site → Add photos and clips → a few photos and one long clip.
+7. **Bring in the shows.** The site → Copy them in. It reads the photos from
+   sonsofcrisis.com, so the site has to be online. To check that everything matches, see `tests/site-shows.mjs`.
 
 If the `soc-bunker` build fails after step 4, nothing is broken: the old version stays online. It's nearly always a name
 that doesn't match (`site-originals`, `soc-converter`); fix it and press Retry.

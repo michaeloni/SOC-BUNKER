@@ -1,0 +1,572 @@
+[
+ {
+  "folder": "2026-09-04-soc",
+  "show": {
+   "name": "SONSOFCRISIS",
+   "date": "2026-09-04",
+   "address": "sonsofcrisis-show-sep04",
+   "type": "SONSOFCRISIS show",
+   "venue": "21st Street Co-op",
+   "city": "Austin, TX",
+   "host": {
+    "name": "SONSOFCRISIS",
+    "link": ""
+   },
+   "lineup": [
+    "ONI",
+    "seventhwinterx",
+    "mercurimagic",
+    "berry",
+    "Yowen",
+    "Mason Jones",
+    "DJ Sixfoot5",
+    "Tru2mula",
+    "0racore",
+    "Cybersonik Sense",
+    "Catching Leaf"
+   ],
+   "attendance": 200,
+   "attendanceIsEstimate": true,
+   "capacity": null,
+   "ticketsSold": null,
+   "note": "",
+   "ticketsUrl": "",
+   "shotBy": [
+    {
+     "name": "Joseph Chunga-Pizarro",
+     "link": "https://www.instagram.com/chungadigital",
+     "files": [
+      "photos/01.jpg",
+      "photos/02.jpg",
+      "photos/03.jpg",
+      "photos/04.jpg",
+      "photos/05.jpg",
+      "photos/06.jpg",
+      "photos/07.jpg",
+      "photos/08.jpg",
+      "photos/09.jpg",
+      "photos/10.jpg",
+      "photos/11.jpg",
+      "photos/12.jpg",
+      "photos/13.jpg",
+      "photos/14.jpg",
+      "photos/15.jpg",
+      "photos/16.jpg",
+      "photos/17.jpg",
+      "photos/18.jpg",
+      "photos/19.jpg",
+      "photos/20.jpg",
+      "photos/21.jpg",
+      "photos/22.jpg",
+      "photos/23.jpg",
+      "photos/24.jpg",
+      "photos/25.jpg",
+      "photos/26.jpg",
+      "photos/27.jpg",
+      "photos/28.jpg",
+      "photos/29.jpg",
+      "photos/30.jpg",
+      "photos/31.jpg",
+      "photos/32.jpg",
+      "photos/33.jpg",
+      "photos/34.jpg"
+     ]
+    },
+    {
+     "name": "Devin Boles",
+     "link": "https://www.instagram.com/devin40000",
+     "files": [
+      "reel.mp4"
+     ]
+    },
+    {
+     "name": "Liam Fitzgerald",
+     "link": "https://www.instagram.com/liampfitz",
+     "files": [
+      "clips/01.mp4"
+     ]
+    }
+   ],
+   "cover": "photos/05.jpg",
+   "coverFocus": "80% 50%",
+   "background": "photos/07.jpg",
+   "order": [
+    "photos/31.jpg",
+    "photos/25.jpg",
+    "photos/33.jpg",
+    "photos/28.jpg",
+    "clips/01.mp4",
+    "photos/03.jpg",
+    "photos/06.jpg",
+    "photos/02.jpg",
+    "photos/21.jpg",
+    "photos/29.jpg",
+    "photos/22.jpg",
+    "photos/26.jpg",
+    "reel.mp4",
+    "photos/05.jpg",
+    "photos/07.jpg",
+    "photos/27.jpg",
+    "photos/14.jpg",
+    "photos/16.jpg",
+    "photos/04.jpg",
+    "photos/12.jpg",
+    "photos/34.jpg",
+    "photos/18.jpg",
+    "photos/30.jpg",
+    "photos/24.jpg",
+    "photos/09.jpg",
+    "photos/17.jpg",
+    "photos/23.jpg",
+    "photos/08.jpg",
+    "photos/13.jpg",
+    "photos/20.jpg",
+    "photos/32.jpg",
+    "photos/19.jpg",
+    "photos/01.jpg",
+    "photos/15.jpg",
+    "photos/11.jpg",
+    "photos/10.jpg"
+   ]
+  },
+  "media": {
+   "photos/01.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP7929.jpg"
+   },
+   "photos/02.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP7938.jpg"
+   },
+   "photos/03.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP7946.jpg"
+   },
+   "photos/04.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP7955.jpg"
+   },
+   "photos/05.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP7959.jpg"
+   },
+   "photos/06.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP7982.jpg"
+   },
+   "photos/07.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP8042.jpg"
+   },
+   "photos/08.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP8050.jpg"
+   },
+   "photos/09.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "_JCP8068.jpg"
+   },
+   "reel.mp4": {
+    "w": 1920,
+    "h": 804,
+    "seconds": 25.5,
+    "from": "reel.mov"
+   },
+   "photos/10.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7662.jpg"
+   },
+   "photos/11.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7667.jpg"
+   },
+   "photos/12.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7708.jpg"
+   },
+   "photos/13.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7720.jpg"
+   },
+   "photos/14.jpg": {
+    "w": 1365,
+    "h": 2048,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7726 (1).jpg"
+   },
+   "photos/15.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7736.jpg"
+   },
+   "photos/16.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7737 (1).jpg"
+   },
+   "photos/17.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7758.jpg"
+   },
+   "photos/18.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7806.jpg"
+   },
+   "photos/19.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7813.jpg"
+   },
+   "photos/20.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7924.jpg"
+   },
+   "photos/21.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7928.jpg"
+   },
+   "photos/22.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7937.jpg"
+   },
+   "photos/23.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7942.jpg"
+   },
+   "photos/24.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7958.jpg"
+   },
+   "photos/25.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7966.jpg"
+   },
+   "photos/26.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7967.jpg"
+   },
+   "photos/27.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7971.jpg"
+   },
+   "photos/28.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7972.jpg"
+   },
+   "photos/29.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7974.jpg"
+   },
+   "photos/30.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7984.jpg"
+   },
+   "photos/31.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7985 (1).jpg"
+   },
+   "photos/32.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7990.jpg"
+   },
+   "photos/33.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP7996.jpg"
+   },
+   "photos/34.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Joseph Chunga-Pizarro, photos/_JCP8011.jpg"
+   },
+   "clips/01.mp4": {
+    "w": 1600,
+    "h": 670,
+    "seconds": 16.9,
+    "from": "Liam Fitzgerald, video/oni final co op.mp4"
+   }
+  }
+ },
+ {
+  "folder": "2026-09-11-brainrot",
+  "show": {
+   "name": "Brainrot Show",
+   "date": "2026-09-11",
+   "address": "brainrot-show-sep11",
+   "type": "",
+   "venue": "New Guild Co-op",
+   "city": "Austin, TX",
+   "host": {
+    "name": "Isaac Campbell",
+    "link": "https://www.instagram.com/isaacamp7"
+   },
+   "lineup": [
+    "ONI",
+    "seventhwinterx",
+    "mercurimagic",
+    "berry",
+    "Sunn Magic"
+   ],
+   "lineupMore": true,
+   "attendance": null,
+   "attendanceIsEstimate": false,
+   "capacity": null,
+   "ticketsSold": null,
+   "note": "",
+   "ticketsUrl": "",
+   "shotBy": [
+    {
+     "name": "Josh Pierre",
+     "link": "https://www.instagram.com/joshcpics",
+     "files": [
+      "photos/*"
+     ]
+    }
+   ],
+   "cover": "photos/09.jpg",
+   "coverFocus": "45% 50%",
+   "background": "photos/18.jpg",
+   "order": [
+    "photos/28.jpg",
+    "photos/07.jpg",
+    "photos/08.jpg",
+    "photos/02.jpg",
+    "photos/22.jpg",
+    "photos/21.jpg",
+    "photos/33.jpg",
+    "photos/31.jpg",
+    "photos/16.jpg",
+    "photos/01.jpg",
+    "photos/12.jpg",
+    "photos/17.jpg",
+    "photos/18.jpg",
+    "photos/24.jpg",
+    "photos/34.jpg",
+    "photos/25.jpg",
+    "photos/30.jpg",
+    "photos/32.jpg",
+    "photos/11.jpg",
+    "photos/03.jpg",
+    "photos/14.jpg",
+    "photos/26.jpg",
+    "photos/05.jpg",
+    "photos/09.jpg",
+    "photos/35.jpg",
+    "photos/19.jpg",
+    "photos/20.jpg",
+    "photos/13.jpg",
+    "photos/27.jpg",
+    "photos/06.jpg",
+    "photos/10.jpg",
+    "photos/29.jpg",
+    "photos/15.jpg",
+    "photos/23.jpg",
+    "photos/04.jpg"
+   ]
+  },
+  "media": {
+   "photos/01.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1529.jpg"
+   },
+   "photos/02.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1530.jpg"
+   },
+   "photos/03.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1539.jpg"
+   },
+   "photos/04.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1540.jpg"
+   },
+   "photos/05.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1543.jpg"
+   },
+   "photos/06.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1545.jpg"
+   },
+   "photos/07.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1555.jpg"
+   },
+   "photos/08.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1556.jpg"
+   },
+   "photos/09.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1557.jpg"
+   },
+   "photos/10.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1558.jpg"
+   },
+   "photos/11.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1564.jpg"
+   },
+   "photos/12.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1565.jpg"
+   },
+   "photos/13.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1566.jpg"
+   },
+   "photos/14.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1570.jpg"
+   },
+   "photos/15.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1573.jpg"
+   },
+   "photos/16.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1574.jpg"
+   },
+   "photos/17.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1575.jpg"
+   },
+   "photos/18.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1579.jpg"
+   },
+   "photos/19.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1582.jpg"
+   },
+   "photos/20.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1583.jpg"
+   },
+   "photos/21.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1599.jpg"
+   },
+   "photos/22.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1606.jpg"
+   },
+   "photos/23.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1608.jpg"
+   },
+   "photos/24.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1611.jpg"
+   },
+   "photos/25.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1621.jpg"
+   },
+   "photos/26.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1632.jpg"
+   },
+   "photos/27.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1651.jpg"
+   },
+   "photos/28.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1660.jpg"
+   },
+   "photos/29.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1670.jpg"
+   },
+   "photos/30.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1672.jpg"
+   },
+   "photos/31.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1675.jpg"
+   },
+   "photos/32.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1677.jpg"
+   },
+   "photos/33.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1682.jpg"
+   },
+   "photos/34.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1683.jpg"
+   },
+   "photos/35.jpg": {
+    "w": 2048,
+    "h": 1365,
+    "from": "Josh Pierre, photos/L14A1685.jpg"
+   }
+  }
+ }
+]

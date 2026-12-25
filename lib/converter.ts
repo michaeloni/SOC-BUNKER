@@ -4,6 +4,7 @@
 
 import type { Bindings } from './types';
 import type { Media } from './data/site';
+import { numberStatements } from './data/siteShows';
 import type { Job } from '../converter/worker';
 
 export type ConverterState = {
@@ -46,6 +47,8 @@ export async function checkConverter(env: Bindings, only?: number): Promise<Conv
       const { kind, w, h, from, seconds, files } = job.made;
       await set("state = 'ready', error = NULL, kind = ?, w = ?, h = ?, from_w = ?, from_h = ?, seconds = ?, web_size = ?",
         kind, w, h, from.w, from.h, seconds, files.reduce((n, f) => n + f.size, 0));
+      // Now that it's known to be a photo or a clip, it gets its number in the show.
+      await env.DB.batch(numberStatements(env.DB, m.id));
       await forgetJob(env, m.id);
     } else if (job.state === 'failed') {
       await set("state = 'failed', error = ?", job.error ?? 'It couldn’t be converted.');

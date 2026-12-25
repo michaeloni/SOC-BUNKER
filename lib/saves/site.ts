@@ -8,6 +8,8 @@
 import { flash, type Ctx } from '../actions';
 import { logStatement } from '../db';
 import { forgetJob, sendToConverter } from '../converter';
+import { getSiteShow, numberStatements } from '../data/siteShows';
+import { placeStatements } from './siteShows';
 import { COPIES, MAX_CLIP, MAX_PHOTO, PART, type Media } from '../data/site';
 
 const TOOL = 'site';
@@ -25,7 +27,7 @@ const NAMES: [RegExp, Media['kind']][] = [
 
 export const start = async (c: Ctx) => {
   if (!c.env.SITE) return say(503, { error: 'Storage for the site isn’t switched on yet.' });
-  const b = (await c.req.raw.json().catch(() => ({}))) as { name?: unknown; size?: unknown; print?: unknown };
+  const b = (await c.req.raw.json().catch(() => ({}))) as { name?: unknown; size?: unknown; print?: unknown; show?: unknown };
   const name = String(b.name ?? '').replace(/[^\p{L}\p{N}_ .()-]/gu, '').trim().slice(-120) || 'upload';
   const size = Number(b.size);
   const print = String(b.print ?? '');
@@ -38,7 +40,14 @@ export const start = async (c: Ctx) => {
   if (!Number.isSafeInteger(size) || size < 1 || !/^[0-9a-f]{64}$/.test(print)) return say(400, { error: 'This file couldn’t be read.' });
   if (size > (kind === 'photo' ? MAX_PHOTO : MAX_CLIP)) return say(413, { error: kind === 'photo' ? 'Photos can be up to 100 MB.' : 'Clips can be up to 4 GB. Trim it or export a smaller copy.' });
 
+  const show = Number(b.show) ? await getSiteShow(c.env.DB, Number(b.show)) : null;
+  if (b.show && !show) return say(404, { error: 'This show isn’t here anymore. Reload the page.' });
+
   const have = await c.env.DB.prepare("SELECT * FROM site_media WHERE print = ? AND size = ? AND state != 'failed' ORDER BY id DESC LIMIT 1").bind(print, size).first<Media>();
+  // Sent before without a show: now it goes in this one.
+  if (have && show && !have.show_id) {
+    await c.env.DB.batch([...placeStatements(c.env.DB, have.id, show.id), ...(have.state === 'ready' ? numberStatements(c.env.DB, have.id) : [])]);
+  }
   if (have && have.state !== 'uploading') return say(200, { id: have.id, already: true });
   if (have?.upload_id && Date.now() - Date.parse(have.added_at) < 6 * 86_400_000) {
     const parts = await c.env.DB.prepare('SELECT n FROM site_parts WHERE media_id = ?').bind(have.id).all<{ n: number }>();
@@ -51,6 +60,7 @@ export const start = async (c: Ctx) => {
   const made = await c.env.DB.prepare('INSERT INTO site_media (kind, name, size, print, folder, upload_id, added_by) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id')
     .bind(kind, name, size, print, folder, up.uploadId, who(c))
     .first<{ id: number }>();
+  if (show) await c.env.DB.batch(placeStatements(c.env.DB, made!.id, show.id));
   return say(200, { id: made!.id, part: PART, have: [] });
 };
 
@@ -131,7 +141,7 @@ export const remove = async (c: Ctx) => {
   if (!m) return c.notFound();
   await wipe(c, m, [logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: m.kind, entityId: m.id, action: 'delete', summary: `Removed from the site’s uploads: ${m.name}` })]);
   flash(c, 'ok', `${m.kind === 'photo' ? 'Photo' : 'Clip'} removed.`);
-  return c.redirect('/site', 303);
+  return c.redirect(m.show_id ? `/site/shows/${m.show_id}` : '/site', 303);
 };
 
 /** Sends one file. iPhones only play a video that can be asked for in pieces ("Range"). */

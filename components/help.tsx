@@ -845,12 +845,12 @@ export const HELP: HelpPage[] = [
     body: () => (
       <>
         <p>
-          <b>The site</b> is where photos and clips for sonsofcrisis.com go. For now you can send them and look at them;
-          nothing you send is on the site yet. Posting comes in the next updates. Only owners see this page.
+          <b>The site</b> is where photos and clips for sonsofcrisis.com go. Nothing you send is on the site yet; posting comes
+          in a later update. Only owners see this page. For shows and credits, see <a href="/help/the-site/shows">Shows and credits</a>.
         </p>
         <h2>Send from your phone</h2>
         <ol>
-          <li>Open <b>The site</b> in the menu and press <b>Add photos and clips</b>.</li>
+          <li>Open <b>The site</b> in the menu, open the show, and press <b>Add photos and clips</b>. Don’t know the show yet? Use the same button on The site, and move them later.</li>
           <li>Choose Photo Library and pick as many as you like. On a computer you can also drag files onto the page.</li>
           <li>Keep the page open until it says they’re sent. The screen stays on by itself while it’s sending.</li>
         </ol>
@@ -881,6 +881,65 @@ export const HELP: HelpPage[] = [
         </ul>
         <h2>Removing</h2>
         <p>Open one and press <b>Remove</b>. That deletes the original too, for good, so download it first if it’s the only copy.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'the-site/shows',
+    title: 'Shows and credits',
+    section: 'The site',
+    summary: 'The shows on sonsofcrisis.com: bring them in, fix a fact, say who shot what, and add a new one.',
+    needs: 'site',
+    body: () => (
+      <>
+        <p>
+          <b>The site</b> lists the shows on sonsofcrisis.com. What you change here stays in BUNKER for now; posting it to the
+          site comes in a later update.
+        </p>
+        <h2>Bring in what’s on the site</h2>
+        <p>
+          The first time, press <b>Copy them in</b>. It copies Sept 4 and Brainrot with their facts, credits, order, photos and
+          clips. Keep the page open until it’s done. If it stops, open The site again and it carries on. The people who shot
+          them, and the host, are added to Contacts if they aren’t there.
+        </p>
+        <h2>Add a show</h2>
+        <ol>
+          <li>Press <b>Add a show</b>. If it’s in the Deal Desk, pick it at the top and press <b>Fill in</b>.</li>
+          <li>Check the name, date, venue and lineup. If someone else hosted it, say who. If you don’t know something, leave it empty.</li>
+          <li>Save, then press <b>Add photos and clips</b> on the show’s page. They go straight into that show.</li>
+        </ol>
+        <h2>Say who shot what</h2>
+        <ol>
+          <li>
+            On the show’s page, press <b>Without a credit</b> or <b>Change credits</b>.
+          </li>
+          <li>Tick the photos and clips one person shot. The <b>Tick</b> buttons do many at once.</li>
+          <li>
+            Type the name and press <b>Save</b>. Pick a suggestion if they’re in Contacts. For someone new, add their Instagram too.
+          </li>
+        </ol>
+        <p>
+          The site shows their name from Contacts, linked to the Instagram there. So to fix a spelling or a link, open the person
+          in Contacts and change it once.
+        </p>
+        <h2>The order</h2>
+        <p>
+          The show’s page has the photos in the order the site uses: the cover and main video at the top, then the first 12, then
+          the ones behind “Show all”. Changing the order comes in the next update.
+        </p>
+        <h2>Put a photo in another show</h2>
+        <p>Open it, pick the show and press <b>Move</b>. It goes to the end of that show and gets a new number there.</p>
+        <h2>Press kit numbers</h2>
+        <p>
+          Turnout, capacity and tickets sold are for the press kit only and never go on the public site. Tick <b>Turnout is an
+          estimate</b> if nobody counted.
+        </p>
+        <h2>Good to know</h2>
+        <ul>
+          <li>A show’s link on the site can’t change once it’s there, even if you rename the show.</li>
+          <li>Only a show with no photos or clips can be deleted, at the bottom of <b>Edit facts</b>.</li>
+          <li>The first shows came from the site, so BUNKER has their web copies, not the camera originals. Keep those where they are.</li>
+        </ul>
       </>
     ),
   },

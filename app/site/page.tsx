@@ -1,14 +1,15 @@
-// The site › uploads: send photos and clips, and see them once converted. Data: loadUploads() in lib/data/site.ts.
+// The site: its shows, and the uploads that aren't in a show. Data: lib/data/siteShows.ts and lib/data/site.ts.
 // The sending itself is public/js/site-upload.js, which also redraws #site-media while things are converting.
 
 import type { Metadata } from 'next';
 import { Shell } from '../../components/Shell';
 import { FlashBanner } from '../../components/parts';
 import { PageScript } from '../../components/PageScript';
-import { MediaTile, siteHelp } from '../../components/site';
+import { CopyForm, MediaTile, SendCard, ShowTile, siteHelp } from '../../components/site';
 import { cf, pageTitle, takeFlash } from '../../lib/session';
 import { frame } from '../../lib/frame';
 import { fmtBytes, loadUploads } from '../../lib/data/site';
+import { loadSiteShows } from '../../lib/data/siteShows';
 import { APP_VERSION } from '../../lib/whats-new';
 
 export const dynamic = 'force-dynamic';
@@ -22,37 +23,64 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function SiteUploads({ searchParams }: Props) {
   const f = await frame('site');
   const { env } = await cf();
-  const [d, flash] = await Promise.all([loadUploads(env, Number((await searchParams).show)), takeFlash()]);
+  const [d, { shows, toCopy }, flash] = await Promise.all([loadUploads(env, Number((await searchParams).show)), loadSiteShows(env.DB), takeFlash()]);
+  const copying = shows.filter((s) => s.copying);
   const busy = d.list.some((m) => m.state === 'queued' || m.state === 'working');
   return (
     <Shell {...f} title="The site" nav="site" help={siteHelp}>
       <FlashBanner flash={flash} />
-      {env.SITE ? (
-        <section className="card send" id="send">
-          <div className="send-pick">
-            <label className="btn pri">
-              <input type="file" multiple accept="image/*,video/*,.heic,.heif,.mov" className="visually-hidden" id="send-files" />
-              Add photos and clips
-            </label>
-            <p className="small muted">Photos up to 100 MB, clips up to 4 GB.</p>
-          </div>
-          {/* Filled in by site-upload.js; innerHTML keeps React from checking it. */}
-          <div className="send-now" id="send-now" aria-live="polite" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '' }} />
+      {(toCopy.length > 0 || copying.length > 0) && env.SITE && (
+        <section className="card copy-in">
+          {toCopy.length > 0 ? (
+            <>
+              <h3>Bring in what’s on the site</h3>
+              <p>
+                {toCopy.join(' and ')} {toCopy.length === 1 ? 'is' : 'are'} on sonsofcrisis.com but not in BUNKER yet. This copies the facts, credits, order, photos and clips. The site
+                doesn’t change.
+              </p>
+              <form method="post" action="/site/shows/copy">
+                <button className="btn pri">Copy {toCopy.length === 1 ? 'it' : 'them'} in</button>
+              </form>
+            </>
+          ) : (
+            <>
+              <h3>Copying from the site</h3>
+              {copying.map((s) => (
+                <CopyForm key={s.id} id={s.id} name={s.name} done={s.n} />
+              ))}
+            </>
+          )}
         </section>
-      ) : (
-        <div className="flash flash-info">Storage for the site isn’t switched on yet. The steps are in the owner’s handbook, “Switch on The site”.</div>
       )}
+      <div className="site-head">
+        <h2>Shows</h2>
+        <a className="btn" href="/site/shows/new">
+          Add a show
+        </a>
+      </div>
+      {shows.length === 0 ? (
+        <p className="faint media-none">No shows here yet.</p>
+      ) : (
+        <ul className="site-shows">
+          {shows.map((s) => (
+            <ShowTile key={s.id} s={s} />
+          ))}
+        </ul>
+      )}
+      <div className="site-head">
+        <h2>Not in a show</h2>
+      </div>
+      <SendCard on={!!env.SITE} />
       <section id="site-media" data-busy={busy && d.answering ? '' : undefined}>
         {busy && !d.answering && (
           <div className="flash flash-info">The converter isn’t answering right now. Everything you sent is safe and will be converted once it’s back.</div>
         )}
         {d.total === 0 ? (
-          <p className="faint media-none">Nothing here yet. What you send shows up here.</p>
+          <p className="faint media-none">Nothing waiting. Send photos here if you don’t know the show yet, or open a show and send them straight there.</p>
         ) : (
           <>
             <p className="small faint media-count">
-              {d.total} {d.total === 1 ? 'upload' : 'uploads'}
-              {d.bytes > 0 && `, ${fmtBytes(d.bytes)} stored`}. Not on the site yet.
+              {d.total} {d.total === 1 ? 'upload' : 'uploads'}. Open one to put it in a show.
             </p>
             <ul className="media-grid">
               {d.list.map((m) => (
@@ -67,6 +95,8 @@ export default async function SiteUploads({ searchParams }: Props) {
           </>
         )}
       </section>
+      {d.bytes > 0 && <p className="small faint site-stored">{fmtBytes(d.bytes)} stored for the site, originals included.</p>}
+      <PageScript src="site-shows.js" version={APP_VERSION} />
       <PageScript src="site-upload.js" version={APP_VERSION} />
     </Shell>
   );

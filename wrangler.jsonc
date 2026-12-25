@@ -39,6 +39,8 @@
     "APP_NAME": "BUNKER",
     "APP_HOST": "bunker.sonsofcrisis.com",
     "ORG_NAME": "SONSOFCRISIS",
+    // The public site: links to a show, and where the first shows' photos and clips are copied from.
+    "SITE_URL": "https://sonsofcrisis.com",
     // Cloudflare Access: your team name (the part before .cloudflareaccess.com)
     // and the Application Audience (AUD) tag from the Access application.
     "ACCESS_TEAM_DOMAIN": "shrill-river-b7c0",

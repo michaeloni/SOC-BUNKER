@@ -1,9 +1,18 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.11.0';
+export const APP_VERSION = '0.12.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.12.0',
+    date: '2026-12-24',
+    items: [
+      'The site: your shows are in here now. Copy in Sept 4 and Brainrot with one button, then look through their photos, clips, credits, lineup and order, and fix any fact.',
+      'Say who shot what by ticking photos. Names come from Contacts, and a new name is saved there. Photos without a credit are marked.',
+      'Add a new show, from scratch or from a Deal Desk show, and send photos straight into it. Changes don’t reach sonsofcrisis.com yet; that comes in a later update.',
+    ],
+  },
   {
     version: '0.11.0',
     date: '2026-12-24',

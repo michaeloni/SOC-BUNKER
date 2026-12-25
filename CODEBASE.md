@@ -19,7 +19,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 | Tour radar | `radar/page.tsx` (board), `radar/dates/[id]/page.tsx` (one date), `radar/digest/page.tsx`; `route.ts` files under `artists/`, `starter/`, `dates/`, `dates/[id]/{save,pass,cancel,reopen,pipeline,delete}/`, `sweep/` | Data from `lib/data/radar.ts`, shared bits in `components/radar.tsx`, the show trail in `components/trail.tsx`. The route files hand saves to Hono |
 | Promo kit | `promo/page.tsx` (event list), `promo/[id]/page.tsx` (one kit, 7 tabs by `?tab=`); route files `promo/[id]/{save,check,links,links/[lid]/remove}/route.ts` (POST) and `promo/[id]/qr/[tag]/route.ts` (GET) | Data from `lib/data/promo.ts`, tab markup in `components/promo.tsx`. The route files hand saves and QR codes to Hono |
 | Deal Desk | `deals/page.tsx` (list), `deals/pool/page.tsx` (ledger), `deals/[id]/page.tsx` (editor, 5 views by `?view=`); route files `deals/new`, `deals/sample`, `deals/pool/entry`, `deals/[id]/{save,lock,unlock,settle,reopen,sent,delete}` (POST to Hono), `deals/[id]/{letter,statement}` (old redirects, GET to Hono) and `deals/[id]/preview/[doc]/route.tsx` (POST, Next: the letter/statements drawn from the unsaved form) | Data from `lib/data/deals.ts` and `src/deals/store.ts`; markup in `components/deals/`. The editor is written out as plain HTML (see below) |
-| The site | `site/page.tsx` (send and see uploads), `site/[mid]/page.tsx` (one); route files `site/uploads/start`, `site/uploads/[mid]/{part/[n],finish}`, `site/[mid]/{retry,remove}` (POST), `site/media/[mid]/[file]` (GET, answers Range so iPhones play clips) | Needs the `site` capability (owners). Data `lib/data/site.ts`, saves `lib/saves/site.ts`, browser side `public/js/site-upload.js` |
+| The site | `site/page.tsx` (shows, and uploads in no show), `site/shows/new`, `site/shows/[sid]/page.tsx` (one show; `?credit=` ticks photos for a credit), `site/shows/[sid]/edit`, `site/[mid]/page.tsx` (one photo or clip); route files `site/shows/{copy,add}`, `site/shows/[sid]/{copy,save,remove,credit}` (POST), `site/shows/[sid]/show.json` (GET), `site/[mid]/move` (POST); route files `site/uploads/start`, `site/uploads/[mid]/{part/[n],finish}`, `site/[mid]/{retry,remove}` (POST), `site/media/[mid]/[file]` (GET, answers Range so iPhones play clips) | Needs the `site` capability (owners). Data `lib/data/site.ts` and `lib/data/siteShows.ts`, saves `lib/saves/site.ts` and `lib/saves/siteShows.ts`, browser side `public/js/site-upload.js` and `public/js/site-shows.js` |
 | Admin | `admin/people/page.tsx`, `settings/page.tsx`, `log/page.tsx`, `data/page.tsx` (all need the `admin` capability); route files `admin/route.ts` (`/admin` redirect, GET), `people/add`, `people/[id]`, `people/[id]/[state]`, `settings/[key]`, `data/backup` (POST to Hono), `data/export.json`, `data/[file]` (CSV, GET to Hono) | Data from `lib/data/admin.ts`, tab bar, help panels and settings fields in `components/admin.tsx`. Money and pool settings post as a normal page load (`data-full`) so their confirm page shows |
 | Help | `help/page.tsx` (the Help center), `help/[...slug]/page.tsx` (one guide; slugs have slashes, so a catch-all) | Guides live in `components/help.tsx` (`HELP`, `visibleHelp(role)`): one per tool, each with the capability it needs. An unknown guide or one your role can't see is "Not here" |
 
@@ -32,6 +32,7 @@ Next.js 16.5.3 (App Router, Turbopack) + React 19.3.1 + TypeScript on Cloudflare
 - `data/radar.ts` — Tour radar data: `radarRules()`, `loadDates()`, `coverage()` (artist name → agent, used by Shows and Contacts too), the filters and `matches()`, `loadRadarPage()`, `loadDatePage()`, and the digest (`digestDay()`, `digestText()`, `loadDigest()`). Flag rules are in `lib/radar/flags.ts`.
 - `data/deals.ts` — Deal Desk list and pool ledger: `poolBalance()`, `loadDealList()`, `loadLedger()`. One event's data is `getDeal()` in `lib/deals/store.ts`; the maths is `public/js/dealmath.js` (shared with the browser).
 - `data/site.ts` — uploads for the site: limits, `loadUploads()`, `loadMedia()`. `converter.ts` — talks to the converter Worker; `checkConverter()` runs when someone opens The site and writes down finished jobs, so nothing has to stay open while it converts.
+- `data/siteShows.ts` — the site's shows: `loadSiteShows()`, `loadSiteShow()`, and `exportShow()`, which gives a show as the site's own `show.json` and `media.json`. `site/first-shows.json` — the shows that were on the site before BUNKER (made by `scripts/site-shows.mjs`); `tests/site-shows.mjs` checks BUNKER against the site's code and files.
 - `format.ts` — `fmtDate()`.
 - `data/promo.ts` — Promo kit data: `TABS`, `TAB_HELP`, `linkBase()`, `slugOwner()`, `freeSlug()`, `loadPromo()` (also creates the kit row the first time a kit opens), `loadPromoList()`, `loadPromoPage()`. Copy, timeline and flyer specs are in `lib/promo/content.ts`.
 - `data/admin.ts` — Admin data: `SEATS`, `LOG_PAGE`, `tableNames()` (also used by the downloads in `lib/saves/adminData.ts`), `loadPeople()`, `loadSettings()`, `loadLog()`, `loadDataPage()`.
@@ -428,6 +429,15 @@ From `migrations/0018_site_media.sql`. Photos and clips for sonsofcrisis.com. Fi
 | `upload_id` | TEXT | R2's multipart id while `uploading`; R2 drops unfinished uploads after 7 days |
 | `w`, `h`, `seconds`, `web_size` | | the web copies; `from_w`, `from_h` are the original |
 | `added_by`, `added_at` | TEXT | |
+| `show_id` | INTEGER | the show it's in, or NULL |
+| `file` | TEXT | its permanent name there, `photos/05.jpg`; given when it's ready, never used twice in a show |
+| `pos` | INTEGER | its place in the order, lowest first |
+
+A `size` of 0 means it was copied from the site, so there is no original. A show's main video is `reel.mp4` and also has `phone.mp4`, `loop.mp4`, `loop-phone.mp4` and `first.jpg`.
+
+### `site_shows` and `site_credits`
+
+From `migrations/0019_site_shows.sql`, where every column is explained. The columns follow the site's `show.json`; `attendance`, `attendance_est`, `capacity` and `tickets_sold` are for the press kit only and must never reach a public file. `on_site` = 1 locks `address`; `copying` = 1 while its files are still being copied. `site_credits` links `media_id` to a contact.
 
 `site_parts` (`media_id`, `n`, `etag`): the 8 MB pieces that have arrived, deleted when the upload is finished.
 

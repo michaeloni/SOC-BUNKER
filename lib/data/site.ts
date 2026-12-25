@@ -23,6 +23,10 @@ export type Media = {
   web_size: number | null;
   added_by: string;
   added_at: string;
+  /** The show it's in (site_shows), its permanent name there (photos/05.jpg) and its place in the order. */
+  show_id: number | null;
+  file: string | null;
+  pos: number | null;
 };
 
 const MB = 1024 * 1024;
@@ -40,17 +44,22 @@ export const COPIES: Record<string, string> = {
   '640.jpg': 'image/jpeg',
   'clip.mp4': 'video/mp4',
   'poster.jpg': 'image/jpeg',
+  // Only a show's main video has these: the phone copy, the silent loops and its first frame.
+  'phone.mp4': 'video/mp4',
+  'loop.mp4': 'video/mp4',
+  'loop-phone.mp4': 'video/mp4',
+  'first.jpg': 'image/jpeg',
 };
 
 export const mediaUrl = (id: number, file: string) => `/site/media/${id}/${file}`;
 
-/** The newest uploads, after asking the converter about the ones it's busy with. */
+/** The newest uploads that aren't in a show, after asking the converter about the ones it's busy with. */
 export async function loadUploads(env: Bindings, wanted: number) {
   const converter = await checkConverter(env);
   const show = Math.min(Math.max(wanted || PAGE, PAGE), 1000);
   const [list, sums] = await Promise.all([
-    env.DB.prepare('SELECT * FROM site_media ORDER BY id DESC LIMIT ?').bind(show).all<Media>(),
-    env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN state = 'uploading' THEN 0 ELSE size + COALESCE(web_size, 0) END), 0) AS bytes FROM site_media").first<{ n: number; bytes: number }>(),
+    env.DB.prepare('SELECT * FROM site_media WHERE show_id IS NULL ORDER BY id DESC LIMIT ?').bind(show).all<Media>(),
+    env.DB.prepare("SELECT COUNT(CASE WHEN show_id IS NULL THEN 1 END) AS n, COALESCE(SUM(CASE WHEN state = 'uploading' THEN 0 ELSE size + COALESCE(web_size, 0) END), 0) AS bytes FROM site_media").first<{ n: number; bytes: number }>(),
   ]);
   const total = sums?.n ?? 0;
   return { list: list.results, total, bytes: sums?.bytes ?? 0, next: total > show ? show + PAGE : null, ...converter };

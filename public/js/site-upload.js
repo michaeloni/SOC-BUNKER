@@ -1,6 +1,6 @@
 // The site: sends photos and clips from this device, in pieces, straight on through a bad signal.
 // Each file: POST /site/uploads/start, then its pieces to /site/uploads/<id>/part/<n>, then /finish (lib/saves/site.ts).
-// Also redraws the uploads while the converter is busy. Loaded by PageScript on /site and /site/<id>.
+// Also redraws the uploads while the converter is busy. Loaded by PageScript on /site, /site/<id> and a show's page.
 
 const FILES_AT_ONCE = 3;
 const PIECES_AT_ONCE = 4; // over all files together
@@ -79,7 +79,7 @@ async function sendFile(it, again = true) {
   } catch {
     throw new Stop('This file couldn’t be read. Pick it again.');
   }
-  const up = await send('/site/uploads/start', JSON.stringify({ name: file.name, size: file.size, print }));
+  const up = await send('/site/uploads/start', JSON.stringify({ name: file.name, size: file.size, print, show: Number($('send')?.dataset.show) || undefined }));
   if (up.already) return 'already';
   const have = new Set(up.have);
   const size = (n) => Math.min(up.part, file.size - up.part * (n - 1));
@@ -271,10 +271,15 @@ async function redraw() {
   loading = true;
   try {
     const r = await fetch(location.href, { credentials: 'same-origin' });
-    const now = new DOMParser().parseFromString(await r.text(), 'text/html').getElementById('site-media');
+    const page = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const now = page.getElementById('site-media');
     const old = $('site-media');
     // Never swap a clip out from under someone watching it.
-    if (r.ok && now && old && !old.querySelector('video')) window.Idiomorph.morph(old, now, { morphStyle: 'outerHTML' });
+    if (r.ok && now && old && !old.querySelector('video')) {
+      window.Idiomorph.morph(old, now, { morphStyle: 'outerHTML' });
+      // A show's page counts them and lists the credits beside the photos.
+      for (const id of ['site-count', 'site-credits']) if ($(id) && page.getElementById(id)) window.Idiomorph.morph($(id), page.getElementById(id), { morphStyle: 'outerHTML' });
+    }
   } catch {}
   loading = false;
   later();

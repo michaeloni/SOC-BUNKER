@@ -5,6 +5,7 @@ interface __BaseEnv_Env {
 	DB: D1Database;
 	APP_NAME: "BUNKER";
 	APP_HOST: "bunker.sonsofcrisis.com";
+	SITE_URL: "https://sonsofcrisis.com";
 	ORG_NAME: "SONSOFCRISIS";
 	ACCESS_TEAM_DOMAIN: "";
 	ACCESS_AUD: "";
@@ -18,7 +19,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "APP_NAME" | "APP_HOST" | "ORG_NAME" | "ACCESS_TEAM_DOMAIN" | "ACCESS_AUD" | "BOOTSTRAP_OWNERS">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "APP_NAME" | "APP_HOST" | "ORG_NAME" | "SITE_URL" | "ACCESS_TEAM_DOMAIN" | "ACCESS_AUD" | "BOOTSTRAP_OWNERS">> {}
 }
 declare module "*.txt" {
 	const value: string;
