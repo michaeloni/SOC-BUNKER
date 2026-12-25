@@ -5,13 +5,21 @@ import { flash, type Ctx } from '../actions';
 import { logStatement } from '../db';
 import { str, validDate } from '../data/contacts';
 import type { Media } from '../data/site';
+import { FACTS, type Patch } from '../data/siteHistory';
 import {
   addressFor, exportShow, FIRST_SHOWS, getSiteShow, loadSiteShow, numberStatements, REEL, slug, type ShowFile, type SiteShow,
 } from '../data/siteShows';
+import { nameOf } from './siteDown';
+import { commit, remember } from './siteHistory';
 
 const TOOL = 'site';
 const who = (c: Ctx) => c.get('user').email;
 const show = (c: Ctx) => getSiteShow(c.env.DB, Number(c.req.param('sid')));
+/** The same, if it isn't taken down: nothing in a show that's down can be changed. */
+const upShow = async (c: Ctx) => {
+  const s = await show(c);
+  return s?.down_at ? null : s;
+};
 
 /** The contact with this name (any case), or a new one. */
 async function person(c: Ctx, name: string, fill: { instagram: string; role: string }): Promise<{ id: number; added: boolean }> {
@@ -54,7 +62,7 @@ export const copyStart = async (c: Ctx) => {
       .first<{ id: number }>();
     if (!made) continue;
     last = made.id;
-    await logStatement(db, { actor: who(c), tool: TOOL, entity: 'show', entityId: made.id, action: 'create', summary: `Copied in from the site: ${f.name}` }).run();
+    await db.batch(remember(db, who(c), { id: made.id, name: f.name }, 'copied in from the site', null, 'create'));
   }
   if (!last) flash(c, 'ok', 'They’re already here.');
   return c.redirect('/site', 303);
@@ -126,8 +134,8 @@ async function copyOne(c: Ctx, s: SiteShow, f: ShowFile, file: string, info: { w
     // size 0: the original isn't in BUNKER, only the site's copies.
     await db.batch([
       db
-        .prepare("INSERT INTO site_media (kind, name, size, print, folder, state, w, h, seconds, web_size, added_by, show_id, file, pos) VALUES (?, ?, 0, '', ?, 'ready', ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(photo ? 'photo' : 'clip', info.from, folder, info.w, info.h, info.seconds ?? null, size, who(c), s.id, file, at < 0 ? f.order.length + 1 : at + 1),
+        .prepare("INSERT INTO site_media (kind, name, size, print, folder, state, w, h, seconds, web_size, added_by, show_id, file, pos, main_state) VALUES (?, ?, 0, '', ?, 'ready', ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(photo ? 'photo' : 'clip', info.from, folder, info.w, info.h, info.seconds ?? null, size, who(c), s.id, file, at < 0 ? f.order.length + 1 : at + 1, file === REEL ? 'ready' : null),
       ...credited.map((p) => db.prepare(`INSERT INTO site_credits (media_id, contact_id) VALUES (${id}, ?)`).bind(folder, p)),
       ...(f.cover === file ? [db.prepare(`UPDATE site_shows SET cover_id = ${id} WHERE id = ?`).bind(folder, s.id)] : []),
       ...(f.background === file ? [db.prepare(`UPDATE site_shows SET background_id = ${id} WHERE id = ?`).bind(folder, s.id)] : []),
@@ -173,11 +181,6 @@ function readShow(f: FormData) {
   return { x, bad, host: own ? '' : str(f, 'host', 120), hostInstagram: handle(str(f, 'host_instagram', 80)), event: Number(f.get('event_id')) || null };
 }
 
-const LABEL: Record<string, string> = {
-  name: 'name', date: 'date', type: 'kind of night', venue: 'venue', city: 'city', own_show: 'who hosted', host_id: 'who hosted', lineup: 'lineup', lineup_more: '“and more”', note: 'note',
-  tickets_url: 'ticket link', attendance: 'turnout', attendance_est: 'turnout', capacity: 'capacity', tickets_sold: 'tickets sold', press_kit: 'press kit', event_id: 'Deal Desk show', address: 'link',
-};
-
 /** An address (or folder) nobody else has: adds -2, -3… when it's taken. */
 async function free(db: D1Database, sql: string, args: (string | number)[], base: string) {
   for (let i = 1; ; i++) {
@@ -199,14 +202,14 @@ export const create = async (c: Ctx) => {
   const row = { ...r.x, host_id: host?.id ?? null, event_id: r.event, folder, address: await free(db, FREE_ADDRESS, [r.x.date.slice(0, 4), 0], addressFor(r.x.name, r.x.date)), created_by: who(c) };
   const keys = Object.keys(row);
   const made = await db.prepare(`INSERT INTO site_shows (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')}) RETURNING id`).bind(...Object.values(row)).first<{ id: number }>();
-  await logStatement(db, { actor: who(c), tool: TOOL, entity: 'show', entityId: made!.id, action: 'create', summary: `Added ${r.x.name} for the site` }).run();
+  await db.batch(remember(db, who(c), { id: made!.id, name: r.x.name }, 'added the show', null, 'create'));
   flash(c, 'ok', 'Added. Now send its photos and clips.');
   return c.redirect(`/site/shows/${made!.id}`, 303);
 };
 
 export const save = async (c: Ctx) => {
   const db = c.env.DB;
-  const s = await show(c);
+  const s = await upShow(c);
   if (!s) return c.notFound();
   const r = readShow(await c.req.formData());
   if (r.bad) {
@@ -220,12 +223,9 @@ export const save = async (c: Ctx) => {
   const keys = Object.keys(row) as (keyof typeof row)[];
   const changed = keys.filter((k) => row[k] !== s[k]);
   if (changed.length) {
-    await db.batch([
-      db.prepare(`UPDATE site_shows SET ${changed.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...changed.map((k) => row[k]), s.id),
-      logStatement(db, { actor: who(c), tool: TOOL, entity: 'show', entityId: s.id, action: 'update', summary: `${r.x.name}: ${[...new Set(changed.map((k) => LABEL[k]))].join(', ')}` }),
-    ]);
-  }
-  flash(c, 'ok', changed.length ? 'Saved.' : 'No changes to save.');
+    const what = `changed the ${[...new Set(changed.map((k) => FACTS[k]))].join(', ')}`;
+    flash(c, 'ok', 'Saved.', await commit(c, { id: s.id, name: r.x.name }, what, { show: Object.fromEntries(changed.map((k) => [k, [s[k], row[k]]])) }));
+  } else flash(c, 'ok', 'No changes to save.');
   return c.redirect(`/site/shows/${s.id}`, 303);
 };
 
@@ -248,7 +248,7 @@ export const remove = async (c: Ctx) => {
 /** Says who shot the ticked photos and clips. Replaces whoever was credited; an empty name takes the credit off. */
 export const credit = async (c: Ctx) => {
   const db = c.env.DB;
-  const s = await show(c);
+  const s = await upShow(c);
   if (!s) return c.notFound();
   const f = await c.req.formData();
   const picked = [...new Set(f.getAll('m').map(Number))].filter((n) => Number.isSafeInteger(n) && n > 0);
@@ -261,17 +261,21 @@ export const credit = async (c: Ctx) => {
     return c.redirect(back.startsWith('/site/shows') ? `${back}?credit=all` : back, 303);
   }
   const p = clear ? null : await person(c, name, { instagram: handle(str(f, 'instagram', 80)), role: 'Photographer' });
-  const inShow = new Set((await db.prepare('SELECT id FROM site_media WHERE show_id = ?').bind(s.id).all<{ id: number }>()).results.map((r) => r.id));
-  const ids = picked.filter((n) => inShow.has(n));
+  // Who's credited now, for Undo. Only what's in this show counts.
+  const had = new Map<number, number[]>();
+  for (const r of (
+    await db.prepare('SELECT m.id, c.contact_id FROM site_media m LEFT JOIN site_credits c ON c.media_id = m.id WHERE m.show_id = ? AND m.down_at IS NULL ORDER BY c.rowid').bind(s.id).all<{ id: number; contact_id: number | null }>()
+  ).results) had.set(r.id, [...(had.get(r.id) ?? []), ...(r.contact_id == null ? [] : [r.contact_id])]);
+  const ids = picked.filter((n) => had.has(n));
   const n = `${ids.length} ${ids.length === 1 ? 'photo or clip' : 'photos and clips'}`;
-  // The ids are whole numbers checked above, so they can go in as a JSON list.
-  const list = JSON.stringify(ids);
-  await db.batch([
-    db.prepare('DELETE FROM site_credits WHERE media_id IN (SELECT value FROM json_each(?))').bind(list),
-    ...(p ? [db.prepare('INSERT INTO site_credits (media_id, contact_id) SELECT value, ? FROM json_each(?)').bind(p.id, list)] : []),
-    logStatement(db, { actor: who(c), tool: TOOL, entity: 'show', entityId: s.id, action: 'update', summary: p ? `${s.name}: credited ${n} to ${name}` : `${s.name}: took the credit off ${n}` }),
-  ]);
-  flash(c, 'ok', p ? `Credited ${n} to ${name}.${p.added ? ' They’re in Contacts now too.' : ''}` : `Credit taken off ${n}.`);
+  const credits: Patch['credits'] = {};
+  for (const id of ids) if (had.get(id)!.join() !== (p ? String(p.id) : '')) credits[id] = [had.get(id)!, p ? [p.id] : []];
+  if (!Object.keys(credits).length) {
+    flash(c, 'ok', 'No changes to save.');
+    return c.redirect(back, 303);
+  }
+  const done = await commit(c, s, p ? `credited ${n} to ${name}` : `took the credit off ${n}`, { credits });
+  flash(c, 'ok', p ? `Credited ${n} to ${name}.${p.added ? ' They’re in Contacts now too.' : ''}` : `Credit taken off ${n}.`, done);
   return c.redirect(back, 303);
 };
 
@@ -292,7 +296,12 @@ export const move = async (c: Ctx) => {
   if (!m) return c.notFound();
   const to = Number((await c.req.formData()).get('show')) || null;
   const s = to ? await getSiteShow(db, to) : null;
-  if ((to && !s) || to === m.show_id) return c.redirect(`/site/${m.id}`, 303);
+  const from = m.show_id ? await getSiteShow(db, m.show_id) : null;
+  if ((to && !s) || to === m.show_id || m.down_at || from?.down_at || s?.down_at) return c.redirect(`/site/${m.id}`, 303);
+  if (from?.copying) {
+    flash(c, 'err', 'Its show is still being copied in. Try again once that’s done.');
+    return c.redirect(`/site/${m.id}`, 303);
+  }
   if (m.file === REEL) {
     flash(c, 'err', 'This is the show’s main video, so it stays with it.');
     return c.redirect(`/site/${m.id}`, 303);
@@ -302,7 +311,8 @@ export const move = async (c: Ctx) => {
     db.prepare('UPDATE site_shows SET cover_id = NULLIF(cover_id, ?1), background_id = NULLIF(background_id, ?1) WHERE id = ?2').bind(m.id, m.show_id),
     ...(s ? placeStatements(db, m.id, s.id) : [db.prepare('UPDATE site_media SET show_id = NULL, file = NULL, pos = NULL WHERE id = ?').bind(m.id)]),
     ...(s && m.state === 'ready' ? numberStatements(db, m.id) : []),
-    logStatement(db, { actor: who(c), tool: TOOL, entity: m.kind, entityId: m.id, action: 'update', summary: s ? `${m.name}: put in ${s.name}` : `${m.name}: taken out of its show` }),
+    ...(from ? remember(db, who(c), from, `moved ${nameOf(m)} ${s ? `to ${s.name}` : 'out of the show'}`, null) : []),
+    ...(s ? remember(db, who(c), s, `put ${m.name} in${from ? `, from ${from.name}` : ''}`, null) : []),
   ]);
   flash(c, 'ok', s ? `It’s in ${s.name} now.` : 'It’s not in a show anymore.');
   return c.redirect(`/site/${m.id}`, 303);

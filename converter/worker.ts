@@ -1,11 +1,12 @@
 // The converter's front desk. BUNKER hands it a job ("make web copies of this original"); it waits in line, the
 // machine (server.mjs) is switched on, the copies are saved beside the original, and the machine is switched off.
 //
-//   POST   /jobs      { id, input, output, size }   put it in line (asking twice is fine; smallest goes first)
+//   POST   /jobs      { id, input, output, size, make }   put it in line (asking twice is fine; smallest goes first)
 //   GET    /jobs/7                            how it's going (404: never heard of it)
 //   DELETE /jobs/7                            forget it
 //
-// input is the original's key in the bucket; output is the folder (key prefix) for the copies.
+// input is the original's key in the bucket; output is the folder (key prefix) for the copies. make is only there for a
+// show's main video (recipes.mjs, mainVideo).
 
 import { DurableObject } from 'cloudflare:workers';
 
@@ -33,6 +34,7 @@ export type Job = {
   input: string;
   output: string;
   size: number;
+  make?: 'main' | 'extras';
   state: 'waiting' | 'working' | 'done' | 'failed';
   progress: number;
   tries: number;
@@ -48,10 +50,10 @@ export class Converter extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     const id = Number(new URL(req.url).pathname.split('/')[2]);
     if (req.method === 'POST') {
-      const { id, input, output, size } = await req.json<Pick<Job, 'id' | 'input' | 'output' | 'size'>>();
+      const { id, input, output, size, make } = await req.json<Pick<Job, 'id' | 'input' | 'output' | 'size' | 'make'>>();
       const have = await this.ctx.storage.get<Job>(key(id));
       if (!have || have.state === 'failed') {
-        await this.ctx.storage.put<Job>(key(id), { id, input, output, size, state: 'waiting', progress: 0, tries: 0, added: Date.now() });
+        await this.ctx.storage.put<Job>(key(id), { id, input, output, size, make, state: 'waiting', progress: 0, tries: 0, added: Date.now() });
       }
       // Never pushes back a wake-up that's already coming.
       const at = await this.ctx.storage.getAlarm();
@@ -98,7 +100,7 @@ export class Converter extends DurableObject<Env> {
       }
       await this.start();
       await this.ask(`/jobs/${job.id}/in`, { method: 'PUT', body: original.body });
-      await this.ask(`/jobs/${job.id}/run`, { method: 'POST' });
+      await this.ask(`/jobs/${job.id}/run${job.make ? `-${job.make}` : ''}`, { method: 'POST' });
       await this.save({ ...job, state: 'working', progress: 0, started: Date.now() });
       return 500;
     }

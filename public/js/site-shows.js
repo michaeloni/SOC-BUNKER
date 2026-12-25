@@ -1,5 +1,5 @@
-// The site's shows: copies a show's photos and clips from the site, a few at a time, and helps tick them for a credit.
-// Loaded by PageScript on /site and a show's page. Without it, the same buttons work one press at a time.
+// The site's shows: copies a show's photos and clips from the site, a few at a time, helps tick them for a credit, and
+// moves the cover. Loaded by PageScript on /site, a show's page and its cover page. Copying works without it, one press at a time.
 
 const pause = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
@@ -75,3 +75,30 @@ const begin = () => {
 };
 document.addEventListener('soc:updated', begin); // app.js swaps pages in without loading this file again
 begin();
+
+// ---------- The cover: which part of it phones show ----------
+
+const slider = () => document.querySelector('.cover-form [name=at]');
+const cut = () => document.querySelector('.cover-pics')?.style.setProperty('--at', slider().value);
+document.addEventListener('input', (e) => e.target === slider() && cut());
+let pulling = null;
+document.addEventListener('pointerdown', (e) => {
+  const box = e.target.closest?.('[data-cover-drag]');
+  if (!box || e.button) return;
+  const side = box.closest('.cover-pics').dataset.way;
+  const r = box.getBoundingClientRect();
+  const part = Number(box.closest('.cover-pics').style.getPropertyValue('--part'));
+  pulling = { id: e.pointerId, side, from: side === 'x' ? r.left : r.top, long: side === 'x' ? r.width : r.height, part };
+  box.setPointerCapture(e.pointerId);
+  pull(e);
+});
+/** Puts the middle of the bright part under the finger. */
+function pull(e) {
+  const g = pulling;
+  if (g?.id !== e.pointerId || g.part >= 1) return;
+  const at = ((g.side === 'x' ? e.clientX : e.clientY) - g.from) / g.long;
+  slider().value = Math.round(Math.max(0, Math.min(1, (at - g.part / 2) / (1 - g.part))) * 100);
+  cut();
+}
+document.addEventListener('pointermove', pull);
+for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => (pulling = null));

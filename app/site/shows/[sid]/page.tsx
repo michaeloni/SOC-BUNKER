@@ -4,16 +4,16 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Shell } from '../../../../components/Shell';
-import { Card, FlashBanner } from '../../../../components/parts';
+import { Card, FlashBanner, When } from '../../../../components/parts';
 import { PageScript } from '../../../../components/PageScript';
 import { ContactLink, PeopleList } from '../../../../components/contactLinks';
-import { CopyForm, countText, MediaTile, placeLine, SendCard, siteHelp } from '../../../../components/site';
+import { CopyForm, countText, daysText, MediaTile, placeLine, SendCard, siteHelp } from '../../../../components/site';
 import { cf, pageTitle, takeFlash } from '../../../../lib/session';
 import { frame } from '../../../../lib/frame';
 import { fmtDate } from '../../../../lib/format';
-import { fmtLength, mediaUrl, type Media } from '../../../../lib/data/site';
+import { daysLeft, fmtLength, mediaUrl, type Media } from '../../../../lib/data/site';
 import { loadContactRefs } from '../../../../lib/data/contacts';
-import { coverOf, FIRST, inPressKit, instagramLink, lineupOf, loadSiteShow, REEL, shotBy, siteLink } from '../../../../lib/data/siteShows';
+import { countDown, coverOf, FIRST, gridOf, inPressKit, instagramLink, lineupOf, loadSiteShow, reelOf, shotBy, siteLink } from '../../../../lib/data/siteShows';
 import { APP_VERSION } from '../../../../lib/whats-new';
 
 export const dynamic = 'force-dynamic';
@@ -29,20 +29,23 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
   const { sid } = await params;
   if (!/^[0-9]+$/.test(sid)) notFound();
   const { env } = await cf();
-  const [p, people, flash] = await Promise.all([loadSiteShow(env, Number(sid)), loadContactRefs(f.db), takeFlash()]);
+  const [p, people, taken, flash] = await Promise.all([loadSiteShow(env, Number(sid)), loadContactRefs(f.db), countDown(f.db, Number(sid)), takeFlash()]);
   if (!p) notFound();
   const { s, media, credits, host, answering, progress } = p;
   const asked = (await searchParams).credit;
-  const crediting = !!asked && media.length > 0;
+  const isDown = !!s.down_at;
+  const fixed = isDown || !!s.copying; // nothing can be moved or taken down
+  const crediting = !!asked && media.length > 0 && !isDown;
   const who = shotBy(p);
   const has = new Set(credits.map((c) => c.media_id));
   const missing = media.filter((m) => !has.has(m.id));
   const cover = coverOf(p);
-  const reel = media.find((m) => m.file === REEL);
+  const reel = reelOf(media);
   // The site shows the cover and the main video above the grid, so they don't use up one of the first 12.
-  const grid = media.filter((m) => m !== cover && m !== reel);
+  const grid = gridOf(p);
   const lineup = lineupOf(s);
-  const busy = media.some((m) => m.state === 'queued' || m.state === 'working');
+  const making = reel?.main_state === 'making';
+  const busy = making || media.some((m) => m.state === 'queued' || m.state === 'working');
   const tile = (m: Media) => <MediaTile key={m.id} m={m} answering={answering} progress={progress.get(m.id)} flag={has.has(m.id) ? undefined : 'No credit'} />;
   const numbers = [
     s.attendance != null && ['Turnout', `${s.attendance_est ? 'About ' : ''}${s.attendance.toLocaleString('en-US')}`],
@@ -56,6 +59,23 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
         <a href="/site">The site</a> / {s.name}
       </p>
       <FlashBanner flash={flash} />
+      {s.down_at && (
+        <section className="card is-down">
+          <p>
+            <b>This show is taken down</b>, <When iso={s.down_at} />. It gets deleted for good in {daysText(daysLeft(s.down_at))}.
+          </p>
+          <div className="btns">
+            <form method="post" action={`/site/shows/${s.id}/up`}>
+              <button className="btn pri">Bring it back</button>
+            </form>
+            <form method="post" action={`/site/shows/${s.id}/erase`}>
+              <button className="btn danger" data-confirm={`Delete ${s.name} for good? Its facts, history, photos and clips go, originals included. This can’t be undone.`} data-confirm-ok="Delete for good" data-danger="">
+                Delete for good
+              </button>
+            </form>
+          </div>
+        </section>
+      )}
       {crediting ? (
         <form method="post" action={`/site/shows/${s.id}/credit`} id="credit">
           <PeopleList id="credit-people" people={people} />
@@ -127,8 +147,18 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
               {s.note && <p>{s.note}</p>}
               <p className="small faint">{s.on_site ? 'On the site. Changes you make here don’t reach it yet.' : 'Not on the site yet.'}</p>
               <div className="btns">
-                <a className="btn" href={`/site/shows/${s.id}/edit`}>
-                  Edit facts
+                {!isDown && (
+                  <a className="btn" href={`/site/shows/${s.id}/edit`}>
+                    Edit facts
+                  </a>
+                )}
+                {!fixed && cover && (
+                  <a className="btn" href={`/site/shows/${s.id}/cover`}>
+                    Change cover
+                  </a>
+                )}
+                <a className="btn ghost" href={`/site/shows/${s.id}/history`}>
+                  History
                 </a>
                 {!!s.on_site && (
                   <a className="btn ghost" href={siteLink(env, s)} target="_blank" rel="noopener">
@@ -156,7 +186,7 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
                     <span className="num muted">{c.files.length}</span>
                   </li>
                 ))}
-                {missing.length > 0 && (
+                {missing.length > 0 && !isDown && (
                   <li>
                     <a className="warn" href="?credit=missing">
                       Without a credit
@@ -165,7 +195,7 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
                   </li>
                 )}
               </ul>
-              {media.length > 0 && (
+              {media.length > 0 && !isDown && (
                 <a className="btn sm mt" href="?credit=all">
                   Change credits
                 </a>
@@ -205,7 +235,7 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
             <h2>Photos and clips</h2>
             <span className="small faint" id="site-count">{countText(media.length)}</span>
           </div>
-          <SendCard on={!!env.SITE} show={s.id} />
+          {!isDown && <SendCard on={!!env.SITE} show={s.id} />}
           <section id="site-media" data-busy={busy && answering ? '' : undefined}>
             {busy && !answering && <div className="flash flash-info">The converter isn’t answering right now. Everything you sent is safe and will be converted once it’s back.</div>}
             {(cover || reel) && (
@@ -215,11 +245,24 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
                   {cover && tile(cover)}
                   {reel && tile(reel)}
                 </ul>
+                {making && <p className="small muted under-grid">Making the main video’s copies{progress.get(reel.id) ? `, ${Math.round(progress.get(reel.id)! * 100)}%` : ''}. You don’t have to wait.</p>}
+                {reel?.main_state === 'failed' && (
+                  <p className="small neg under-grid">
+                    The main video’s copies couldn’t be made. <a href={`/site/${reel.id}`}>Open it to try again</a>
+                  </p>
+                )}
               </>
             )}
             {grid.length > 0 && (
               <>
-                <h3 className="grid-head">{grid.length > FIRST ? `First ${FIRST}` : 'In order'}</h3>
+                <div className="grid-head with-btn">
+                  <h3>{grid.length > FIRST ? `First ${FIRST}` : 'In order'}</h3>
+                  {!fixed && grid.length > 1 && (
+                    <a className="btn sm" href={`/site/shows/${s.id}/order`}>
+                      Change the order
+                    </a>
+                  )}
+                </div>
                 <ul className="media-grid">{grid.slice(0, FIRST).map(tile)}</ul>
               </>
             )}
@@ -230,6 +273,11 @@ export default async function SiteShowPage({ params, searchParams }: Props) {
               </>
             )}
           </section>
+          {taken > 0 && !isDown && (
+            <p className="small faint mt">
+              <a href="/site/down">{taken === 1 ? '1 photo or clip is' : `${taken} photos and clips are`} taken down</a>
+            </p>
+          )}
           <p className="small faint mt">
             <a href={`/site/shows/${s.id}/show.json`}>Download this show as a file</a>, with its facts, credits, order and press kit numbers.
           </p>

@@ -1,10 +1,10 @@
 // The site › a show › Edit facts. The form posts to /site/shows/[sid]/save.
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Shell } from '../../../../../components/Shell';
 import { Card, FlashBanner } from '../../../../../components/parts';
-import { ShowForm, siteHelp } from '../../../../../components/site';
+import { downQuestion, ShowForm, siteHelp } from '../../../../../components/site';
 import { frame } from '../../../../../lib/frame';
 import { pageTitle, takeFlash } from '../../../../../lib/session';
 import { loadContactRefs } from '../../../../../lib/data/contacts';
@@ -21,6 +21,7 @@ export default async function EditSiteShow({ params }: { params: Promise<{ sid: 
   const { sid } = await params;
   const s = /^[0-9]+$/.test(sid) ? await getSiteShow(db, Number(sid)) : null;
   if (!s) notFound();
+  if (s.down_at) redirect(`/site/shows/${s.id}`);
   const [people, deals, host, files, flash] = await Promise.all([
     loadContactRefs(db),
     loadDealShows(db, s.event_id),
@@ -37,6 +38,13 @@ export default async function EditSiteShow({ params }: { params: Promise<{ sid: 
       <Card>
         <ShowForm x={{ ...s, lineup: lineupOf(s), host: host?.name }} action={`/site/shows/${s.id}/save`} submit="Save" people={people} deals={deals} orgName={f.orgName} />
       </Card>
+      {(!!s.on_site || !!files?.n) && !s.copying && (
+        <form method="post" action={`/site/shows/${s.id}/down`} className="mt">
+          <button className="btn danger" data-confirm={downQuestion(`${s.name} and all its photos and clips`, !!s.on_site)} data-confirm-ok="Take it down" data-danger="">
+            Take this show down
+          </button>
+        </form>
+      )}
       {!s.on_site && files?.n === 0 && (
         <form method="post" action={`/site/shows/${s.id}/remove`} className="mt">
           <button className="btn danger" data-confirm={`Delete ${s.name}? It has no photos or clips, so only its facts go.`} data-confirm-ok="Delete" data-danger="">

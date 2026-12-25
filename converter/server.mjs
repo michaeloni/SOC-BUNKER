@@ -2,7 +2,7 @@
 // It has no internet access and no keys: files come in and go out through worker.ts only.
 //
 //   PUT    /jobs/7/in          the original
-//   POST   /jobs/7/run         start (answers at once)
+//   POST   /jobs/7/run         start (answers at once); run-main or run-extras for a show's main video
 //   GET    /jobs/7             { state: 'working' | 'done' | 'failed', progress, ... }
 //   GET    /jobs/7/out/x.jpg   one finished copy
 //   DELETE /jobs/7             tidy up
@@ -22,12 +22,12 @@ const json = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
-async function start(id, dir) {
+async function start(id, dir, make) {
   const job = { state: 'working', progress: 0 };
   jobs.set(id, job);
   const began = Date.now();
   try {
-    const result = await convert(join(dir, 'in'), dir, (x) => (job.progress = x));
+    const result = await convert(join(dir, 'in'), dir, (x) => (job.progress = x), make);
     Object.assign(job, result, { state: 'done', progress: 1 });
     console.log(`job ${id}: ${result.kind} done in ${((Date.now() - began) / 1000).toFixed(1)}s`);
   } catch (e) {
@@ -39,7 +39,7 @@ async function start(id, dir) {
 createServer(async (req, res) => {
   try {
     if (req.url === '/health') return json(res, 200, { ok: true });
-    const m = /^\/jobs\/(\d+)(?:\/(in|run|out)(?:\/([\w-]+\.\w+))?)?$/.exec(req.url);
+    const m = /^\/jobs\/(\d+)(?:\/(in|run|run-main|run-extras|out)(?:\/([\w-]+\.\w+))?)?$/.exec(req.url);
     if (!m) return json(res, 404, {});
     const [, id, what, name] = m;
     const dir = join(WORK, 'jobs', id);
@@ -50,8 +50,8 @@ createServer(async (req, res) => {
       await pipeline(req, createWriteStream(join(dir, 'in')));
       return json(res, 200, { size: (await stat(join(dir, 'in'))).size });
     }
-    if (what === 'run' && req.method === 'POST') {
-      if (jobs.get(id)?.state !== 'working') start(id, dir);
+    if (what?.startsWith('run') && req.method === 'POST') {
+      if (jobs.get(id)?.state !== 'working') start(id, dir, what.split('-')[1]);
       return json(res, 202, {});
     }
     if (what === 'out' && name && req.method === 'GET') {

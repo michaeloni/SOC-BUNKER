@@ -1,18 +1,19 @@
 // The site › one photo or clip: look at the web copy, say who shot it, put it in a show, download the original,
-// try again, remove.
+// try again, take
+// it down or bring it back; for a photo, make it the cover; for a clip, make it the main video.
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Shell } from '../../../components/Shell';
 import { FlashBanner, When } from '../../../components/parts';
 import { PageScript } from '../../../components/PageScript';
-import { siteHelp, stateText } from '../../../components/site';
+import { daysText, downQuestion, siteHelp, stateText } from '../../../components/site';
 import { cf, pageTitle, takeFlash } from '../../../lib/session';
 import { frame } from '../../../lib/frame';
-import { fmtBytes, fmtLength, loadMedia, mediaUrl } from '../../../lib/data/site';
+import { daysLeft, fmtBytes, fmtLength, loadMedia, mediaUrl } from '../../../lib/data/site';
 import { fmtDate } from '../../../lib/format';
 import { loadContactRefs } from '../../../lib/data/contacts';
-import { REEL } from '../../../lib/data/siteShows';
+import { getSiteShow, REEL } from '../../../lib/data/siteShows';
 import { PeopleList } from '../../../components/contactLinks';
 import { APP_VERSION } from '../../../lib/whats-new';
 
@@ -32,14 +33,18 @@ export default async function OneUpload({ params }: { params: Promise<{ mid: str
   const what = m.kind === 'photo' ? 'photo' : 'clip';
   // The first shows' files were copied from the site, which only has the web copies.
   const copied = m.size === 0;
-  const busy = m.state === 'queued' || m.state === 'working';
-  const [by, shows, credits, people] = await Promise.all([
+  const busy = m.state === 'queued' || m.state === 'working' || m.main_state === 'making';
+  const [by, show, shows, credits, people] = await Promise.all([
     f.db.prepare('SELECT name FROM people WHERE email = ?').bind(m.added_by).first<{ name: string }>(),
-    f.db.prepare('SELECT id, name, date FROM site_shows ORDER BY date DESC, id DESC').all<{ id: number; name: string; date: string }>(),
+    m.show_id ? getSiteShow(f.db, m.show_id) : null,
+    f.db.prepare('SELECT id, name, date FROM site_shows WHERE down_at IS NULL ORDER BY date DESC, id DESC').all<{ id: number; name: string; date: string }>(),
     f.db.prepare('SELECT p.id, p.name FROM site_credits c JOIN contacts p ON p.id = c.contact_id WHERE c.media_id = ? ORDER BY c.rowid').bind(m.id).all<{ id: number; name: string }>(),
     loadContactRefs(f.db),
   ]);
-  const show = shows.results.find((s) => s.id === m.show_id);
+  const isDown = !!m.down_at || !!show?.down_at;
+  const ready = m.state === 'ready';
+  const reel = m.file === REEL;
+  const set = !!show && ready && !isDown && !show.copying; // it can be made the cover or main video, or taken down
   return (
     <Shell {...f} title="The site" nav="site" help={siteHelp}>
       <FlashBanner flash={flash} />
@@ -60,9 +65,17 @@ export default async function OneUpload({ params }: { params: Promise<{ mid: str
         )}
         <div className="card media-facts">
           {m.state !== 'ready' && <p className={`strong${m.state === 'failed' ? ' neg' : ''}`}>{stateText(m, answering, progress.get(m.id))}</p>}
+          {m.down_at && (
+            <p>
+              <b>Taken down</b>. It gets deleted for good in {daysText(daysLeft(m.down_at))}.
+            </p>
+          )}
+          {!m.down_at && show?.down_at && <p>Its show is taken down.</p>}
+          {m.main_state === 'making' && reel && <p>The main video. Its phone copy and loops are being made{progress.get(m.id) ? `, ${Math.round(progress.get(m.id)! * 100)}%` : ''}.</p>}
+          {m.main_state === 'failed' && reel && <p className="strong neg">Its copies for the top of the page couldn’t be made</p>}
           {m.error && <p>{m.error}</p>}
           {m.state === 'uploading' && <p>It stopped partway. Pick the same file again and it carries on where it stopped.</p>}
-          {busy && !answering && <p>The converter isn’t answering right now. The original is safe, and it will be converted once it’s back.</p>}
+          {busy && !answering && <p>The converter isn’t answering right now. {ready ? 'The copies will be made' : 'The original is safe, and it will be converted'} once it’s back.</p>}
           <dl>
             {m.state === 'ready' && (
               <div>
@@ -86,7 +99,7 @@ export default async function OneUpload({ params }: { params: Promise<{ mid: str
               </dd>
             </div>
           </dl>
-          {show && (
+          {show && !isDown && (
             <form method="post" action={`/site/shows/${show.id}/credit`} className="one-line">
               <input type="hidden" name="m" value={m.id} />
               <input type="hidden" name="back" value="media" />
@@ -98,7 +111,7 @@ export default async function OneUpload({ params }: { params: Promise<{ mid: str
               <button className="btn">Save</button>
             </form>
           )}
-          {m.file !== REEL && shows.results.length > 0 && (
+          {!reel && !isDown && !show?.copying && shows.results.length > 0 && (
             <form method="post" action={`/site/${m.id}/move`} className="one-line">
               <label className="f">
                 Show
@@ -114,8 +127,28 @@ export default async function OneUpload({ params }: { params: Promise<{ mid: str
               <button className="btn">Move</button>
             </form>
           )}
+          {set && m.kind === 'photo' && (
+            <div className="btns">
+              <a className="btn" href={`/site/shows/${show.id}/cover?photo=${m.id}`}>
+                {show.cover_id === m.id ? 'It’s the cover: move it' : 'Make it the cover'}
+              </a>
+              <form method="post" action={`/site/${m.id}/background`}>
+                <button className="btn">{show.background_id === m.id ? 'Take it off the Shows list' : 'Put it behind the Shows list'}</button>
+              </form>
+            </div>
+          )}
+          {set && m.kind === 'clip' && (
+            <>
+              <div className="btns">
+                <form method="post" action={`/site/${m.id}/main`}>
+                  <button className="btn">{reel ? 'Make it a normal clip' : 'Make it the main video'}</button>
+                </form>
+              </div>
+              {copied && !reel && <p className="small faint">BUNKER only has the site’s copy of this clip. For the sharpest main video, send the original and choose that one.</p>}
+            </>
+          )}
           <div className="btns">
-            {m.state === 'failed' && (
+            {(m.state === 'failed' || (reel && m.main_state === 'failed' && !isDown)) && (
               <form method="post" action={`/site/${m.id}/retry`}>
                 <button className="btn pri">Try again</button>
               </form>
@@ -125,11 +158,30 @@ export default async function OneUpload({ params }: { params: Promise<{ mid: str
                 Download original
               </a>
             )}
-            <form method="post" action={`/site/${m.id}/remove`}>
-              <button className="btn danger" data-confirm={`Remove this ${what}? ${copied ? 'Its copies are' : 'The original and its web copies are'} deleted from BUNKER for good.`} data-confirm-ok="Remove" data-danger="">
-                Remove
-              </button>
-            </form>
+            {m.down_at && !show?.down_at && (
+              <form method="post" action={`/site/${m.id}/up`}>
+                <button className="btn pri">Bring it back</button>
+              </form>
+            )}
+            {set && (
+              <form method="post" action={`/site/${m.id}/down`}>
+                <button className="btn danger" data-confirm={downQuestion(reel ? 'the main video' : `this ${what}`, !!show.on_site)} data-confirm-ok="Take it down" data-danger="">
+                  Take down
+                </button>
+              </form>
+            )}
+            {(!show || !ready || m.down_at) && !show?.down_at && (
+              <form method="post" action={`/site/${m.id}/remove`}>
+                <button
+                  className="btn danger"
+                  data-confirm={`${m.down_at ? 'Delete' : 'Remove'} this ${what} for good? ${copied ? 'Its copies are' : 'The original and its web copies are'} deleted from BUNKER. This can’t be undone.`}
+                  data-confirm-ok={m.down_at ? 'Delete for good' : 'Remove'}
+                  data-danger=""
+                >
+                  {m.down_at ? 'Delete for good' : 'Remove'}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </section>

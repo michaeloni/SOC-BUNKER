@@ -880,7 +880,10 @@ export const HELP: HelpPage[] = [
           <li><b>The converter isn’t answering:</b> what you sent is safe and gets converted once it’s back. If it stays like that, see “Switch on The site” in the owner’s handbook.</li>
         </ul>
         <h2>Removing</h2>
-        <p>Open one and press <b>Remove</b>. That deletes the original too, for good, so download it first if it’s the only copy.</p>
+        <p>
+          If it isn’t in a show, open it and press <b>Remove</b>. That deletes the original too, for good, so download it first
+          if it’s the only copy. In a show, you take it down instead, and it’s <a href="/help/the-site/order">kept for 30 days</a>.
+        </p>
       </>
     ),
   },
@@ -925,7 +928,7 @@ export const HELP: HelpPage[] = [
         <h2>The order</h2>
         <p>
           The show’s page has the photos in the order the site uses: the cover and main video at the top, then the first 12, then
-          the ones behind “Show all”. Changing the order comes in the next update.
+          the ones behind “Show all”. To change it, see <a href="/help/the-site/order">Order, cover and taking down</a>.
         </p>
         <h2>Put a photo in another show</h2>
         <p>Open it, pick the show and press <b>Move</b>. It goes to the end of that show and gets a new number there.</p>
@@ -937,9 +940,65 @@ export const HELP: HelpPage[] = [
         <h2>Good to know</h2>
         <ul>
           <li>A show’s link on the site can’t change once it’s there, even if you rename the show.</li>
-          <li>Only a show with no photos or clips can be deleted, at the bottom of <b>Edit facts</b>.</li>
+          <li>To remove a show, use <b>Take this show down</b> at the bottom of <b>Edit facts</b>. An empty one can be deleted there straight away.</li>
           <li>The first shows came from the site, so BUNKER has their web copies, not the camera originals. Keep those where they are.</li>
         </ul>
+      </>
+    ),
+  },
+  {
+    slug: 'the-site/order',
+    title: 'Order, cover and taking down',
+    section: 'The site',
+    summary: 'Drag photos into order, pick the cover and main video, take something down, and undo a change.',
+    needs: 'site',
+    body: () => (
+      <>
+        <p>
+          All of this is on a show’s page in <b>The site</b>. It changes BUNKER only for now; posting to sonsofcrisis.com comes
+          in a later update. If something has to come off the site itself today, that still has to be done in the site’s code.
+        </p>
+        <h2>Change the order</h2>
+        <ol>
+          <li>Open the show and press <b>Change the order</b>.</li>
+          <li>
+            On a phone, drag by the handle in the corner, or hold a photo for a moment and drag. On a computer, just drag. Go to
+            the edge of the screen and the page scrolls along.
+          </li>
+          <li>Press <b>Save order</b>. Nothing changes until you do.</li>
+        </ol>
+        <p>
+          The first 12 show when the page opens; the rest wait behind “Show all”. For a photo that has far to go, tap it and use{' '}
+          <b>To the front</b>, or type its new place. With a keyboard: Space picks one up, the arrow keys move it, Space puts it
+          down, Escape puts it back.
+        </p>
+        <h2>The cover</h2>
+        <p>
+          Press <b>Change cover</b>, or open a photo and press <b>Make it the cover</b>. Phones are narrow, so they show only part
+          of a wide photo: drag the bright part, or use the slider, until the right people are in it. The cover sits at the top of
+          the show’s page, so it doesn’t use up one of the first 12.
+        </p>
+        <p>
+          <b>Put it behind the Shows list</b>, on a photo’s page, picks the photo behind the site’s list of shows. Without one, the
+          cover is used.
+        </p>
+        <h2>The main video</h2>
+        <p>
+          Open a clip and press <b>Make it the main video</b>. BUNKER makes a sharper copy, one for phones, and the silent loops
+          the site plays behind things. That takes a few minutes; you don’t have to wait. The old main video becomes a normal clip.
+        </p>
+        <h2>Take something down</h2>
+        <p>
+          Open the photo or clip and press <b>Take down</b>. For a whole show: <b>Edit facts</b>, then <b>Take this show down</b>.
+          It’s kept for 30 days under <b>Taken down</b> on The site. <b>Bring back</b> puts it where it was. After 30 days it’s
+          deleted for good, original included, or press <b>Delete for good</b> to do it now.
+        </p>
+        <h2>History and undo</h2>
+        <p>
+          After most changes, the message at the bottom has an <b>Undo</b>. Missed it? Press <b>History</b> on the show’s page: it
+          has every change, who made it and when, each with its own Undo. If the same thing was changed again since, undo the newer
+          change first. Something deleted for good can’t come back.
+        </p>
       </>
     ),
   },

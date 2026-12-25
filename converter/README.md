@@ -10,6 +10,9 @@ phone ──▶ BUNKER ──▶ R2 bucket site-originals: media/<id>/original
                                                    2048.jpg 1280.jpg 640.jpg   or   clip.mp4 poster.jpg
 ```
 
+A show's main video is made again when it's picked: a sharper `clip.mp4`, `phone.mp4`, the silent `loop.mp4` and
+`loop-phone.mp4`, `first.jpg` (its first picture) and `poster.jpg` (one from the middle).
+
 | File | What it does |
 |---|---|
 | `worker.ts` | Keeps the line of jobs, switches the machine on and off, moves files between storage and the machine. Up to 2 machines at once, one file each; smallest first. A job that stops partway is started again, 3 tries at most |

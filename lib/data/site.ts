@@ -27,7 +27,17 @@ export type Media = {
   show_id: number | null;
   file: string | null;
   pos: number | null;
+  /** Taken down: out of its show, and deleted for good DOWN_DAYS later. */
+  down_at: string | null;
+  down_by: string | null;
+  /** The copies only a main video needs. */
+  main_state: 'making' | 'ready' | 'failed' | null;
 };
+
+/** How long something taken down is kept. */
+export const DOWN_DAYS = 30;
+/** Whole days until something taken down is deleted for good. */
+export const daysLeft = (downAt: string) => Math.max(0, Math.ceil(DOWN_DAYS - (Date.now() - Date.parse(downAt)) / 86_400_000));
 
 const MB = 1024 * 1024;
 /** Uploads go up in pieces this big, so a dropped signal only costs the piece it was on. R2 needs at least 5 MB. */

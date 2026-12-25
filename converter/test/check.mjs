@@ -18,11 +18,15 @@ const ok = (pass, what) => {
   console.log(`  ${pass ? 'ok  ' : 'FAIL'} ${what}`);
 };
 
-for (const [i, file] of readdirSync(dir).entries()) {
+// Every clip goes through again as a show's main video, and once more with only the extras (not HDR: that way is only for
+// web copies, which never are).
+const all = readdirSync(dir).flatMap((f) => [[f, 'run'], ...(/^[^b].*\.(mov|mp4)$/.test(f) ? [[f, 'run-main'], ...(f.startsWith('hdr') ? [] : [[f, 'run-extras']])] : [])]);
+const COPIES = { 'run-main': 'clip.mp4 phone.mp4 loop.mp4 loop-phone.mp4 first.jpg poster.jpg', 'run-extras': 'phone.mp4 loop.mp4 loop-phone.mp4 first.jpg poster.jpg' };
+for (const [i, [file, run]] of all.entries()) {
   const job = `${BASE}/jobs/${i + 1}`;
-  console.log(file);
+  console.log(file, run === 'run' ? '' : run);
   await fetch(`${job}/in`, { method: 'PUT', body: readFileSync(join(dir, file)) });
-  await fetch(`${job}/run`, { method: 'POST' });
+  await fetch(`${job}/${run}`, { method: 'POST' });
   let j;
   do {
     await new Promise((r) => setTimeout(r, 300));
@@ -33,9 +37,10 @@ for (const [i, file] of readdirSync(dir).entries()) {
     continue;
   }
   ok(j.state === 'done', `${j.kind} ${j.from?.w}x${j.from?.h} to ${j.w}x${j.h} ${j.error ?? ''}`);
+  if (COPIES[run]) ok(j.files?.map((f) => f.name).join(' ') === COPIES[run], `made ${j.files?.map((f) => f.name).join(' ')}`);
   for (const f of j.files ?? []) {
     const bytes = Buffer.from(await (await fetch(`${job}/out/${f.name}`)).arrayBuffer());
-    const path = join(out, `${file}-${f.name}`);
+    const path = join(out, `${file}-${run}-${f.name}`);
     writeFileSync(path, bytes);
     const [w, h] = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', path]).toString().trim().split('x').map(Number);
     const px = execFileSync('ffmpeg', ['-v', 'error', '-i', path, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e9 });
@@ -44,6 +49,7 @@ for (const [i, file] of readdirSync(dir).entries()) {
       return rgb.some((v, k) => Math.abs(px[at + k] - v) > CLOSE);
     });
     ok(bytes.length === f.size && !wrong.length, `${f.name} ${w}x${h}${wrong.length ? `, wrong: ${wrong.map(([k]) => k)}` : ''}`);
+    if (/^loop/.test(f.name)) ok(!execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', path]).toString().trim(), `${f.name} is silent`);
     ok(!/location|30\.28|GPS|Apple/.test(bytes.toString('latin1')), `${f.name} has no location or camera details`);
   }
   await fetch(job, { method: 'DELETE' });

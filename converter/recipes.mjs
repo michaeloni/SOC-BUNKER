@@ -112,7 +112,8 @@ function ffmpeg(args, seconds, progress) {
   });
 }
 
-async function clip(input, dir, progress) {
+/** Opens a video and works out how to read it. Answers with `make`, which writes one copy of it. */
+async function openVideo(input, dir) {
   let info;
   try {
     info = await probe(input);
@@ -126,43 +127,80 @@ async function clip(input, dir, progress) {
   const audio = info.streams.find((s) => s.codec_type === 'audio' && s.codec_name);
   const seconds = Number(info.format?.duration ?? video.duration) || 0;
   const hdr = ['arib-std-b67', 'smpte2084'].includes(video.color_transfer);
-  const look = (wide, tall) => ['-vf', [fit(wide, tall), hdr ? HDR_TO_SDR : 'format=yuv420p'].join(',')];
 
-  const out = join(dir, 'clip.mp4');
-  await ffmpeg(
-    [
-      ...SAFE_INPUT, '-i', input, '-map', `0:${video.index}`, ...(audio ? ['-map', `0:${audio.index}`] : []),
-      ...look(1600, 1080), '-fpsmax', '60',
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-maxrate', '8000k', '-bufsize', '16000k', '-pix_fmt', 'yuv420p',
-      ...(audio ? ['-c:a', 'aac', '-b:a', '160k', '-ac', '2'] : []),
-      '-movflags', '+faststart', '-map_metadata', '-1', '-map_chapters', '-1', out,
-    ],
-    seconds,
-    (x) => progress(x * 0.97),
-  );
-  // The still shown before it plays: its first picture. JPGs store colour a little differently from HD video (bt601);
-  // without saying so, the still's reds come out darker than the clip's.
-  await ffmpeg(['-i', out, '-frames:v', '1', '-vf', `${fit(1280, 720)}:out_color_matrix=bt601:out_range=pc,format=yuvj420p`, '-q:v', '4', '-map_metadata', '-1', join(dir, 'poster.jpg')], 0, () => {});
-  const made = await probe(out);
+  /** maxrate in kbit a second; sound in kbit a second, or 0 for a silent copy. */
+  const make = (name, { wide, tall, crf, maxrate, sound }, progress) =>
+    ffmpeg(
+      [
+        ...SAFE_INPUT, '-i', input, '-map', `0:${video.index}`, ...(audio && sound ? ['-map', `0:${audio.index}`] : []),
+        '-vf', [fit(wide, tall), hdr ? HDR_TO_SDR : 'format=yuv420p'].join(','), '-fpsmax', '60',
+        '-c:v', 'libx264', '-preset', 'slow', '-crf', `${crf}`, '-maxrate', `${maxrate}k`, '-bufsize', `${maxrate * 2}k`, '-pix_fmt', 'yuv420p',
+        ...(audio && sound ? ['-c:a', 'aac', '-b:a', `${sound}k`, '-ac', '2'] : []),
+        '-movflags', '+faststart', '-map_metadata', '-1', '-map_chapters', '-1', join(dir, name),
+      ],
+      seconds,
+      progress,
+    );
+  return { video, seconds, make };
+}
+
+/** One picture out of a finished copy. JPGs store colour a little differently from HD video (bt601); without saying so,
+ *  the still's reds come out darker than the clip's. */
+const still = (from, at, wide, tall, to) =>
+  ffmpeg(['-ss', `${at}`, '-i', from, '-frames:v', '1', '-vf', `${fit(wide, tall)}:out_color_matrix=bt601:out_range=pc,format=yuvj420p`, '-q:v', '4', '-map_metadata', '-1', to], 0, () => {});
+
+/** The finished copy's size and length, and the original's size. */
+async function about(file, video) {
+  const made = await probe(file);
   const v = made.streams.find((s) => s.codec_type === 'video');
-  progress(1);
   const size = { w: v.width, h: v.height };
+  return { ...size, from: upright({ w: video.width, h: video.height }, size), seconds: Math.round(Number(made.format.duration) * 10) / 10 };
+}
+
+async function clip(input, dir, progress) {
+  const { video, make } = await openVideo(input, dir);
+  const out = join(dir, 'clip.mp4');
+  await make('clip.mp4', { wide: 1600, tall: 1080, crf: 22, maxrate: 8000, sound: 160 }, (x) => progress(x * 0.97));
+  await still(out, 0, 1280, 720, join(dir, 'poster.jpg')); // shown before it plays: its first picture
+  progress(1);
   return {
     files: [
       { name: 'clip.mp4', type: 'video/mp4' },
       { name: 'poster.jpg', type: 'image/jpeg' },
     ],
-    ...size,
-    from: upright({ w: video.width, h: video.height }, size),
-    seconds: Math.round(Number(made.format.duration) * 10) / 10,
+    ...(await about(out, video)),
   };
 }
 
-/** Makes the web copies of `input` in `dir`. `progress` is called with 0 to 1. `from` in the answer is the original's size. */
-export async function convert(input, dir, progress) {
+/** A show's main video ("Watch"): sharper than a clip, with a phone copy, silent loops for behind the page, its first
+ *  picture, and one from the middle for the button. "extras" leaves the clip itself as it is: that's for one copied from
+ *  the site, where the web copy is all there is and making it again would only lose quality. */
+async function mainVideo(input, dir, progress, extras) {
+  const { video, seconds, make } = await openVideo(input, dir);
+  const copies = [
+    ...(extras ? [] : [['clip.mp4', { wide: 1920, tall: 1080, crf: 21, maxrate: 6500, sound: 192 }]]),
+    ['phone.mp4', { wide: 1080, tall: 720, crf: 24, maxrate: 4000, sound: 128 }],
+    ['loop.mp4', { wide: 1920, tall: 1080, crf: 26, maxrate: 3000, sound: 0 }],
+    ['loop-phone.mp4', { wide: 854, tall: 540, crf: 29, maxrate: 800, sound: 0 }],
+  ];
+  for (const [i, [name, how]] of copies.entries()) await make(name, how, (x) => progress(((i + x) / copies.length) * 0.98));
+  const best = extras ? input : join(dir, 'clip.mp4');
+  await still(best, 0, 1920, 1080, join(dir, 'first.jpg'));
+  await still(best, seconds / 2, 1280, 720, join(dir, 'poster.jpg'));
+  progress(1);
+  return {
+    files: [...copies.map(([name]) => ({ name, type: 'video/mp4' })), ...['first.jpg', 'poster.jpg'].map((name) => ({ name, type: 'image/jpeg' }))],
+    ...(await about(best, video)),
+  };
+}
+
+/** Makes the web copies of `input` in `dir`. `progress` is called with 0 to 1. `make` is
+ *  "main" or "extras" for a show's main video. `from` in the answer is the original's size. */
+export async function convert(input, dir, progress, make) {
   const kind = await sniff(input);
   if (!kind) throw new BadFile('This isn’t a photo or video BUNKER can use. Photos: JPG, HEIC, PNG or WebP. Clips: MOV or MP4.');
-  const r = await (kind === 'photo' ? photo : clip)(input, dir, progress);
+  if (make && kind !== 'clip') throw new BadFile('Only a clip can be the main video.');
+  const r = make ? await mainVideo(input, dir, progress, make === 'extras') : await (kind === 'photo' ? photo : clip)(input, dir, progress);
   for (const f of r.files) f.size = (await stat(join(dir, f.name))).size;
   return { kind, ...r };
 }

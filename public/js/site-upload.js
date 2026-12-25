@@ -275,7 +275,7 @@ async function redraw() {
     const now = page.getElementById('site-media');
     const old = $('site-media');
     // Never swap a clip out from under someone watching it.
-    if (r.ok && now && old && !old.querySelector('video')) {
+    if (r.ok && now && old && !old.querySelector('video') && !document.querySelector('dialog[open]')) {
       window.Idiomorph.morph(old, now, { morphStyle: 'outerHTML' });
       // A show's page counts them and lists the credits beside the photos.
       for (const id of ['site-count', 'site-credits']) if ($(id) && page.getElementById(id)) window.Idiomorph.morph($(id), page.getElementById(id), { morphStyle: 'outerHTML' });

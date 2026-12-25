@@ -1,9 +1,19 @@
 // Every update adds one entry at the top. Shown in Help → What's new.
 // Keep APP_VERSION in step with package.json.
 
-export const APP_VERSION = '0.12.0';
+export const APP_VERSION = '0.13.0';
 
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
+  {
+    version: '0.13.0',
+    date: '2026-12-25',
+    items: [
+      'The site: drag a show’s photos and clips into order, on your phone or a computer. There are buttons too, for a photo that has far to go.',
+      'Pick a show’s cover and slide to the part phones should show. Any clip can become the main video; BUNKER makes the copies it needs.',
+      'Take down a photo, a clip or a whole show. It’s kept for 30 days, so you can bring it back, or delete it for good yourself.',
+      'Every show has a History: who changed what and when, with Undo. None of this changes sonsofcrisis.com yet; that comes in a later update.',
+    ],
+  },
   {
     version: '0.12.0',
     date: '2026-12-24',

@@ -1,4 +1,5 @@
-// The site: receiving photos and clips, trying a conversion again, removing, and sending files back.
+// The site: receiving photos and clips, trying a conversion again, and sending files back. Removing
+// is in siteDown.ts.
 // Owners only (the 'site' capability).
 //
 // An upload: start → parts (any order, any of them again) → finish. public/js/site-upload.js does it from the phone.
@@ -7,9 +8,11 @@
 
 import { flash, type Ctx } from '../actions';
 import { logStatement } from '../db';
-import { forgetJob, sendToConverter } from '../converter';
+import { makeMain, sendToConverter } from '../converter';
 import { getSiteShow, numberStatements } from '../data/siteShows';
 import { placeStatements } from './siteShows';
+import { remember } from './siteHistory';
+import { wipe } from './siteDown';
 import { COPIES, MAX_CLIP, MAX_PHOTO, PART, type Media } from '../data/site';
 
 const TOOL = 'site';
@@ -41,9 +44,10 @@ export const start = async (c: Ctx) => {
   if (size > (kind === 'photo' ? MAX_PHOTO : MAX_CLIP)) return say(413, { error: kind === 'photo' ? 'Photos can be up to 100 MB.' : 'Clips can be up to 4 GB. Trim it or export a smaller copy.' });
 
   const show = Number(b.show) ? await getSiteShow(c.env.DB, Number(b.show)) : null;
-  if (b.show && !show) return say(404, { error: 'This show isn’t here anymore. Reload the page.' });
+  if (b.show && (!show || show.down_at)) return say(404, { error: 'This show isn’t here anymore. Reload the page.' });
 
   const have = await c.env.DB.prepare("SELECT * FROM site_media WHERE print = ? AND size = ? AND state != 'failed' ORDER BY id DESC LIMIT 1").bind(print, size).first<Media>();
+  if (have?.down_at) return say(409, { error: 'This one was taken down. Bring it back from The site › Taken down.' });
   // Sent before without a show: now it goes in this one.
   if (have && show && !have.show_id) {
     await c.env.DB.batch([...placeStatements(c.env.DB, have.id, show.id), ...(have.state === 'ready' ? numberStatements(c.env.DB, have.id) : [])]);
@@ -53,7 +57,7 @@ export const start = async (c: Ctx) => {
     const parts = await c.env.DB.prepare('SELECT n FROM site_parts WHERE media_id = ?').bind(have.id).all<{ n: number }>();
     return say(200, { id: have.id, part: PART, have: parts.results.map((p) => p.n) });
   }
-  if (have) await wipe(c, have); // too old to carry on
+  if (have) await wipe(c.env, have); // too old to carry on
 
   const folder = `media/${crypto.randomUUID()}/`;
   const up = await c.env.SITE.createMultipartUpload(`${folder}original`);
@@ -78,7 +82,7 @@ export const part = async (c: Ctx) => {
   } catch (e) {
     console.error(e);
     if (!/10024|NoSuchUpload|does not exist/i.test(String(e))) return say(502, { error: 'Storage didn’t answer.' });
-    await wipe(c, m);
+    await wipe(c.env, m);
     return say(410, { gone: true, error: 'This upload got too old.' });
   }
   await c.env.DB.prepare('INSERT INTO site_parts (media_id, n, etag) VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET etag = excluded.etag').bind(m.id, n, etag).run();
@@ -100,10 +104,13 @@ export const finish = async (c: Ctx) => {
       return say(502, { error: 'Storage didn’t answer.' });
     }
   }
+  const s = m.show_id ? await getSiteShow(c.env.DB, m.show_id) : null;
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE site_media SET state = 'queued', upload_id = NULL WHERE id = ? AND state = 'uploading'").bind(m.id),
     c.env.DB.prepare('DELETE FROM site_parts WHERE media_id = ?').bind(m.id),
-    logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: m.kind, entityId: m.id, action: 'add', summary: `Sent for the site: ${m.name}` }),
+    ...(s
+      ? remember(c.env.DB, who(c), s, `sent ${m.name}`, null, 'add')
+      : [logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: m.kind, entityId: m.id, action: 'add', summary: `Sent for the site: ${m.name}` })]),
   ]);
   // If the converter doesn't answer now, opening The site asks it again.
   await sendToConverter(c.env, m).catch((e) => console.error(e));
@@ -117,31 +124,11 @@ export const retry = async (c: Ctx) => {
     await c.env.DB.prepare("UPDATE site_media SET state = 'queued', error = NULL WHERE id = ?").bind(m.id).run();
     await sendToConverter(c.env, m).catch((e) => console.error(e));
     flash(c, 'ok', 'Trying again.');
+  } else if (m.main_state === 'failed') {
+    await makeMain(c.env, m);
+    flash(c, 'ok', 'Trying again.');
   }
   return c.redirect(`/site/${m.id}`, 303);
-};
-
-/** Removes the row and every file of it. */
-async function wipe(c: Ctx, m: Media, extra: D1PreparedStatement[] = []) {
-  await forgetJob(c.env, m.id).catch(() => {}); // before the files, so it doesn't save new ones
-  if (c.env.SITE) {
-    if (m.upload_id) await c.env.SITE.resumeMultipartUpload(`${m.folder}original`, m.upload_id).abort().catch(() => {});
-    const files = await c.env.SITE.list({ prefix: m.folder });
-    if (files.objects.length) await c.env.SITE.delete(files.objects.map((o) => o.key));
-  }
-  await c.env.DB.batch([
-    c.env.DB.prepare('DELETE FROM site_parts WHERE media_id = ?').bind(m.id),
-    c.env.DB.prepare('DELETE FROM site_media WHERE id = ?').bind(m.id),
-    ...extra,
-  ]);
-}
-
-export const remove = async (c: Ctx) => {
-  const m = await row(c);
-  if (!m) return c.notFound();
-  await wipe(c, m, [logStatement(c.env.DB, { actor: who(c), tool: TOOL, entity: m.kind, entityId: m.id, action: 'delete', summary: `Removed from the site’s uploads: ${m.name}` })]);
-  flash(c, 'ok', `${m.kind === 'photo' ? 'Photo' : 'Clip'} removed.`);
-  return c.redirect(m.show_id ? `/site/shows/${m.show_id}` : '/site', 303);
 };
 
 /** Sends one file. iPhones only play a video that can be asked for in pieces ("Range"). */

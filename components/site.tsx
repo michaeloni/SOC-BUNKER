@@ -1,7 +1,7 @@
 // The site's shared pieces: the ? panel, one upload in the grid, what its state says, the sending card, a show's card
 // and its facts form.
 
-import { fmtLength, mediaUrl, type Media } from '../lib/data/site';
+import { DOWN_DAYS, fmtLength, mediaUrl, type Media } from '../lib/data/site';
 import { fmtDate } from '../lib/format';
 import type { ShowCard, SiteShow } from '../lib/data/siteShows';
 import { PeopleList, type ContactRef } from './contactLinks';
@@ -11,7 +11,7 @@ export const siteHelp = {
   guide: '/help/the-site/uploads',
   body: (
     <>
-      <p>The shows on sonsofcrisis.com, with their photos, clips and credits. Open a show to look through it, fix a fact, say who shot what, or send more from your phone.</p>
+      <p>The shows on sonsofcrisis.com, with their photos, clips and credits. Open a show to look through it, fix a fact, say who shot what, or send more from your phone. You can also drag the photos into order, pick the cover and main video, and take something down.</p>
       <ul>
         <li>Press <b>Add photos and clips</b> and pick as many as you like.</li>
         <li>Keep the page open until it says everything is sent. After that you can close it; converting carries on by itself.</li>
@@ -19,7 +19,7 @@ export const siteHelp = {
       </ul>
       <p>Changes stay in BUNKER for now. Posting them to the site comes in a later update.</p>
       <p>
-        <a href="/help/the-site/shows">Shows and credits</a>
+        <a href="/help/the-site/shows">Shows and credits</a>, <a href="/help/the-site/order">Order, cover and taking down</a>
       </p>
     </>
   ),
@@ -52,6 +52,10 @@ export function MediaTile({ m, answering, progress, flag }: { m: Media; answerin
     </li>
   );
 }
+
+/** The question before something is taken down. Until BUNKER posts to the site, it only comes off here: say so. */
+export const downQuestion = (what: string, onSite: boolean) =>
+  `Take ${what} down? It’s kept for ${DOWN_DAYS} days, so you can bring it back.${onSite ? ' It stays on sonsofcrisis.com for now: BUNKER can’t change the site yet.' : ''}`;
 
 /** The button that sends photos and clips (public/js/site-upload.js). With `show`, they go straight into it. */
 export function SendCard({ on, show }: { on: boolean; show?: number }) {
@@ -91,6 +95,8 @@ export function CopyForm({ id, name, done }: { id: number; name: string; done: n
 
 export const placeLine = (s: Pick<SiteShow, 'venue' | 'city'>) => [s.venue, s.city].filter(Boolean).join(', ');
 export const countText = (n: number) => (n === 0 ? 'No photos or clips yet' : n === 1 ? '1 photo or clip' : `${n} photos and clips`);
+
+export const daysText = (n: number) => (n <= 0 ? 'less than a day' : n === 1 ? '1 day' : `${n} days`);
 
 export function ShowTile({ s }: { s: ShowCard }) {
   return (

@@ -8,8 +8,9 @@ import { PageScript } from '../../components/PageScript';
 import { CopyForm, MediaTile, SendCard, ShowTile, siteHelp } from '../../components/site';
 import { cf, pageTitle, takeFlash } from '../../lib/session';
 import { frame } from '../../lib/frame';
+import { clearOld } from '../../lib/saves/siteDown';
 import { fmtBytes, loadUploads } from '../../lib/data/site';
-import { loadSiteShows } from '../../lib/data/siteShows';
+import { countDown, loadSiteShows } from '../../lib/data/siteShows';
 import { APP_VERSION } from '../../lib/whats-new';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,8 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function SiteUploads({ searchParams }: Props) {
   const f = await frame('site');
   const { env } = await cf();
-  const [d, { shows, toCopy }, flash] = await Promise.all([loadUploads(env, Number((await searchParams).show)), loadSiteShows(env.DB), takeFlash()]);
+  await clearOld(env).catch((e) => console.error(e)); // what was taken down over 30 days ago
+  const [d, { shows, toCopy }, down, flash] = await Promise.all([loadUploads(env, Number((await searchParams).show)), loadSiteShows(env.DB), countDown(env.DB), takeFlash()]);
   const copying = shows.filter((s) => s.copying);
   const busy = d.list.some((m) => m.state === 'queued' || m.state === 'working');
   return (
@@ -54,9 +56,16 @@ export default async function SiteUploads({ searchParams }: Props) {
       )}
       <div className="site-head">
         <h2>Shows</h2>
-        <a className="btn" href="/site/shows/new">
-          Add a show
-        </a>
+        <div className="btns">
+          {down > 0 && (
+            <a className="btn ghost" href="/site/down">
+              Taken down ({down})
+            </a>
+          )}
+          <a className="btn" href="/site/shows/new">
+            Add a show
+          </a>
+        </div>
       </div>
       {shows.length === 0 ? (
         <p className="faint media-none">No shows here yet.</p>

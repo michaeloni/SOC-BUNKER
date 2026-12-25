@@ -191,8 +191,8 @@ new page, which needs the converter and the bucket to be there.
    - Build command: leave empty. Deploy command: `npx wrangler deploy -c converter/wrangler.jsonc`
    - After it's made: Settings → Build → Build watch paths → include `converter/*`, so it only rebuilds when it changes.
    The first build takes a few minutes. Done when it says Success.
-4. **BUNKER's page.** Merge the `site-shows` branch into `main` (it has `site-posting` in it, so that one needs no merge
-   of its own) and wait for `soc-bunker` to finish building.
+4. **BUNKER's page.** Merge the `site-order` branch into `main` (it has `site-posting` and `site-shows` in it, so those need no
+   merge of their own) and wait for `soc-bunker` to finish building.
 5. **The database.** On your PC: `git pull`, then `npm run db:migrate:remote`.
 6. **Try it.** On your phone: The site → Add photos and clips → a few photos and one long clip.
 7. **Bring in the shows.** The site → Copy them in. It reads the photos from

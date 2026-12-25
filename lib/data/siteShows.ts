@@ -40,6 +40,8 @@ export type SiteShow = {
   last_clip: number;
   on_site: number;
   copying: number;
+  down_at: string | null;
+  down_by: string | null;
 };
 export type Credit = { media_id: number; id: number; name: string; instagram: string };
 
@@ -113,30 +115,30 @@ export async function loadSiteShows(db: D1Database) {
   const rows = (
     await db
       .prepare(
-        `SELECT s.id, s.name, s.date, s.venue, s.city, s.on_site, s.copying, s.cover_focus, s.folder,
-           (SELECT COUNT(*) FROM site_media m WHERE m.show_id = s.id) AS n,
-           (SELECT COUNT(*) FROM site_media m WHERE m.show_id = s.id AND NOT EXISTS (SELECT 1 FROM site_credits c WHERE c.media_id = m.id)) AS uncredited,
-           COALESCE((SELECT m.id FROM site_media m WHERE m.id = s.cover_id AND m.state = 'ready'),
-             (SELECT m.id FROM site_media m WHERE m.show_id = s.id AND m.kind = 'photo' AND m.state = 'ready' ORDER BY m.pos LIMIT 1)) AS cover
+        `SELECT s.id, s.name, s.date, s.venue, s.city, s.on_site, s.copying, s.cover_focus, s.folder, s.down_at,
+           (SELECT COUNT(*) FROM site_media m WHERE m.show_id = s.id AND m.down_at IS NULL) AS n,
+           (SELECT COUNT(*) FROM site_media m WHERE m.show_id = s.id AND m.down_at IS NULL AND NOT EXISTS (SELECT 1 FROM site_credits c WHERE c.media_id = m.id)) AS uncredited,
+           COALESCE((SELECT m.id FROM site_media m WHERE m.id = s.cover_id AND m.show_id = s.id AND m.state = 'ready' AND m.down_at IS NULL),
+             (SELECT m.id FROM site_media m WHERE m.show_id = s.id AND m.kind = 'photo' AND m.state = 'ready' AND m.down_at IS NULL ORDER BY m.pos, m.id LIMIT 1)) AS cover
          FROM site_shows s ORDER BY s.date DESC, s.id DESC`,
       )
-      .all<ShowCard & { folder: string }>()
+      .all<ShowCard & { folder: string; down_at: string | null }>()
   ).results;
-  return { shows: rows as ShowCard[], toCopy: FIRST_SHOWS.filter((f) => !rows.some((r) => r.folder === f.folder)).map((f) => f.show.name) };
+  return { shows: rows.filter((r) => !r.down_at) as ShowCard[], toCopy: FIRST_SHOWS.filter((f) => !rows.some((r) => r.folder === f.folder)).map((f) => f.show.name) };
 }
 
 export const getSiteShow = (db: D1Database, id: number) => db.prepare('SELECT * FROM site_shows WHERE id = ?').bind(id).first<SiteShow>();
 
-/** A show with its photos and clips in order, who shot each one, and its host. */
+/** A show with its photos and clips in order (without the ones taken down), who shot each one, and its host. */
 export async function loadSiteShow(env: Bindings, id: number) {
   const db = env.DB;
   const s = await getSiteShow(db, id);
   if (!s) return null;
   const converter = await checkConverter(env);
   const [media, credits, host] = await Promise.all([
-    db.prepare('SELECT * FROM site_media WHERE show_id = ? ORDER BY pos, id').bind(id).all<Media>(),
+    db.prepare('SELECT * FROM site_media WHERE show_id = ? AND down_at IS NULL ORDER BY pos, id').bind(id).all<Media>(),
     db
-      .prepare('SELECT c.media_id, p.id, p.name, p.instagram FROM site_credits c JOIN site_media m ON m.id = c.media_id JOIN contacts p ON p.id = c.contact_id WHERE m.show_id = ? ORDER BY c.rowid')
+      .prepare('SELECT c.media_id, p.id, p.name, p.instagram FROM site_credits c JOIN site_media m ON m.id = c.media_id JOIN contacts p ON p.id = c.contact_id WHERE m.show_id = ? AND m.down_at IS NULL ORDER BY c.rowid')
       .bind(id)
       .all<Credit>(),
     s.host_id ? db.prepare('SELECT id, name, instagram FROM contacts WHERE id = ?').bind(s.host_id).first<{ id: number; name: string; instagram: string }>() : null,
@@ -149,6 +151,15 @@ export type SiteShowPage = NonNullable<Awaited<ReturnType<typeof loadSiteShow>>>
 export const coverOf = ({ s, media }: Pick<SiteShowPage, 's' | 'media'>) =>
   media.find((m) => m.id === s.cover_id && m.state === 'ready') ?? media.find((m) => m.kind === 'photo' && m.state === 'ready');
 
+/** The show's main video. */
+export const reelOf = (media: Media[]) => media.find((m) => m.file === REEL);
+
+/** What the site shows in the grid: everything but the cover and the main video, which sit above it. */
+export function gridOf(p: Pick<SiteShowPage, 's' | 'media'>) {
+  const [cover, reel] = [coverOf(p), reelOf(p.media)];
+  return p.media.filter((m) => m !== cover && m !== reel);
+}
+
 /** Who shot what, one entry per person, in the order they first appear by file name. */
 export function shotBy({ media, credits }: Pick<SiteShowPage, 'media' | 'credits'>) {
   const people = new Map<number, Credit & { files: Media[] }>();
@@ -160,7 +171,7 @@ export function shotBy({ media, credits }: Pick<SiteShowPage, 'media' | 'credits
 /** The show as the site's own two files. Only what's ready: nothing still converting can be posted. */
 export function exportShow(p: Pick<SiteShowPage, 's' | 'media' | 'credits' | 'host'>, orgName: string): { show: ShowFile; media: MediaFile } {
   const { s, host } = p;
-  const ready = p.media.filter((m) => m.state === 'ready' && m.file);
+  const ready = p.media.filter((m) => m.state === 'ready' && m.file && (m.file !== REEL || m.main_state === 'ready'));
   const file = (id: number | null) => ready.find((m) => m.id === id)?.file ?? undefined;
   const show: ShowFile = {
     name: s.name,
@@ -214,3 +225,38 @@ export function numberStatements(db: D1Database, mediaId: number): D1PreparedSta
   ];
   return [...one('photo', 'last_photo', 'photos/%02d.jpg'), ...one('clip', 'last_clip', 'clips/%02d.mp4')];
 }
+
+const NUMBERED = { photo: ['last_photo', 'photos', 'jpg'], clip: ['last_clip', 'clips', 'mp4'] } as const;
+
+/** The next permanent name for a photo or clip in this show, and the column that counts them. */
+export function nextFile(s: SiteShow, kind: Media['kind']) {
+  const [col, dir, ext] = NUMBERED[kind];
+  return { col, file: `${dir}/${String(s[col] + 1).padStart(2, '0')}.${ext}` };
+}
+
+/** Everything taken down and still kept, newest first: shows, then photos and clips from shows that are still up. */
+export async function loadDown(db: D1Database) {
+  const by = `COALESCE((SELECT NULLIF(p.name, '') FROM people p WHERE p.email = %.down_by), %.down_by) AS by`;
+  const [shows, media] = await Promise.all([
+    db
+      .prepare(`SELECT s.*, ${by.replaceAll('%', 's')}, (SELECT COUNT(*) FROM site_media m WHERE m.show_id = s.id) AS n FROM site_shows s WHERE s.down_at IS NOT NULL ORDER BY s.down_at DESC`)
+      .all<SiteShow & { by: string; n: number }>(),
+    db
+      .prepare(`SELECT m.*, ${by.replaceAll('%', 'm')}, s.name AS show FROM site_media m JOIN site_shows s ON s.id = m.show_id WHERE m.down_at IS NOT NULL AND s.down_at IS NULL ORDER BY m.down_at DESC, m.id DESC`)
+      .all<Media & { by: string; show: string }>(),
+  ]);
+  return { shows: shows.results, media: media.results };
+}
+
+export const countDown = async (db: D1Database, showId?: number) =>
+  (
+    await db
+      .prepare(
+        showId
+          ? 'SELECT COUNT(*) AS n FROM site_media WHERE show_id = ?1 AND down_at IS NOT NULL'
+          : `SELECT (SELECT COUNT(*) FROM site_shows WHERE down_at IS NOT NULL) +
+             (SELECT COUNT(*) FROM site_media m JOIN site_shows s ON s.id = m.show_id WHERE m.down_at IS NOT NULL AND s.down_at IS NULL) AS n`,
+      )
+      .bind(...(showId ? [showId] : []))
+      .first<{ n: number }>()
+  )?.n ?? 0;

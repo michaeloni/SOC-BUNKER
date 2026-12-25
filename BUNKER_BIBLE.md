@@ -119,6 +119,7 @@ The database's shape is the numbered SQL files in `migrations/`, applied in orde
 | `site_shows` | A show on sonsofcrisis.com: its facts, press kit numbers, cover and link | `event_id`, `host_id` → contacts |
 | `site_media` | A photo or clip for sonsofcrisis.com; the files are in R2 (`SITE`) | `show_id` |
 | `site_credits` | Who shot a photo or clip | `media_id`, `contact_id` |
+| `site_history` | A change to a show on The site, with every value before and after, for History and Undo | `show_id`, same `id` as `change_log` |
 | `site_parts` | A piece of an upload that has arrived; gone once it's finished | `media_id` |
 | `message_templates` | Wording for Write a message on a contact (subject and body with `{placeholders}`), edited in Admin › Messages | |
 
@@ -238,7 +239,7 @@ Saves must come from the app's own pages (Origin check). Pages send a strict Con
 | Tour radar | `/radar` | Watchlist, tour dates with flags, the weekly digest, send to the Deal Desk | `app/radar/`, `lib/data/radar.ts` `lib/saves/radar.ts`, flag rules in `lib/radar/flags.ts` |
 | Contacts | `/contacts` | Agents, venues, promoters, crew; notes, follow-ups, who covers which artist; Write a message from a template | `app/contacts/`, `lib/data/contacts.ts` `lib/saves/contacts.ts`, messages in `lib/data/messages.ts` `public/js/messages.js` |
 | Promo kit | `/promo/:id` | Tracked links and QR codes, flyer checks, captions, timeline from a promo plan, street team, budget; `/promo/plans` edits the plans | `app/promo/`, `lib/data/promo.ts` `lib/saves/promo.ts` (saves, QR codes); copy in `lib/promo/content.ts`; plans in `lib/promo/plans.ts` `lib/saves/promoPlans.ts` |
-| The site | `/site`, `/site/shows/:id`, `/site/:id` | Owners: the shows on the site with facts, credits and order (copied in from the site once); send photos and clips from the phone (in pieces, carries on after a dropped signal), see the web copies, download or remove. Posting to sonsofcrisis.com comes next (plan: claude.ai/artifact/11WCANGEucQhCNTBRT6APH) | `app/site/`, `lib/data/site.ts` `lib/data/siteShows.ts` `lib/saves/site.ts` `lib/saves/siteShows.ts` `public/js/site-upload.js` `public/js/site-shows.js`; the converter is its own Worker in `converter/`, reached through `lib/converter.ts` |
+| The site | `/site`, `/site/shows/:id`, `/site/:id` | Owners: the shows on the site with facts, credits and order (copied in from the site once); send photos and clips from the phone (in pieces, carries on after a dropped signal), see the web copies, download; drag into order, cover, main video, take down (kept 30 days), history with Undo. Posting to sonsofcrisis.com comes next (plan: claude.ai/artifact/11WCANGEucQhCNTBRT6APH) | `app/site/`, `lib/data/site.ts` `lib/data/siteShows.ts` `lib/saves/site.ts` `lib/data/siteHistory.ts` `lib/saves/site*.ts` `public/js/site-upload.js` `public/js/site-shows.js` `public/js/site-order.js`; the converter is its own Worker in `converter/`, reached through `lib/converter.ts` |
 | Help | `/help` | A guide per tool and What's new | `app/help/`, `components/help.tsx` `lib/whats-new.ts` |
 | Admin | `/admin` | People, settings, message wording, change log, data and backups | `app/admin/`, `components/admin.tsx`, `lib/data/admin.ts` `lib/saves/admin*.ts` (saves, downloads), `lib/backup.ts` (nightly backup), confirm page at `app/admin/settings/confirm` |
 
@@ -311,6 +312,7 @@ BUNKER can move to another host, for example Vercel with Postgres, without a rew
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-25 | Something in a show is taken down first (kept 30 days) and only then deleted for good | A slip never costs a photo; the plan Michael approved |
 | 2026-12-24 | Post to sonsofcrisis.com from BUNKER: posts go live right away (preview and Undo), owners only at first, no credit is a warning, booking in the second version; Cloudflare paid plan OK | Michael's picks on the plan; built in steps, uploads first |
 | 2026-12-24 | A credit on the site is a person in Contacts (name and Instagram), not typed text | One people list for credits, Contacts, booking and the creative directory (Michael) |
 | 2026-12-24 | The converter is its own Worker with a container, and phones upload through BUNKER in 8 MB pieces | A converter problem can't stop BUNKER; no storage keys to keep or rotate |
