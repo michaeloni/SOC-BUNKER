@@ -1,0 +1,30 @@
+// Cloudflare settings for the converter: a small Worker of its own beside BUNKER, so a problem here can never stop
+// BUNKER from updating. Nobody can reach it from the internet; only BUNKER can (its CONVERTER binding).
+// Needs the Workers Paid plan (containers) and the site-originals bucket. See README.md in this folder.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "soc-converter",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Originals and their web copies. Private. The same bucket as SITE in BUNKER's own wrangler.jsonc.
+  "r2_buckets": [{ "binding": "SITE", "bucket_name": "site-originals" }],
+
+  // The machine with ffmpeg. It runs only while there's something to convert, then turns off.
+  "containers": [
+    {
+      "class_name": "Converter",
+      "image": "./Dockerfile",
+      // 4 CPUs, 12 GB memory, 20 GB disk: a 4K phone clip needs them.
+      "instance_type": "standard-4",
+      // Must match LINES in worker.ts.
+      "max_instances": 2
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "LINE", "class_name": "Converter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Converter"] }],
+
+  "observability": { "enabled": true }
+}
